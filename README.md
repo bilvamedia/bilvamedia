@@ -38,6 +38,19 @@ npm install
 npm run dev
 ```
 
+## Takeok Talent Exchange local development
+
+The marketplace is a separate `/talent` route tree. It uses local Supabase Auth, Postgres, Storage, and Edge Functions.
+
+1. Copy `.env.example` to `.env.local` and fill the keys printed by `npx supabase status`.
+2. Run `npm run db:start`.
+3. Run `npm run db:reset` after changing migrations or `supabase/seed.sql`.
+4. Run `npm run functions:check` before serving or deploying Edge Functions.
+5. Run `npm run functions:serve`.
+6. Run `npm run dev:marketplace` and open `http://127.0.0.1:5173/talent`.
+
+Never commit `.env.local` or the Supabase service-role key. Real identity evidence must not be collected until the Phase 0 legal and retention policy is approved.
+
 ## The aggregator
 
 `functions/handler.ts` is a self-contained, dependency-free request handler: it

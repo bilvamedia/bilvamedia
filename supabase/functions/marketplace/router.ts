@@ -1,0 +1,89 @@
+import { MarketplaceError } from "../../../marketplace/domain/errors.ts";
+import { corsHeaders, errorResponse, json, withRequestContext } from "./_shared/http.ts";
+import { getActor } from "./_shared/auth.ts";
+import {
+  accessDecide, accessList, accessRequest, invitationAccept, invitationCreate,
+  invitationRevoke, invitationStatus,
+} from "./invitations.ts";
+import {
+  profileGet, profileMe, profilePublish, profileUpsert, taxonomyList,
+  verificationCreate, verificationStatus,
+} from "./profiles.ts";
+import {
+  portfolioAdd, portfolioModerate, signDownload, signUpload, verificationAttach,
+} from "./media.ts";
+import {
+  briefCreate, briefGet, briefInvite, briefList, briefProviders, portfolioList, profileList,
+} from "./briefs.ts";
+import { messageList, messageSend } from "./messages.ts";
+import { requestCreate, requestGet, requestList, requestTransition } from "./requests.ts";
+import {
+  agreementAmend, agreementGet, agreementSign, requestComplete,
+  submissionCreate, submissionList, submissionReplace,
+} from "./agreements.ts";
+import {
+  blockWrite, reportCreate, reviewCorrectionRequest, reviewCreate, reviewList, reviewMine,
+} from "./trust.ts";
+
+export async function handleMarketplace(request: Request): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
+  return withRequestContext(request, async () => {
+    try {
+      const action = new URL(request.url).searchParams.get("action") ?? "health";
+      if (action === "health") return json({ ok: true, service: "takeok-marketplace" }, 200, request);
+      if (action === "session") {
+        const actor = await getActor(request);
+        return json({ ok: true, user: actor }, 200, request);
+      }
+      if (action === "access.request") return await accessRequest(request);
+      if (action === "access.list") return await accessList(request);
+      if (action === "access.decide") return await accessDecide(request);
+      if (action === "invitation.create") return await invitationCreate(request);
+      if (action === "invitation.accept") return await invitationAccept(request);
+      if (action === "invitation.status") return await invitationStatus(request);
+      if (action === "invitation.revoke") return await invitationRevoke(request);
+      if (action === "taxonomy.list") return await taxonomyList(request);
+      if (action === "profile.upsert") return await profileUpsert(request);
+      if (action === "profile.me") return await profileMe(request);
+      if (action === "profile.get") return await profileGet(request);
+      if (action === "profile.publish") return await profilePublish(request);
+      if (action === "verification.create") return await verificationCreate(request);
+      if (action === "verification.status") return await verificationStatus(request);
+      if (action === "media.signUpload") return await signUpload(request);
+      if (action === "media.signDownload") return await signDownload(request);
+      if (action === "portfolio.add") return await portfolioAdd(request);
+      if (action === "verification.attach") return await verificationAttach(request);
+      if (action === "portfolio.moderate") return await portfolioModerate(request);
+      if (action === "brief.create") return await briefCreate(request);
+      if (action === "brief.invite") return await briefInvite(request);
+      if (action === "brief.list") return await briefList(request);
+      if (action === "brief.get") return await briefGet(request);
+      if (action === "brief.providers") return await briefProviders(request);
+      if (action === "profile.list") return await profileList(request);
+      if (action === "portfolio.list") return await portfolioList(request);
+      if (action === "request.create") return await requestCreate(request);
+      if (action === "request.list") return await requestList(request);
+      if (action === "request.get") return await requestGet(request);
+      if (action === "request.transition") return await requestTransition(request);
+      if (action === "message.list") return await messageList(request);
+      if (action === "message.send") return await messageSend(request);
+      if (action === "agreement.get") return await agreementGet(request);
+      if (action === "agreement.sign") return await agreementSign(request);
+      if (action === "agreement.amend") return await agreementAmend(request);
+      if (action === "submission.create") return await submissionCreate(request);
+      if (action === "submission.replace") return await submissionReplace(request);
+      if (action === "submission.list") return await submissionList(request);
+      if (action === "request.complete") return await requestComplete(request);
+      if (action === "review.create") return await reviewCreate(request);
+      if (action === "review.mine") return await reviewMine(request);
+      if (action === "review.list") return await reviewList(request);
+      if (action === "review.correctionRequest") return await reviewCorrectionRequest(request);
+      if (action === "report.create") return await reportCreate(request);
+      if (action === "block.create") return await blockWrite(request, "create");
+      if (action === "block.remove") return await blockWrite(request, "remove");
+      throw new MarketplaceError(400, "unknown_action", "Unknown marketplace action");
+    } catch (error) {
+      return errorResponse(error, request);
+    }
+  });
+}
