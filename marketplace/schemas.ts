@@ -224,3 +224,7 @@ export const blockWriteInputSchema = z.object({
   blockedUserId: z.string().uuid(),
   action: z.enum(["create", "remove"]),
 }).strict();
+
+// The deletion confirmation has to be the account email byte for byte, so this only
+// checks the shape and the RPC performs the comparison against the stored address.
+export const privacyDeletionInputSchema = z.object({ confirmation: z.string().email().max(320) }).strict();

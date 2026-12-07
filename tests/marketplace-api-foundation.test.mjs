@@ -335,7 +335,10 @@ test("mutation and revocation helpers map failures without leaking internals", (
       safeCount: 1, count: 0, status: "pending", previousStatus: null, profileId: opaqueId,
     });
     assert.equal(inserted.subject_id, "subject", "non-storage subjects must remain unchanged");
-    assert.doesNotMatch(JSON.stringify(inserted), /private|example|555|Bearer/i);
+    const leakPattern = /private|example|\\b555\\b|Bearer/i;
+    assert.doesNotMatch(JSON.stringify(inserted), leakPattern);
+    assert.match('{"phone":"+1-555-0100"}', leakPattern, "the redaction guard must still catch the phone fixture");
+    assert.doesNotMatch('{"correlation_id":"709ee312-6870-4555-9a47-4e669c506888"}', leakPattern, "a random correlation id must not trip the guard");
     assert.match(inserted.correlation_id, /^[0-9a-f-]{36}$/);
     let storageInserted;
     await audit({ from: () => ({ insert: async (row) => { storageInserted = row; return { error: null }; } }) },

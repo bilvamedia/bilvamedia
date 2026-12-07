@@ -270,6 +270,15 @@ begin
   if v_profile.visibility = 'suspended' then
     raise exception using errcode = 'P0001', message = 'forbidden: A suspended profile cannot be published';
   end if;
+  -- A moderator takedown hides the profile by setting visibility = 'private' (0010_privacy.sql), so
+  -- without this the owner's own publish call silently reverses the restriction, and the still-active
+  -- takedown record then refuses to hide the profile a second time.
+  if exists (
+    select 1 from public.content_takedowns
+    where subject_type = 'profile' and subject_id = v_profile.id and restored_at is null
+  ) then
+    raise exception using errcode = 'P0001', message = 'forbidden: A moderated profile cannot be published until the takedown is restored';
+  end if;
   if not exists (
     select 1 from public.portfolio_items where profile_id = v_profile.id and moderation_status = 'approved'
   ) then

@@ -24,6 +24,9 @@ import {
 import {
   blockWrite, reportCreate, reviewCorrectionRequest, reviewCreate, reviewList, reviewMine,
 } from "./trust.ts";
+import {
+  deletionCancel, deletionRequest, exportDownload, exportRequest, exportStatus, privacySession,
+} from "./privacy.ts";
 
 export async function handleMarketplace(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
@@ -81,6 +84,14 @@ export async function handleMarketplace(request: Request): Promise<Response> {
       if (action === "report.create") return await reportCreate(request);
       if (action === "block.create") return await blockWrite(request, "create");
       if (action === "block.remove") return await blockWrite(request, "remove");
+      // Privacy actions answer even a locked or pending-deletion account, so they authenticate
+      // through getPrivacyActor rather than getActor and never pass through requireVerified.
+      if (action === "privacy.session") return await privacySession(request);
+      if (action === "privacy.exportRequest") return await exportRequest(request);
+      if (action === "privacy.exportStatus") return await exportStatus(request);
+      if (action === "privacy.exportDownload") return await exportDownload(request);
+      if (action === "privacy.deletionRequest") return await deletionRequest(request);
+      if (action === "privacy.deletionCancel") return await deletionCancel(request);
       throw new MarketplaceError(400, "unknown_action", "Unknown marketplace action");
     } catch (error) {
       return errorResponse(error, request);

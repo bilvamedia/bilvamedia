@@ -26,12 +26,14 @@ export async function requireUnrevokedSession(db: ReturnType<typeof serviceDb>, 
   }
 }
 
-export async function getActor(request: Request): Promise<SessionUser> {
-  const authorization = request.headers.get("Authorization");
-  const match = authorization?.match(/^Bearer\s+(.+)$/i);
-  const token = match?.[1]?.trim();
+export function bearerToken(request: Request): string {
+  const token = request.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
   if (!token) throw new MarketplaceError(401, "unauthorized", "Sign in is required");
+  return token;
+}
 
+export async function getActor(request: Request): Promise<SessionUser> {
+  const token = bearerToken(request);
   const db = serviceDb();
   const { data, error } = await db.auth.getUser(token);
   if (error || !data.user) throw new MarketplaceError(401, "unauthorized", "Your session is invalid or expired");

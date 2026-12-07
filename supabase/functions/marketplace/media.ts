@@ -5,6 +5,7 @@ import { getActor, requireCurated, requireModerator, requireVerified } from "./_
 import { audit } from "./_shared/audit.ts";
 import { serviceDb } from "./_shared/db.ts";
 import { json, readJson } from "./_shared/http.ts";
+import { canReadModeratorScope } from "./_shared/moderation-access.ts";
 import { transactionalMutation } from "./_shared/mutations.ts";
 import { enforceRateLimit } from "./_shared/rate-limit.ts";
 
@@ -145,8 +146,8 @@ async function authorizeDownload(actorId: string, bucket: PrivateBucket, path: s
     throw new MarketplaceError(404, "media_not_found", "Media not found");
   }
   if (bucket === "deliverables-private") {
-    // Participant-only: the file must be attached to a submission of a request
-    // the viewer belongs to. Moderators get no access here.
+    // The file must be attached to a submission of a request the viewer belongs to; a moderator
+    // reaches the same file only through a live deliverable-scope grant on a disputed request.
     if (!viewer.verified || !grant.request_id) throw new MarketplaceError(404, "media_not_found", "Media not found");
     const { data: linkedRow } = await db.from("submission_files").select("id, submissions!inner(request_id)")
       .eq("storage_path", path).maybeSingle();
@@ -154,12 +155,12 @@ async function authorizeDownload(actorId: string, bucket: PrivateBucket, path: s
     if (!linked?.submissions || String(linked.submissions.request_id) !== String(grant.request_id)) {
       throw new MarketplaceError(404, "media_not_found", "Media not found");
     }
-    const { data: request } = await db.from("requests").select("sender_id,recipient_user_id")
+    const { data: request } = await db.from("requests").select("id,sender_id,recipient_user_id")
       .eq("id", grant.request_id).maybeSingle();
-    if (!request || (request.sender_id !== actorId && request.recipient_user_id !== actorId)) {
-      throw new MarketplaceError(404, "media_not_found", "Media not found");
-    }
-    return;
+    if (!request) throw new MarketplaceError(404, "media_not_found", "Media not found");
+    if (request.sender_id === actorId || request.recipient_user_id === actorId) return;
+    if (viewer.moderator && await canReadModeratorScope(String(request.id), actorId, "deliverable")) return;
+    throw new MarketplaceError(404, "media_not_found", "Media not found");
   }
   if (bucket === "verification-private") {
     const { data: verification } = await db.from("verification_cases").select("user_id").eq("storage_path", path).maybeSingle();

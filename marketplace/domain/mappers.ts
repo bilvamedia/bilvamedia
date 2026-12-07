@@ -118,7 +118,8 @@ export function toMarketplaceRequest(row: Row): MarketplaceRequest {
 export function toMarketplaceMessage(row: Row): MarketplaceMessage {
   return {
     id: str(row, "id"), conversationId: str(row, "conversation_id"), senderId: str(row, "sender_id"),
-    clientMessageId: str(row, "client_message_id"), body: str(row, "body"), createdAt: str(row, "created_at"),
+    clientMessageId: str(row, "client_message_id"),
+    body: row.redacted_at ? "[Removed by a moderator]" : str(row, "body"), createdAt: str(row, "created_at"),
   };
 }
 

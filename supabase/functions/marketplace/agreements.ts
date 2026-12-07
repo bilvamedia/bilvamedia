@@ -8,6 +8,7 @@ import {
 import { getActor, requireVerified } from "./_shared/auth.ts";
 import { serviceDb } from "./_shared/db.ts";
 import { json, readJson, requestIdParam } from "./_shared/http.ts";
+import { canReadModeratorScope } from "./_shared/moderation-access.ts";
 import { transactionalMutation } from "./_shared/mutations.ts";
 import { enforceRateLimit } from "./_shared/rate-limit.ts";
 
@@ -47,12 +48,18 @@ function assertTermsMatch(mode: "skill_exchange" | "barter" | "paid", terms: unk
   }
 }
 
-async function visibleRequest(actorId: string, id: string): Promise<Row> {
-  const { data, error } = await serviceDb().from("requests").select("*")
-    .eq("id", id).or(`sender_id.eq.${actorId},recipient_user_id.eq.${actorId}`).maybeSingle();
+async function visibleRequest(
+  actorId: string, id: string, allowDeliverableGrant = false, role = "member",
+): Promise<Row> {
+  const { data, error } = await serviceDb().from("requests").select("*").eq("id", id).maybeSingle();
   if (error) throw new MarketplaceError(500, "database_error", "The request could not be loaded");
   if (!data) throw new MarketplaceError(404, "request_not_found", "The request was not found");
-  return data as Row;
+  if (data.sender_id === actorId || data.recipient_user_id === actorId) return data as Row;
+  // A deliverable grant is the only non-participant path, and only the delivery list opts in:
+  // agreement reads and every mutation stay participant-only.
+  if (allowDeliverableGrant && ["moderator", "admin"].includes(role)
+    && await canReadModeratorScope(id, actorId, "deliverable")) return data as Row;
+  throw new MarketplaceError(404, "request_not_found", "The request was not found");
 }
 
 async function agreementMutation(
@@ -115,7 +122,7 @@ export async function submissionList(request: Request): Promise<Response> {
   const actor = await getActor(request);
   requireVerified(actor);
   const id = requestIdParam(request);
-  await visibleRequest(actor.id, id);
+  await visibleRequest(actor.id, id, true, actor.role);
   // Bounded defensively: revision limits keep history far below this, but a
   // hand-written or legacy row must not turn the list into an unbounded read.
   // `version` is per-agreement, so it cannot be the primary key: the live (unreplaced) row sorts
