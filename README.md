@@ -40,7 +40,9 @@ npm run dev
 
 ## Takeok Talent Exchange local development
 
-The marketplace is a separate `/talent` route tree. It uses local Supabase Auth, Postgres, Storage, and Edge Functions.
+The marketplace is a separate `/talent` route tree. It uses Supabase Auth, Postgres, Storage, and Edge Functions.
+[docs/marketplace-runbook.md](docs/marketplace-runbook.md) is the authority for deployment, scheduling, backups,
+and the Phase 1 release gate; the steps below are the local path only.
 
 1. Copy `.env.example` to `.env.local` and fill the keys printed by `npx supabase status`.
 2. Run `npm run db:start`.
@@ -49,7 +51,13 @@ The marketplace is a separate `/talent` route tree. It uses local Supabase Auth,
 5. Run `npm run functions:serve`.
 6. Run `npm run dev:marketplace` and open `http://127.0.0.1:5173/talent`.
 
-Never commit `.env.local` or the Supabase service-role key. Real identity evidence must not be collected until the Phase 0 legal and retention policy is approved.
+Steps 2-3 and `npm run db:test` need a Docker daemon. Without one, the marketplace suites still run against a
+linked Supabase project: set `MARKETPLACE_HOSTED_DB_TESTS=true` in `.env.local` and run
+`node --env-file-if-exists=.env.local --test tests/*.test.mjs`. That path is serial and mutates the target
+project, so point it at a disposable one, never at production.
+
+Never commit `.env.local` or the Supabase service-role key. Real identity evidence must not be collected until
+the Phase 0 legal and retention policy is approved.
 
 ## The aggregator
 
