@@ -70,15 +70,19 @@ function runLinkedQuery(sql) {
   }
 }
 
-const transientLinkedQueryFailure = /upstream connect error|login role status 50|login role: request timed out|connection termination/i;
+const transientLinkedQueryFailure = /upstream connect error|login role status 50|login role: request timed out|connection termination|unexpected status 5\d\d: \{"message":"Failed to/i;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const retryDelay = (attempt) => 1500 * attempt;
 
 // The hosted management plane intermittently fails the CLI's login-role step, and t12-full-r1.log:377
 // shows the same fault under two wordings: "login role status 50x" and "failed to initialise login role:
-// request timed out". Retrying only those transport shapes keeps a real SQL error failing on the first
-// attempt, because neither wording can come from Postgres.
-function isTransient(outcome, attempt) {
+// request timed out". Full gates r4 (:1005) and r5 (:1089) each lost one assertion to a third family: the
+// management API's own envelope, `unexpected status 500: {"message":"Failed to check user auth status"}` and
+// `… {"message":"Failed to run sql query","errorEventId":…}`. Neither wording can come from Postgres — a real
+// SQL error arrives with the server's message and a SQLSTATE — so retrying it cannot mask a defect, and the
+// statements on this path are idempotent deletes that either finished or never started. A genuine SQL error
+// still fails on the first attempt, and the retry cap still stops at three.
+export function isTransientLinkedQueryFailure(outcome, attempt) {
   return attempt < 3 && transientLinkedQueryFailure.test(outcome.stderr || outcome.stdout);
 }
 
@@ -91,7 +95,7 @@ export function linkedQuery(sql) {
       const parsed = JSON.parse(result.stdout);
       return Array.isArray(parsed) ? parsed : [parsed];
     }
-    assert.ok(isTransient(result, attempt), `Linked development SQL query failed: ${result.stderr || result.stdout}`);
+    assert.ok(isTransientLinkedQueryFailure(result, attempt), `Linked development SQL query failed: ${result.stderr || result.stdout}`);
     sleepSync(retryDelay(attempt));
   }
 }
@@ -110,7 +114,7 @@ export async function linkedQueryAsync(sql) {
         child.on("error", reject);
         child.on("close", (status) => resolve({ status, stdout: stdout.trim(), stderr: stderr.trim() }));
       });
-      if (outcome.status === 0 || !isTransient(outcome, attempt)) return outcome;
+      if (outcome.status === 0 || !isTransientLinkedQueryFailure(outcome, attempt)) return outcome;
       await new Promise((resolve) => setTimeout(resolve, retryDelay(attempt)));
     }
   } finally {
@@ -118,7 +122,7 @@ export async function linkedQueryAsync(sql) {
   }
 }
 
-function actionQuery(action) {
+export function actionQuery(action) {
   const separator = action.indexOf("&");
   const name = separator === -1 ? action : action.slice(0, separator);
   const query = separator === -1 ? "" : action.slice(separator + 1);
@@ -392,8 +396,13 @@ async function cleanup() {
   }
   for (const requestId of requestIds) allRequestIds.add(requestId);
   // Task 10 child rows must leave before their requests in every run, so they
-  // are deleted explicitly child-first; completion analytics key only on
-  // requestId (no FK), so they are removed by the properties match too.
+  // are deleted explicitly child-first. Completion analytics key only on
+  // requestId (no FK), so the properties match reaches collaboration_completed, request_sent,
+  // request_responded, agreement_signed and submission_created. Task 12's events key on something else
+  // entirely — brief_published on the brief, verification_* on caseId, block_created on blockedUserId,
+  // report_created and review_created on no request at all — so those rows are only reachable through the
+  // actor-keyed delete below, which is why collaboration_completed stays on the properties match (0008
+  // inserts it with no actor_id on purpose: analytics must not identify who finished a collaboration).
   if (requestIds.length && tables.has_submission_files) {
     const deletion = await linkedQueryAsync(`delete from public.submission_files where submission_id in (select id from public.submissions where request_id in (${uuidList(requestIds)}));`);
     if (deletion.status !== 0) cleanupErrors.push(cleanupFailure("Synthetic submission-file cleanup", deletion));
@@ -409,6 +418,10 @@ async function cleanup() {
   if (requestIds.length && tables.has_analytics) {
     const deletion = await linkedQueryAsync(`delete from public.analytics_events where (properties->>'requestId') in (${requestIds.map((value) => `'${value}'`).join(",")});`);
     if (deletion.status !== 0) cleanupErrors.push(cleanupFailure("Synthetic completion-analytics cleanup", deletion));
+  }
+  if (tables.has_analytics && ids.length) {
+    const deletion = await linkedQueryAsync(`delete from public.analytics_events where actor_id in (select unnest(array[${uuidList(ids)}]::uuid[]));`);
+    if (deletion.status !== 0) cleanupErrors.push(cleanupFailure("Synthetic actor-keyed analytics cleanup", deletion));
   }
   if (tables.has_conversations && requestIds.length) {
     const { data, error } = await db.from("conversations").select("id").in("request_id", requestIds);
@@ -537,8 +550,12 @@ async function cleanup() {
         assert.equal(files.count, 0, "No synthetic submission files may remain");
       }
       if (tables.has_analytics) {
-        const [events] = linkedQuery(`select count(*)::int as count from public.analytics_events where (properties->>'requestId') in (${requestIds.map((value) => `'${value}'`).join(",")});`);
-        assert.equal(events.count, 0, `No synthetic completion analytics may remain (cleanup failures so far: ${cleanupErrors.join("; ") || "none"})`);
+        // Four families (brief_published, verification_approved/rejected, block_created, report_created) carry
+        // no requestId, so the requestId predicate alone would pass a leak of all of them. Match the actor key
+        // too, which is how the cleanup at the delete site finds those rows.
+        const actorMatch = ids.length ? ` or actor_id = any(array[${uuidList(ids)}]::uuid[])` : "";
+        const [events] = linkedQuery(`select count(*)::int as count from public.analytics_events where (properties->>'requestId') in (${requestIds.map((value) => `'${value}'`).join(",")})${actorMatch};`);
+        assert.equal(events.count, 0, `No synthetic analytics may remain (cleanup failures so far: ${cleanupErrors.join("; ") || "none"})`);
       }
     }
     if (tables.has_jobs) {
@@ -637,7 +654,14 @@ export function finalResidueSweep() {
       requestIds.length && tables.has_agreements ? `(select count(*)::int from public.agreements where request_id in (${uuidList(requestIds)})) as agreements,` : "",
       requestIds.length && tables.has_submissions ? `(select count(*)::int from public.submissions where request_id in (${uuidList(requestIds)})) as submissions,` : "",
       requestIds.length && tables.has_submission_files ? `(select count(*)::int from public.submission_files where submission_id in (select id from public.submissions where request_id in (${uuidList(requestIds)}))) as submission_files,` : "",
-      requestIds.length && tables.has_analytics ? `(select count(*)::int from public.analytics_events where (properties->>'requestId') in (${requestIds.map((value) => `'${value}'`).join(",")})) as completion_analytics,` : "",
+      // Not guarded by requestIds.length: brief_published, verification_*, block_created and report_created
+      // carry no requestId, and the delete site finds them by actor. Because auth.users is deleted after this,
+      // a missed row survives as a NULL-actor row that the pre/post census cannot attribute, so the counter
+      // must be able to see it while the actor key is still intact. The two halves need different casts:
+      // properties->>'requestId' is text (jsonb ->> always is), so its array must be text[] — casting it to
+      // uuid[] raises 42883 operator does not exist: text = uuid, which is what voided full gate r3 — while
+      // actor_id is genuinely uuid. array[]::text[] and array[]::uuid[] are both valid empty arrays.
+      tables.has_analytics ? `(select count(*)::int from public.analytics_events where (properties->>'requestId') = any(array[${requestIds.length ? uuidList(requestIds) : ""}]::text[]) or actor_id in (select id from synthetic_ids)) as analytics_residue,` : "",
     ].filter(Boolean).join("\n        ");
     // Task 11A's own three tables: purgePrivacy deletes them per case, and without a count here an
     // incomplete privacy purge would leave rows in the shared hosted DB that nothing asserted on.

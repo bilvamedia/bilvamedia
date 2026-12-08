@@ -719,7 +719,12 @@ hostedCase("request completion is provider-first, two-sided, and closes the coll
   await expectError(await call("submission.create", recipient.token, submissionCreateInput(request.id, "Too late", [])), 409, "active_agreement_required");
   await expectError(await call("agreement.amend", sender.token, signInput(request.id, done.requestVersion, paidTerms({ revisionLimit: 0 }))), 409, "invalid_transition");
   await expectError(await call("request.complete", sender.token, completeInput(request.id, done.requestVersion)), 409, "invalid_transition");
-  const [analytics] = linkedQuery(`select name, actor_id is null as anonymous, (select array_agg(key order by key) from jsonb_object_keys(properties) key) as keys from public.analytics_events where (properties->>'requestId') = '${request.id}'`);
+  // Scoped by name, not just by request id: before 0012 a requestId carried exactly one analytics event, so
+  // the unfiltered first row was always the completion. After Task 13 the same request also carries
+  // request_sent, request_responded, agreement_signed and submission_created, and `const [analytics] =`
+  // would bind to whichever row the planner returned first — the three assertions below could then fail on
+  // a correct database. The per-family counts are owned by tests/marketplace-metrics.test.mjs.
+  const [analytics] = linkedQuery(`select name, actor_id is null as anonymous, (select array_agg(key order by key) from jsonb_object_keys(properties) key) as keys from public.analytics_events where (properties->>'requestId') = '${request.id}' and name = 'collaboration_completed'`);
   assert.equal(analytics.name, "collaboration_completed");
   assert.equal(analytics.anonymous, true, "Completion analytics carry no actor identity");
   assert.deepEqual(analytics.keys, ["requestId"], "Completion analytics carry only the request id");

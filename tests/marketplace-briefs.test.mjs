@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { after, test } from "node:test";
 import { createServer } from "vite";
 import {
-  authenticatedDb, base, call, createPortfolioItem, createProfile, createPublicProfile, db,
+  actionQuery, authenticatedDb, base, call, createPortfolioItem, createProfile, createPublicProfile, db,
   directRpc, expectError, fetchWithGatewayRetry, finalResidueSweep, get, hostedCase, linkedQuery, payload,
   seedProfileLinks, user,
 } from "./marketplace-test-helpers.mjs";
@@ -637,6 +637,26 @@ hostedCase("provider and profile lists use deterministic unique tie ordering and
   const briefs = await payload(await get("brief.list", owner.token));
   assert.equal(briefs.briefs.length, 50);
   assert.deepEqual(briefs.briefs.map((row) => row.id), [...briefs.briefs.map((row) => row.id)].sort().slice(0, 50));
+});
+
+hostedCase("a language filter holding a space and an encoded ampersand reaches discovery as one value", async () => {
+  const viewer = await user();
+  const compound = await matchingProfile(await user({ session: false }), { languages: ["English & Hindi", "Telugu"] });
+  const separate = await matchingProfile(await user({ session: false }), { languages: ["English", "Hindi"] });
+  const action = "profile.list&role=voice-over-reader&skill=narrator-documentary&mode=paid";
+  const built = actionQuery(`${action}&language=English%20%26%20Hindi`);
+  assert.match(built, /language=English\+%26\+Hindi/, "The ampersand must stay single-encoded while the spaces are re-emitted");
+  assert.doesNotMatch(built, /%2526/, "Re-encoding an existing escape would deliver a literal percent sequence to the server");
+  const compoundResponse = await get(`${action}&language=English%20%26%20Hindi`, viewer.token);
+  assert.equal(compoundResponse.status, 200, await compoundResponse.clone().text());
+  const compoundProfiles = (await payload(compoundResponse)).profiles;
+  assert.deepEqual(compoundProfiles.map((row) => row.id), [compound.id],
+    "One decoded language value must select the profile that lists it as a single entry, not the two-language profile");
+  assert.deepEqual(compoundProfiles[0].languages, ["English & Hindi", "Telugu"], "The stored array element must come back intact");
+  const splitResponse = await get(`${action}&language=English`, viewer.token);
+  assert.equal(splitResponse.status, 200, await splitResponse.clone().text());
+  assert.deepEqual((await payload(splitResponse)).profiles.map((row) => row.id), [separate.id],
+    "The plain value must select the profile holding it as its own element");
 });
 
 hostedCase("all discovery filters reject duplicates, unknown keys, blanks, oversized strings, and invalid enums", async () => {

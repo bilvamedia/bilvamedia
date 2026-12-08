@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+import { actionQuery, isTransientLinkedQueryFailure } from "./marketplace-test-helpers.mjs";
 
 const base = process.env.MARKETPLACE_FUNCTIONS_URL ?? "http://127.0.0.1:54321/functions/v1/marketplace";
 const supabaseUrl = process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -223,6 +224,21 @@ runtimeTest("preflight permits idempotency, authorization, and correlation heade
   assert.equal(response.status, 204);
   assert.match(response.headers.get("access-control-allow-headers") ?? "", /Idempotency-Key/);
   assert.match(response.headers.get("access-control-allow-headers") ?? "", /X-Correlation-ID/);
+});
+
+test("query strings built from an action keep every parameter and value shape", () => {
+  const briefId = "9b1c4e7a-2d5f-4a8b-9c3e-6f0d1e2b3a4c";
+  const single = actionQuery("session.get");
+  assert.equal(single, "action=session.get", "An action without parameters must emit only the action key");
+  const multiple = actionQuery(`message.list&request_id=${briefId}&visibility=invite_only&page=2`);
+  const pairs = [...new URLSearchParams(multiple).entries()];
+  assert.deepEqual(pairs, [
+    ["action", "message.list"],
+    ["request_id", briefId],
+    ["visibility", "invite_only"],
+    ["page", "2"],
+  ], "Every extra parameter must survive the rebuild in order, with hyphenated ids and underscore values intact");
+  assert.doesNotMatch(multiple, /%257C|%20|\+/, "Re-encoding an already-encoded separator would corrupt the query");
 });
 
 test("shared JSON parsing enforces the 64 KiB boundary and safe validation errors", () => {
@@ -551,4 +567,28 @@ hostedTest("hosted session revocation, client denials, and synthetic Auth lifecy
       await client?.auth.signOut();
     }
   }
+});
+
+test("linked SQL retries only CLI platform envelopes and never a Postgres error", () => {
+  const classified = (text) => isTransientLinkedQueryFailure({ status: 1, stderr: text, stdout: "" }, 1);
+  for (const wording of [
+    "upstream connect error or disconnect/reset before headers",
+    "login role status 502: bad gateway",
+    "failed to initialise login role: request timed out",
+    "connection termination",
+  ]) assert.equal(classified(wording), true, `transport wording must retry: ${wording}`);
+  for (const envelope of [
+    'Initialising login role... unexpected status 500: {"message":"Failed to check user auth status"}',
+    'Initialising login role... unexpected status 500: {"message":"Failed to run sql query","errorEventId":"934c99ec26174b968d106adebdb6a05a"} Try rerunning the command with --debug to troubleshoot the error.',
+  ]) assert.equal(classified(envelope), true, `management-api envelope must retry: ${envelope.slice(0, 52)}`);
+  for (const real of [
+    'error: duplicate key value violates unique constraint "submissions_pkey" (SQLSTATE 23505)',
+    'error: relation "public.nope" does not exist (SQLSTATE 42P01)',
+    'error: cannot cast type text to uuid (SQLSTATE 42883)',
+  ]) assert.equal(classified(real), false, `Postgres error must fail on attempt one: ${real.slice(0, 44)}`);
+  assert.equal(
+    isTransientLinkedQueryFailure({ status: 1, stderr: "upstream connect error", stdout: "" }, 3),
+    false,
+    "the retry loop must still stop at attempt three",
+  );
 });
