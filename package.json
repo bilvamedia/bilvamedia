@@ -19,7 +19,7 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "functions:serve": "supabase functions serve --env-file .env.local",
-    "functions:check": "deno check supabase/functions/marketplace/index.ts",
+    "functions:check": "deno check supabase/functions/marketplace/index.ts supabase/functions/marketplace-worker/index.ts",
     "test": "node --env-file-if-exists=.env.local --test tests/*.test.mjs",
     "test:marketplace:e2e": "playwright test",
     "build": "tsc --noEmit && node scripts/build.mjs"

@@ -27,6 +27,11 @@ import {
 import {
   deletionCancel, deletionRequest, exportDownload, exportRequest, exportStatus, privacySession,
 } from "./privacy.ts";
+import {
+  contentTakedown, disputeResolve, jobEnqueue, jobRequeue, messageGrant, messageGrantRevoke,
+  portfolioDecide, queueList, reportResolve, reviewCorrectionDecide, userSuspend,
+  verificationDecide, verificationReset,
+} from "./admin.ts";
 
 export async function handleMarketplace(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
@@ -92,6 +97,21 @@ export async function handleMarketplace(request: Request): Promise<Response> {
       if (action === "privacy.exportDownload") return await exportDownload(request);
       if (action === "privacy.deletionRequest") return await deletionRequest(request);
       if (action === "privacy.deletionCancel") return await deletionCancel(request);
+      // Moderation queue actions. The actor is resolved from the session inside each
+      // handler and passed to the atomic RPC as p_actor; no route reads it from the body.
+      if (action === "admin.queue.list") return await queueList(request);
+      if (action === "admin.verification.decide") return await verificationDecide(request);
+      if (action === "admin.verification.reset") return await verificationReset(request);
+      if (action === "admin.portfolio.decide") return await portfolioDecide(request);
+      if (action === "admin.report.resolve") return await reportResolve(request);
+      if (action === "admin.dispute.resolve") return await disputeResolve(request);
+      if (action === "admin.correction.decide") return await reviewCorrectionDecide(request);
+      if (action === "admin.content.takedown") return await contentTakedown(request);
+      if (action === "admin.message.grant") return await messageGrant(request);
+      if (action === "admin.message.grantRevoke") return await messageGrantRevoke(request);
+      if (action === "admin.user.suspend") return await userSuspend(request);
+      if (action === "admin.job.enqueue") return await jobEnqueue(request);
+      if (action === "admin.job.requeue") return await jobRequeue(request);
       throw new MarketplaceError(400, "unknown_action", "Unknown marketplace action");
     } catch (error) {
       return errorResponse(error, request);

@@ -70,12 +70,14 @@ function runLinkedQuery(sql) {
   }
 }
 
-const transientLinkedQueryFailure = /upstream connect error|login role status 50|connection termination/i;
+const transientLinkedQueryFailure = /upstream connect error|login role status 50|login role: request timed out|connection termination/i;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const retryDelay = (attempt) => 1500 * attempt;
 
-// The hosted management plane intermittently 503s the CLI's login-role step; retrying only that
-// transport failure keeps a real SQL error failing on the first attempt.
+// The hosted management plane intermittently fails the CLI's login-role step, and t12-full-r1.log:377
+// shows the same fault under two wordings: "login role status 50x" and "failed to initialise login role:
+// request timed out". Retrying only those transport shapes keeps a real SQL error failing on the first
+// attempt, because neither wording can come from Postgres.
 function isTransient(outcome, attempt) {
   return attempt < 3 && transientLinkedQueryFailure.test(outcome.stderr || outcome.stdout);
 }
@@ -614,7 +616,11 @@ export function finalResidueSweep() {
         to_regclass('public.notifications') is not null as has_notifications,
         to_regclass('public.privacy_exports') is not null as has_privacy_exports,
         to_regclass('public.content_takedowns') is not null as has_content_takedowns,
-        to_regclass('public.moderator_message_access') is not null as has_moderator_access;
+        to_regclass('public.moderator_message_access') is not null as has_moderator_access,
+        to_regclass('public.reviews') is not null as has_reviews,
+        to_regclass('public.review_versions') is not null as has_review_versions,
+        to_regclass('public.review_corrections') is not null as has_review_corrections,
+        to_regclass('public.moderation_cases') is not null as has_moderation_cases;
     `);
     const task8Residue = [
       tables.has_briefs ? `(select count(*)::int from public.briefs where owner_id in (select id from synthetic_ids)) as briefs,` : "",
@@ -640,6 +646,15 @@ export function finalResidueSweep() {
       tables.has_content_takedowns ? `(select count(*)::int from public.content_takedowns t where t.created_by in (select id from synthetic_ids) or t.restored_by in (select id from synthetic_ids) or (t.subject_type = 'profile' and t.subject_id in (select p.id from public.talent_profiles p where p.user_id in (select id from synthetic_ids)))) as content_takedowns,` : "",
       tables.has_moderator_access ? `(select count(*)::int from public.moderator_message_access where moderator_id in (select id from synthetic_ids) or created_by in (select id from synthetic_ids)) as moderator_message_access,` : "",
     ].filter(Boolean).join("\n        ");
+    // Task 11's review and case tables are not covered by the shared cleanup: reviews and
+    // corrections restrict on marketplace_users, and moderation_cases.reporter_id is set null,
+    // so a case can outlive the member who filed it without anything asserting on it.
+    const trustResidue = [
+      tables.has_reviews ? `(select count(*)::int from public.reviews where author_id in (select id from synthetic_ids) or subject_user_id in (select id from synthetic_ids)) as reviews,` : "",
+      tables.has_review_versions ? `(select count(*)::int from public.review_versions v where v.review_id in (select id from public.reviews where author_id in (select id from synthetic_ids) or subject_user_id in (select id from synthetic_ids))) as review_versions,` : "",
+      tables.has_review_corrections ? `(select count(*)::int from public.review_corrections c where c.requested_by in (select id from synthetic_ids) or c.reviewed_by in (select id from synthetic_ids) or c.review_id in (select id from public.reviews where author_id in (select id from synthetic_ids) or subject_user_id in (select id from synthetic_ids))) as review_corrections,` : "",
+      tables.has_moderation_cases ? `(select count(*)::int from public.moderation_cases m where m.reporter_id in (select id from synthetic_ids) or m.reviewed_by in (select id from synthetic_ids) or (m.subject_type = 'profile' and m.subject_id in (select p.id from public.talent_profiles p where p.user_id in (select id from synthetic_ids))) or (m.subject_type = 'request' and m.subject_id in (${requestIds.length ? `select unnest(array[${uuidList(requestIds)}])` : "select null::uuid where false"}))) as moderation_cases,` : "",
+    ].filter(Boolean).join("\n        ");
     const [counts] = linkedQuery(`
       with synthetic_ids(id) as (select unnest(array[${uuidList(ids)}]::uuid[]))
       select
@@ -656,6 +671,7 @@ export function finalResidueSweep() {
         ${collaborationResidue}
         ${agreementResidue}
         ${privacyResidue}
+        ${trustResidue}
         (select count(*)::int from public.idempotency_keys where actor_id in (select id from synthetic_ids)) as idempotency_keys,
         (select count(*)::int from public.audit_events where actor_id in (select id from synthetic_ids) or correlation_id in (${[...correlationIds].map((id) => `'${id}'`).join(",") || "''"})) as audit_events,
         (select count(*)::int from public.rate_limits where subject in (${[...allUserIds].map((id) => `'user:${id}'`).join(",")})) as rate_limits,
