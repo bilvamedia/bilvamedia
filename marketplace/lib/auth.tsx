@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { marketplaceConfig } from "../config";
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 import { ApiError, marketplaceApi } from "./api";
 import type { SessionUser } from "../types";
 
@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = async () => {
-    const { data } = await supabase.auth.getSession();
+    const { data } = await getSupabase().auth.getSession();
     if (!data.session) {
       setUser(null);
       return;
@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     refresh().finally(() => { if (active) setLoading(false); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = getSupabase().auth.onAuthStateChange((_event, session) => {
       if (!session) setUser(null);
       else refresh();
     });
@@ -51,10 +51,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthValue>(() => ({
     user,
     loading,
-    sendOtp: async (email) => { await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${marketplaceConfig.siteUrl}/talent/auth` } }); },
-    verifyOtp: async (email, token) => { await supabase.auth.verifyOtp({ email, token, type: "email" }); },
+    // supabase-js reports a failed OTP send or verify as { error } rather than throwing, so the
+    // wrapper has to convert it: otherwise the caller's success branch runs and the sign-in page
+    // promises "Check your email" for a code the provider never sent.
+    sendOtp: async (email) => {
+      const { error } = await getSupabase().auth.signInWithOtp({ email, options: { emailRedirectTo: `${marketplaceConfig.siteUrl}/talent/auth` } });
+      if (error) throw new ApiError(400, "otp_send_failed", error.message || "The code could not be sent. Try again in a minute.");
+    },
+    verifyOtp: async (email, token) => {
+      const { error } = await getSupabase().auth.verifyOtp({ email, token, type: "email" });
+      if (error) throw new ApiError(400, "otp_verify_failed", error.message || "That code was not accepted. Request a new one.");
+    },
     attestAdult: async () => { await marketplaceApi("account.attestAdult", { method: "POST", body: { accepted: true, policyVersion: "2026-11-26" }, idempotencyKey: crypto.randomUUID() }); await refresh(); },
-    signOut: async () => { await supabase.auth.signOut(); setUser(null); },
+    signOut: async () => { await getSupabase().auth.signOut(); setUser(null); },
     refresh,
   }), [user, loading]);
 

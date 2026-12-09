@@ -11,6 +11,7 @@ import { json, readJson, requestIdParam } from "./_shared/http.ts";
 import { canReadModeratorScope } from "./_shared/moderation-access.ts";
 import { transactionalMutation } from "./_shared/mutations.ts";
 import { enforceRateLimit } from "./_shared/rate-limit.ts";
+import { hasBlockBetween } from "./requests.ts";
 
 // Shape-strict base for sign/amend bodies: the mode-specific deep validation of
 // terms happens here at the HTTP boundary (422 invalid_submission, never 500)
@@ -157,5 +158,7 @@ export async function requestComplete(request: Request): Promise<Response> {
   await enforceRateLimit(request, actor.id, "request.complete", 30);
   const result = await transactionalMutation(request, actor.id, "marketplace_request_complete", input);
   const body = result.body as { request: Row };
-  return json({ ...body, request: toMarketplaceRequest(body.request) }, result.status, request);
+  const value = toMarketplaceRequest(body.request);
+  // Same representation rule as requestTransition: the completion body is what the composer reads next.
+  return json({ ...body, request: { ...value, messagingBlocked: await hasBlockBetween(value.senderId, value.recipientUserId) } }, result.status, request);
 }

@@ -40,7 +40,9 @@ const httpUrlSchema = z.string().trim().min(1).max(2048).refine((value) => {
   } catch { return false; }
 }, "Enter an absolute HTTP or HTTPS URL");
 
-function identityEnabled(): boolean {
+// Also read by verification.status so the page can withhold an upload control the refusal below
+// would always reject; the flag stays the single source of truth.
+export function identityEnabled(): boolean {
   return Deno.env.get("MARKETPLACE_IDENTITY_EVIDENCE_ENABLED") === "true";
 }
 

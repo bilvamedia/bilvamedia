@@ -70,7 +70,7 @@ function runLinkedQuery(sql) {
   }
 }
 
-const transientLinkedQueryFailure = /upstream connect error|login role status 50|login role: request timed out|connection termination|unexpected status 5\d\d: \{"message":"Failed to/i;
+const transientLinkedQueryFailure = /upstream connect error|login role status 50|login role: request timed out|connection termination|unexpected status 5\d\d:/i;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const retryDelay = (attempt) => 1500 * attempt;
 
@@ -82,8 +82,34 @@ const retryDelay = (attempt) => 1500 * attempt;
 // SQL error arrives with the server's message and a SQLSTATE — so retrying it cannot mask a defect, and the
 // statements on this path are idempotent deletes that either finished or never started. A genuine SQL error
 // still fails on the first attempt, and the retry cap still stops at three.
+//
+// The envelope clause was widened from `5xx: {"message":"Failed to` to any 5xx after t6-suite7.log:213 lost a
+// cleanup to `unexpected status 524: <!DOCTYPE html> …`: that is Cloudflare's own page from the edge, so the
+// CLI never reached Postgres. The status code is what carries the meaning — every Postgres rejection this
+// suite has produced arrived with a SQLSTATE and a 400-class status, which the three locked cases in
+// tests/marketplace-api-foundation.test.mjs keep out of the retry set.
 export function isTransientLinkedQueryFailure(outcome, attempt) {
   return attempt < 3 && transientLinkedQueryFailure.test(outcome.stderr || outcome.stdout);
+}
+
+// Two hosted reads in cleanup — the Auth user listing and the Storage listing — go through supabase-js
+// rather than the CLI, so a 5xx from the same edge arrives as an error object instead of CLI stderr.
+// t6-suite7.log:1376 lost `Storage listing failed for deliverables-private` this way. The status decides:
+// 5xx means the read never completed and says nothing about which rows exist, while a 4xx is the contract
+// refusing the read and has to stay a reported cleanup failure.
+export function isTransientListingFailure(error) {
+  const status = Number(error?.statusCode ?? error?.status ?? 0);
+  if (status) return status >= 500;
+  return /socket hang up|timed out|terminated|ECONNRESET|ENOTFOUND|upstream connect error|FetchError|AuthRetryableFetchError/i
+    .test(`${error?.name ?? ""} ${error?.message ?? ""}`);
+}
+
+export async function retryListing(read) {
+  for (let attempt = 1; ; attempt += 1) {
+    const result = await read();
+    if (!result.error || attempt === 3 || !isTransientListingFailure(result.error)) return result;
+    await new Promise((resolve) => setTimeout(resolve, retryDelay(attempt)));
+  }
 }
 
 export function linkedQuery(sql) {
@@ -127,7 +153,10 @@ export function actionQuery(action) {
   const name = separator === -1 ? action : action.slice(0, separator);
   const query = separator === -1 ? "" : action.slice(separator + 1);
   const search = new URLSearchParams({ action: name });
-  new URLSearchParams(query).forEach((value, key) => search.set(key, value));
+  for (const [key, value] of new URLSearchParams(query)) {
+    if (key === "action") throw new Error(`actionQuery("${action}") carries a trailing action= key`);
+    search.set(key, value);
+  }
   return search.toString();
 }
 
@@ -329,9 +358,9 @@ export async function directRpc(rpc, actorId, body, options) {
 async function listSyntheticUsers(cleanupErrors) {
   const users = [];
   for (let page = 1; ; page += 1) {
-    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    const { data, error } = await retryListing(() => db.auth.admin.listUsers({ page, perPage: 1000 }));
     if (error) {
-      cleanupErrors.push(`Auth listing page ${page} failed`);
+      cleanupErrors.push(`Auth listing page ${page} failed: ${error.code ?? error.status ?? error.name ?? "no code"} ${error.message ?? ""}`.trim());
       return [];
     }
     users.push(...data.users.filter((entry) => entry.email?.startsWith(syntheticPrefix)));
@@ -342,9 +371,9 @@ async function listSyntheticUsers(cleanupErrors) {
 async function listObjects(bucket, prefix, cleanupErrors) {
   const found = [];
   for (let page = 0; ; page += 1) {
-    const { data, error } = await db.storage.from(bucket).list(prefix, { limit: 1000, offset: page * 1000, sortBy: { column: "name", order: "asc" } });
+    const { data, error } = await retryListing(() => db.storage.from(bucket).list(prefix, { limit: 1000, offset: page * 1000, sortBy: { column: "name", order: "asc" } }));
     if (error) {
-      cleanupErrors.push(`Storage listing failed for ${bucket}`);
+      cleanupErrors.push(`Storage listing failed for ${bucket}: ${error.statusCode ?? error.status ?? error.name ?? "no code"} ${error.message ?? ""}`.slice(0, 200));
       return found;
     }
     found.push(...data);

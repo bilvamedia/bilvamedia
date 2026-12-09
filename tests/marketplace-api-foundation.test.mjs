@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import { actionQuery, isTransientLinkedQueryFailure } from "./marketplace-test-helpers.mjs";
+import { actionQuery, isTransientLinkedQueryFailure, isTransientListingFailure, retryListing } from "./marketplace-test-helpers.mjs";
 
 const base = process.env.MARKETPLACE_FUNCTIONS_URL ?? "http://127.0.0.1:54321/functions/v1/marketplace";
 const supabaseUrl = process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -239,6 +239,14 @@ test("query strings built from an action keep every parameter and value shape", 
     ["page", "2"],
   ], "Every extra parameter must survive the rebuild in order, with hyphenated ids and underscore values intact");
   assert.doesNotMatch(multiple, /%257C|%20|\+/, "Re-encoding an already-encoded separator would corrupt the query");
+});
+
+test("a trailing action key is refused instead of retargeting the request", () => {
+  assert.throws(
+    () => actionQuery("profile.list&action=privacy.purge"),
+    /action=/,
+    "A later action key would silently replace the called action, so the builder must refuse it",
+  );
 });
 
 test("shared JSON parsing enforces the 64 KiB boundary and safe validation errors", () => {
@@ -580,6 +588,7 @@ test("linked SQL retries only CLI platform envelopes and never a Postgres error"
   for (const envelope of [
     'Initialising login role... unexpected status 500: {"message":"Failed to check user auth status"}',
     'Initialising login role... unexpected status 500: {"message":"Failed to run sql query","errorEventId":"934c99ec26174b968d106adebdb6a05a"} Try rerunning the command with --debug to troubleshoot the error.',
+    'Initialising login role... unexpected status 524: <!DOCTYPE html> <!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->',
   ]) assert.equal(classified(envelope), true, `management-api envelope must retry: ${envelope.slice(0, 52)}`);
   for (const real of [
     'error: duplicate key value violates unique constraint "submissions_pkey" (SQLSTATE 23505)',
@@ -591,4 +600,44 @@ test("linked SQL retries only CLI platform envelopes and never a Postgres error"
     false,
     "the retry loop must still stop at attempt three",
   );
+});
+
+// t6-suite7.log:223 lost an assertion to `Storage listing failed for deliverables-private` raised by the
+// same 524 window, and the Auth listing shares that shape. The cleanup reads are the only place the suite
+// talks to the edge without going through fetchWithGatewayRetry, so they need the same boundary: the status
+// decides, and a 4xx stays an error the run has to explain.
+test("read-only cleanup listings retry only edge failures", () => {
+  for (const status of [500, 502, 503, 504, 524]) {
+    assert.equal(isTransientListingFailure({ statusCode: String(status), message: "" }), true, `HTTP ${status} is the edge`);
+  }
+  for (const status of [400, 401, 403, 404, 409]) {
+    assert.equal(isTransientListingFailure({ status: status, message: "" }), false, `HTTP ${status} is a contract rejection`);
+  }
+  assert.equal(isTransientListingFailure({ name: "AuthRetryableFetchError", message: "request to https://x/auth/v1/admin/users failed, reason: socket hang up" }), true);
+  assert.equal(isTransientListingFailure({ message: "row-level security policy denies this listing" }), false, "an unstatused contract message must not retry");
+  assert.equal(isTransientListingFailure(null), false, "a successful read is not a retry candidate");
+});
+
+// The predicate alone would pass with the listings unwired, so this drives the same function cleanup calls
+// and counts the reads: a 524 page is re-read until it returns, a 403 is handed back after one read, and
+// three attempts is where the loop stops.
+test("the cleanup listing loop re-reads the edge and never a rejection", async () => {
+  let reads = 0;
+  const flaky = await retryListing(async () => {
+    reads += 1;
+    return reads < 3 ? { error: { statusCode: "524", message: "gateway timeout" } } : { data: ["row"], error: null };
+  });
+  assert.deepEqual([reads, flaky.data], [3, ["row"]], "a gateway 524 must be re-read rather than reported");
+  reads = 0;
+  const denied = await retryListing(async () => {
+    reads += 1;
+    return { error: { status: 403, message: "the bucket grant denies this listing" } };
+  });
+  assert.deepEqual([reads, denied.error.status], [1, 403], "a contract rejection must reach cleanup unwrapped");
+  reads = 0;
+  const down = await retryListing(async () => {
+    reads += 1;
+    return { error: { statusCode: "502", message: "bad gateway" } };
+  });
+  assert.deepEqual([reads, Boolean(down.error)], [3, true], "the listing loop must stop at attempt three");
 });

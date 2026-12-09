@@ -216,6 +216,10 @@
 
   button,
   a {
+    /* Named properties, not the `all` default: with transition-duration alone, outline-width animates from
+       its initial `medium` (3px) down to the focus ring's 2px, so the indicator flickers as it appears. */
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke,
+      transform, opacity, box-shadow;
     transition-duration: var(--motion-fast);
   }
 
@@ -241,6 +245,10 @@
     }
 
     .bar-fill {
+      transition-duration: 0ms !important;
+    }
+
+    .plate-hover {
       transition-duration: 0ms !important;
     }
   }

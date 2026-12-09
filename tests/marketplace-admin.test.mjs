@@ -216,6 +216,20 @@ hostedCase("moderation queues list only the rows a moderator can still act on", 
   }
 });
 
+hostedCase("the jobs queue reads as an administrator and not as a moderator", async () => {
+  const moderator = await user({ role: "moderator" });
+  const admin = await user({ role: "admin" });
+  try {
+    const refused = await get("admin.queue.list&queue=jobs", moderator.token);
+    await expectError(refused, 403, "forbidden", await JSON.stringify(await refused.clone().json()));
+    const allowed = await get("admin.queue.list&queue=jobs", admin.token);
+    assert.equal(allowed.status, 200, `an administrator must read the jobs queue: ${JSON.stringify(await allowed.clone().json())}`);
+    assert.ok(Array.isArray((await payload(allowed)).items), "the jobs queue must answer with a list");
+  } finally {
+    await purgeAdmin({ users: [moderator.id, admin.id] });
+  }
+});
+
 hostedCase("admin actions take their actor from the session and ignore a spoofed body", async () => {
   const moderator = await user({ role: "moderator" });
   const imposter = await user({ role: "admin" });

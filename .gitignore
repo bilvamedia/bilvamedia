@@ -13,3 +13,7 @@ dist/
 
 # Verification screenshots captured during development.
 screenshots/
+
+# Playwright run artifacts: traces, error contexts and the HTML report.
+test-results/
+playwright-report/

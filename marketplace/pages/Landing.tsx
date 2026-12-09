@@ -1,5 +1,6 @@
 import { Link } from "@/lib/router";
 import { Kicker } from "@/components/bits";
+import { AccessRequestForm } from "@/marketplace/components/AccessRequestForm";
 
 export default function Landing() {
   return (
@@ -22,6 +23,7 @@ export default function Landing() {
           <li>4. Submit, confirm, and leave a two-sided review.</li>
         </ol>
       </section>
+      <AccessRequestForm />
     </div>
   );
 }

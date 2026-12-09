@@ -1,5 +1,5 @@
 import { marketplaceConfig } from "../config";
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -8,20 +8,28 @@ export class ApiError extends Error {
   }
 }
 
-function actionUrl(action: string): string {
+export function actionQuery(action: string): string {
   const separator = action.indexOf("&");
   const name = separator === -1 ? action : action.slice(0, separator);
   const query = separator === -1 ? "" : action.slice(separator + 1);
   const search = new URLSearchParams({ action: name });
-  new URLSearchParams(query).forEach((value, key) => search.set(key, value));
-  return `${marketplaceConfig.functionsUrl}/marketplace?${search.toString()}`;
+  // A trailing action= would silently send the request to a different action than the caller named.
+  for (const [key, value] of new URLSearchParams(query)) {
+    if (key === "action") throw new Error(`actionQuery("${action}") carries a trailing action= key`);
+    search.set(key, value);
+  }
+  return search.toString();
+}
+
+export function actionUrl(action: string): string {
+  return `${marketplaceConfig.functionsUrl}/marketplace?${actionQuery(action)}`;
 }
 
 export async function marketplaceApi<T>(
   action: string,
   options: { method?: "GET" | "POST" | "PATCH"; body?: unknown; idempotencyKey?: string } = {},
 ): Promise<T> {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await getSupabase().auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new ApiError(401, "unauthorized", "Sign in is required");
 

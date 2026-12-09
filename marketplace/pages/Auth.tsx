@@ -1,30 +1,61 @@
 import { useState, type FormEvent } from "react";
+import { navigate, useRoute } from "@/lib/router";
+import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
+import { InvitationAcceptance } from "@/marketplace/components/InvitationAcceptance";
 import { Kicker } from "@/components/bits";
+import type { SessionUser } from "@/marketplace/types";
 
 export default function Auth() {
   const { sendOtp, verifyOtp, attestAdult, user } = useAuth();
+  const { params } = useRoute();
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
   const [adult, setAdult] = useState(false);
-  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [message, setMessage] = useState(() =>
+    params.get("reason") === "deletion-requested"
+      ? "Deletion was requested. Sign in again to review or cancel it while the seven-day window is open."
+      : "");
+
+  // This paragraph is the page's only live region, so the tone travels with the text: a refusal needs
+  // to interrupt a screen reader the way "Confirm that you are 18 or older" does, and a confirmation
+  // must not.
+  const note = (text: string, isFailure = false) => { setFailed(isFailure); setMessage(text); };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!adult) return setMessage("Confirm that you are 18 or older to continue.");
+    if (!adult) return note("Confirm that you are 18 or older to continue.", true);
     if (!sent) {
-      await sendOtp(email);
-      setSent(true);
-      setMessage("Check your email for the one-time code.");
-    } else {
-      await verifyOtp(email, token);
       try {
-        await attestAdult();
-        setMessage("Signed in. Your verification status is shown next.");
+        await sendOtp(email);
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Sign-in could not be completed.");
+        return note(error instanceof Error ? error.message : "The code could not be sent. Try again.", true);
       }
+      setSent(true);
+      note("Check your email for the one-time code.");
+      return;
+    }
+    // A rejected code and an unreachable privacy session both have to land in the same announcement:
+    // unwrapping privacy.session here used to throw out of the handler and freeze the form.
+    try {
+      await verifyOtp(email, token);
+      const privacy = await marketplaceApi<{ user: SessionUser }>("privacy.session");
+      if (privacy.user.deletionRequestedAt) {
+        note("Signed in with a fresh session. You can now review or cancel deletion.");
+        navigate("/talent/privacy");
+        return;
+      }
+      if (privacy.user.suspendedAt) {
+        note("This account is suspended. Your privacy controls remain available.");
+        navigate("/talent/privacy");
+        return;
+      }
+      await attestAdult();
+      note("Signed in. Your verification status is shown next.");
+    } catch (error) {
+      note(error instanceof Error ? error.message : "Sign-in could not be completed.", true);
     }
   };
 
@@ -38,8 +69,9 @@ export default function Auth() {
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />I confirm I am 18 or older and agree to the marketplace terms.</label>
         <button className="pill self-start" type="submit">{sent ? "Verify code" : "Email me a code"}</button>
       </form>
-      {message ? <p role="status" className="mt-3 text-sm text-muted-foreground">{message}</p> : null}
+      {message ? <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p> : null}
       {user ? <p className="mt-3 text-sm">Verification status: {user.verificationStatus}</p> : null}
+      <InvitationAcceptance />
     </section>
   );
 }

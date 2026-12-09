@@ -7,6 +7,7 @@ import { userDb } from "./_shared/db.ts";
 import { json, readJson } from "./_shared/http.ts";
 import { transactionalMutation } from "./_shared/mutations.ts";
 import { enforceRateLimit } from "./_shared/rate-limit.ts";
+import { identityEnabled } from "./media.ts";
 
 function readFailure(): never {
   throw new MarketplaceError(500, "database_error", "The request could not be completed");
@@ -99,5 +100,5 @@ export async function verificationStatus(request: Request): Promise<Response> {
   requireCurated(actor);
   const { data, error } = await userDb(request).from("verification_cases").select("*").eq("user_id", actor.id).maybeSingle();
   if (error) readFailure();
-  return json({ ok: true, verification: data ? toVerificationCase(data) : null }, 200, request);
+  return json({ ok: true, verification: data ? toVerificationCase(data) : null, identityEvidence: identityEnabled() }, 200, request);
 }

@@ -33,6 +33,13 @@ export async function queueList(request: Request): Promise<Response> {
   const name = queryParams(request, ["action", "queue"]).get("queue") ?? "";
   if (!Object.hasOwn(queueConfig, name)) throw new MarketplaceError(422, "unknown_queue", "Unknown moderation queue");
   const config = queueConfig[name as QueueName];
+  // The jobs rows carry notification payloads — recipient id, title, body, link — and no moderation
+  // task needs them, so the console hides the tab from a moderator (Admin.tsx:118) and both job
+  // mutations refuse one (admin.ts:113, :120). The read has to match, otherwise the UI is the only
+  // thing standing between a moderator role and every queued member message.
+  if (name === "jobs" && actor.role !== "admin") {
+    throw new MarketplaceError(403, "forbidden", "Administrator access is required");
+  }
   const statusColumn = config.table === "portfolio_items" ? "moderation_status" : "status";
   // Each queue shows the states a moderator can still act on, and nothing else:
   // decided rows leave the working list instead of piling up behind it.

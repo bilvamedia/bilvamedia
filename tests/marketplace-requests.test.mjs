@@ -314,6 +314,19 @@ hostedCase("cached create replays reject advancement, deletion, and changed curr
   await expectError(await call("request.create", sender.token, input, key), 409, "invalid_transition");
 });
 
+hostedCase("a blocked pair keeps the block on every representation the composer reads", async () => {
+  const { sender, recipient, brief } = await fixture();
+  const request = await create(sender, brief, recipient);
+  assert.equal((await (await get(`request.get&request_id=${request.id}`, sender.token)).json()).request.messagingBlocked, false);
+  await db.from("blocks").insert({ blocker_id: recipient.id, blocked_id: sender.id });
+  assert.equal((await (await get(`request.get&request_id=${request.id}`, sender.token)).json()).request.messagingBlocked, true, "the read must report the block in either direction");
+  const accepted = await payload(await call("request.transition", recipient.token, transitionInput(request.id, "accept", 1), randomUUID()));
+  assert.equal(accepted.request.status, "agreement_pending");
+  assert.equal(accepted.request.messagingBlocked, true, "the write response must carry the block, not only the read");
+  await db.from("blocks").delete().eq("blocker_id", recipient.id).eq("blocked_id", sender.id);
+  assert.equal((await (await get(`request.get&request_id=${request.id}`, sender.token)).json()).request.messagingBlocked, false, "lifting the block must reopen messaging");
+});
+
 hostedCase("cached transition replays reject version/state/role/eligibility changes", async () => {
   const { sender, recipient, brief } = await fixture();
   const request = await create(sender, brief, recipient);

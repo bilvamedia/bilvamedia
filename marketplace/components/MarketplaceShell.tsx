@@ -27,6 +27,7 @@ export function MarketplaceShell({ children, route }: { children: ReactNode; rou
                 </li>
               ))}
               {(user?.role === "moderator" || user?.role === "admin") ? <li><Link to="/talent/admin" className="pill">Admin</Link></li> : null}
+              {user ? <li><Link to="/talent/privacy" className="pill">Privacy</Link></li> : null}
             </ul>
           </nav>
           {user ? <button type="button" className="pill order-2" onClick={signOut}>Sign out</button> : <Link to="/talent/auth" className="pill order-2">Sign in</Link>}

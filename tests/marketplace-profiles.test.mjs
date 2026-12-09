@@ -562,7 +562,10 @@ hostedCase("only approved portfolio counts and publication replay rechecks curre
 hostedCase("verification requires a profile, is curated, maps status, and permits one pending case", async () => {
   const noProfile = await fixture("verify-no-profile", { approved: false });
   await expectError(await api("verification.create", { method: "POST", token: noProfile.token, key: randomUUID(), body: {} }), 409, "profile_required");
-  assert.deepEqual(await payload(await api("verification.status", { token: noProfile.token })), { ok: true, verification: null });
+  // identityEvidence is what lets the verification page decide whether an evidence upload control is
+  // honest: media.ts refuses verification-private while MARKETPLACE_IDENTITY_EVIDENCE_ENABLED is
+  // false, so the shipped contract must say so instead of offering a control that can only fail.
+  assert.deepEqual(await payload(await api("verification.status", { token: noProfile.token })), { ok: true, verification: null, identityEvidence: false });
   const uninvited = await fixture("verify-uninvited", { approved: false });
   await saveProfile(uninvited, "verify-uninvited");
   assert.equal((await service.from("marketplace_users").update({ invited_at: null }).eq("id", uninvited.id)).error, null);
@@ -583,7 +586,7 @@ hostedCase("verification requires a profile, is curated, maps status, and permit
   const existing = await api("verification.create", { method: "POST", token: actor.token, key: randomUUID(), body: {} });
   assert.equal(existing.status, 200);
   assert.equal((await payload(existing)).verification.id, firstBody.verification.id);
-  assert.deepEqual(await payload(await api("verification.status", { token: actor.token })), { ok: true, verification: firstBody.verification });
+  assert.deepEqual(await payload(await api("verification.status", { token: actor.token })), { ok: true, verification: firstBody.verification, identityEvidence: false });
   const { data: cases, error } = await service.from("verification_cases").select("id").eq("user_id", actor.id);
   assert.equal(error, null);
   assert.deepEqual(cases, [{ id: firstBody.verification.id }]);
@@ -625,7 +628,7 @@ hostedCase("a rejected verification case is locked and own-only status remains R
   assert.equal(status.verification.id, verification.id);
   assert.equal(status.verification.status, "rejected");
   assert.equal(status.verification.rejectionReason, "Synthetic evidence could not be verified");
-  assert.deepEqual(await payload(await api("verification.status", { token: outsider.token })), { ok: true, verification: null });
+  assert.deepEqual(await payload(await api("verification.status", { token: outsider.token })), { ok: true, verification: null, identityEvidence: false });
   const direct = await outsider.client.from("verification_cases").select("id").eq("id", verification.id);
   assert.equal(direct.error, null);
   assert.deepEqual(direct.data, []);

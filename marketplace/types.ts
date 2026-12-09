@@ -156,6 +156,8 @@ export type MarketplaceRequest = {
   version: number;
   createdAt: string;
   updatedAt: string;
+  /** True when either participant blocks the other, so the composer is closed before a send fails. */
+  messagingBlocked?: boolean;
 };
 
 export type MarketplaceMessage = {

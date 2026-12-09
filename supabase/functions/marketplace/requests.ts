@@ -47,12 +47,26 @@ export async function requestList(request: Request): Promise<Response> {
   return json({ ok: true, requests: (data ?? []).map(toMarketplaceRequest) }, 200, request);
 }
 
+// A block in either direction stops messages, so both rows of a mutual block are expected here:
+// maybeSingle would turn the second one into a database error. Shared with the completion response
+// in agreements.ts because every representation the composer reads has to carry the same answer.
+export async function hasBlockBetween(a: string, b: string) {
+  const { data, error } = await serviceDb().from("blocks").select("blocker_id")
+    .in("blocker_id", [a, b]).in("blocked_id", [a, b]).limit(1);
+  if (error) throw new MarketplaceError(500, "database_error", "The request could not be completed");
+  return (data ?? []).length > 0;
+}
+
 export async function requestGet(request: Request): Promise<Response> {
   const actor = await getActor(request);
   requireVerified(actor);
   const id = requestIdParam(request);
   const row = await visibleRequest(request, actor.id, id);
-  return json({ ok: true, request: toMarketplaceRequest(row) }, 200, request);
+  const value = toMarketplaceRequest(row);
+  // The composer needs the block before the member presses Send, because the server refuses the
+  // send either way and a disabled control explains that without a failed request.
+  const messagingBlocked = await hasBlockBetween(value.senderId, value.recipientUserId);
+  return json({ ok: true, request: { ...value, messagingBlocked } }, 200, request);
 }
 
 export async function requestTransition(request: Request): Promise<Response> {
@@ -61,5 +75,8 @@ export async function requestTransition(request: Request): Promise<Response> {
   const input = await readJson(request, requestTransitionInputSchema);
   const result = await transactionalMutation(request, actor.id, "marketplace_request_transition", input);
   const body = result.body as { request: Record<string, unknown>; cancellationPending?: boolean };
-  return json({ ...body, request: toMarketplaceRequest(body.request) }, result.status, request);
+  const value = toMarketplaceRequest(body.request);
+  // The composer keeps its disabled state from this response, so a transition must not return a
+  // representation that silently drops the block the read at requestGet reported.
+  return json({ ...body, request: { ...value, messagingBlocked: await hasBlockBetween(value.senderId, value.recipientUserId) } }, result.status, request);
 }

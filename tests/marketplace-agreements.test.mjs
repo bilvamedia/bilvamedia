@@ -503,8 +503,12 @@ hostedCase("blocking does not prevent agreements, submissions, or completion", a
   await expectError(await call("message.send", sender.token, { requestId: request.id, body: "Blocked message", clientMessageId: randomUUID() }), 403, "blocked", "messages remain blocked");
   const confirmed = await payload(await call("request.complete", recipient.token, completeInput(request.id, submitted)));
   assert.equal(confirmed.awaitingOwnerConfirmation, true);
+  // Each response is a full representation of the collaboration: the composer reads messagingBlocked
+  // from whatever body last arrived, so a write that omits it reopens a box the server has closed.
+  assert.equal(confirmed.request.messagingBlocked, true, "the confirmation response must carry the block");
   const done = await payload(await call("request.complete", sender.token, completeInput(request.id, confirmed.requestVersion)));
   assert.equal(done.request.status, "completed");
+  assert.equal(done.request.messagingBlocked, true, "the completion response must carry the block");
 });
 
 hostedCase("skill exchange agreements complete with zero-file submissions only", async () => {
