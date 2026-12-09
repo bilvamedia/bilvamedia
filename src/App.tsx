@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader, Ticker } from "@/components/shell";
 import { loadNews } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
-import { useRoute } from "@/lib/router";
+import { useRoute, type Route } from "@/lib/router";
+import MarketplaceApp from "@/marketplace/MarketplaceApp";
 import Collections from "@/pages/Collections";
 import Home from "@/pages/Home";
 import News from "@/pages/News";
@@ -12,8 +13,7 @@ import Shorts from "@/pages/Shorts";
 import Songs from "@/pages/Songs";
 import YouTubeStats from "@/pages/YouTubeStats";
 
-export default function App() {
-  const route = useRoute();
+function EditorialApp({ route }: { route: Route }) {
   const [nonce, setNonce] = useState(0);
   const { data: feed } = useResource(`news:all:${nonce}`, () => loadNews("all"));
 
@@ -54,4 +54,12 @@ export default function App() {
       <SiteFooter />
     </div>
   );
+}
+
+export default function App() {
+  const route = useRoute();
+  if (route.path === "/talent" || route.path.startsWith("/talent/")) {
+    return <MarketplaceApp route={route} />;
+  }
+  return <EditorialApp route={route} />;
 }

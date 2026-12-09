@@ -1,6 +1,9 @@
 import { MarketplaceError } from "../../../marketplace/domain/errors.ts";
-import { corsHeaders, errorResponse, json, withRequestContext } from "./_shared/http.ts";
+import { z } from "npm:zod@3.25.76";
+import { corsHeaders, errorResponse, json, readJson, withRequestContext } from "./_shared/http.ts";
 import { getActor } from "./_shared/auth.ts";
+import { transactionalMutation } from "./_shared/mutations.ts";
+import { enforceRateLimit } from "./_shared/rate-limit.ts";
 import {
   accessDecide, accessList, accessRequest, invitationAccept, invitationCreate,
   invitationRevoke, invitationStatus,
@@ -42,6 +45,15 @@ export async function handleMarketplace(request: Request): Promise<Response> {
       if (action === "session") {
         const actor = await getActor(request);
         return json({ ok: true, user: actor }, 200, request);
+      }
+      if (action === "account.attestAdult") {
+        // Attested through the RPC so the timestamp and policy version are server-owned; auth
+        // user_metadata is user-editable and can never grant marketplace access.
+        const actor = await getActor(request);
+        const body = await readJson(request, z.object({ accepted: z.literal(true), policyVersion: z.literal("2026-11-26") }));
+        await enforceRateLimit(request, actor.id, "account.attestAdult", 10, 3600);
+        const result = await transactionalMutation(request, actor.id, "marketplace_account_attest_adult", body);
+        return json(result.body, result.status, request);
       }
       if (action === "access.request") return await accessRequest(request);
       if (action === "access.list") return await accessList(request);
