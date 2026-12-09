@@ -20,7 +20,7 @@ Read the status labels before acting on any command:
 | Development Supabase project ref | `vqftiupivwnqurdztxzi` | verified — every hosted suite in Phase 1 ran against it |
 | Local Supabase project id | `d72152a3-talent-exchange` (`supabase/config.toml:5`) | verified |
 | Production Supabase project | **not created** | operator action |
-| Netlify site (editorial + marketplace frontend) | `https://takeok-entertainments.netlify.app` | verified URL; **site ID is not stored in this repository** |
+| Netlify site (editorial + marketplace frontend) | `https://takeok-entertainments.netlify.app` | verified URL, **currently serving the editorial site only** — the marketplace lives on `feature/talent-marketplace` and has never been published. One Vite SPA covers both (`src/App.tsx:61` routes `/talent`, `netlify.toml` has the `/* → /index.html 200` fallback), so a publish from this branch ships both; with the `VITE_*` names unset, `/talent` renders a notice rather than crashing and the editorial routes are unaffected (`marketplace/config.ts:4-19`). **Site ID is not stored in this repository** |
 | Netlify site ID | obtain with `npx netlify sites:list` or the dashboard → Site configuration → Identification | operator action |
 | Git remote / production branch | `https://github.com/bilvamedia/bilvamedia.git`, branch `main` (`b7506a9`) | verified |
 | Feature branch | `feature/talent-marketplace` (no pull request opened in Phase 1) | verified |
@@ -44,11 +44,12 @@ Re-verified on the 2026-12-08 tree with `grep -rhoE '(Deno|env)\.get\("[A-Z_]+"'
 | Name | Read by | Where it must live |
 | --- | --- | --- |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `INVITATION_TOKEN_SECRET`, `MARKETPLACE_ALLOWED_ORIGINS`, `MARKETPLACE_RATE_LIMIT_SALT`, `MARKETPLACE_IDENTITY_EVIDENCE_ENABLED` | the Edge Functions (`supabase/functions/marketplace/**`) | Supabase Edge secrets only |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | the functions as **fallbacks** (`_shared/db.ts:8-9`) and the Node tests. `src/` has **zero** `import.meta.env` reads, so no browser code consumes them yet | Edge secrets now; real `VITE_*` build inputs arrive with the frontend |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | the functions as **fallbacks** (`supabase/functions/marketplace/_shared/db.ts:8-9`), the Node tests, and now the browser app (`marketplace/config.ts:1-2`) | Edge secrets and Vite build inputs. The editorial `src/` tree still has **zero** `import.meta.env` reads |
 | `MARKETPLACE_FUNCTIONS_URL`, `MARKETPLACE_HOSTED_DB_TESTS` | `tests/*.test.mjs` only | local test environment |
 | `SUPABASE_DB_URL` | nothing in this repository reads it | operator tooling only — never printed in a log, screenshot or chat |
 | `MARKETPLACE_WORKER_URL`, `MARKETPLACE_WORKER_SERVICE_KEY` | the pg_cron command text (§7 step 3) | **Vault**, not `.env` — see §7 step 2 |
-| `MARKETPLACE_SITE_URL`, `VITE_MARKETPLACE_SITE_URL`, `VITE_MARKETPLACE_FUNCTIONS_URL` | **no consumer anywhere** | reserved for the frontend; `.env.example` says so in its own comment |
+| `VITE_MARKETPLACE_SITE_URL`, `VITE_MARKETPLACE_FUNCTIONS_URL` | the browser app: `marketplace/config.ts:17` and `:16`, each with a fallback (origin, and `SUPABASE_URL` + `/functions/v1`) | set both at build time when the marketplace is served from a host other than the Vite dev server |
+| `MARKETPLACE_SITE_URL` | **no consumer in this repository** (searched `src/`, `marketplace/`, `supabase/`, `tests/`, `scripts/`) | server-side twin kept only as an operator convention; a deploy that stops carrying it changes no behavior |
 
 Rules that do not change with the deployment:
 
@@ -95,11 +96,24 @@ npx tsc --noEmit
 npm run build                    # tsc --noEmit && node scripts/build.mjs
 ```
 
-There is deliberately **no Playwright command here.** `package.json` carried a `test:marketplace:e2e` script
-pointing at `playwright test` while the tree had no `playwright.config.ts` and no `tests/*.spec.ts`, so the
-script could only ever error; Task 14 removes it. `@playwright/test` and `@axe-core/playwright` stay in
-`devDependencies` because the Phase 1 frontend gate needs them, and the E2E/a11y command returns with that
-work (see §16-9).
+The browser gate runs against a **linked hosted project**, not a local stack: `playwright.config.ts` starts only
+the Vite dev server on `http://127.0.0.1:5173`, and the Edge Functions it exercises are the deployed ones
+(`MARKETPLACE_FUNCTIONS_URL`). Point `.env.local` at a disposable project before running it — the cases create
+profiles, briefs and collaborations there and retire them afterwards.
+
+```bash
+npm run test:marketplace:e2e       # 13 cases, serial, one worker, 390x844 viewport
+```
+
+What that suite covers, and what it does not: route separation between the editorial and marketplace trees,
+discovery filtering, the non-owner view that must show no request form or provider list, the paid and barter
+lifecycles from publish to review, amendment and
+cancellation, moderator message access during a dispute, authorization negatives read back over the API, the admin
+queue, stale-response and slow-load races, refusal announcement, and a reduced-motion pass. axe
+(`wcag2a`/`wcag2aa`/`wcag22aa`, whole violation list must be empty) runs at six points — four states inside the paid
+workflow and two in the admin queue. It is **not** a whole-site a11y audit, and because
+`playwright.config.ts:26` sets one 390x844 viewport with no second project, there is **no desktop-width check** in
+this repository (§17).
 
 `npm run db:test` needs the `pgtap` extension available in the local database and runs
 `supabase/tests/marketplace-rls.test.sql`. That file's **harness** has never executed, because Docker is absent
@@ -709,22 +723,23 @@ fixed and re-verified.
 | 6 | No production Supabase project exists; no pull request is open; `main` still lacks the marketplace code | nothing is deployable until the owner authorizes push/PR/production separately |
 | 7 | The Qoder host banner reports Node v24.22.1 while the shells that run these gates report v22.16.0 | Cosmetic to the build, not a gap in pinning: three places already fix the runtime — `package.json:6` (`"node": "^22.13.0 \|\| >=24.0.0"`), `scripts/check-node.mjs:4` (rejects 22.x below .13 and any 23.x), and `netlify.toml:10` (`NODE_VERSION = "22"`). Every gate log in this branch records the v22.16.0 side. If CI is ever added, set it to 22 so the lockfile and the prebuild check agree with Netlify |
 | 8 | Supabase CLI v3.5.0 exists; this branch is pinned to 2.122.1 and every flag in §3–§5, §11 was verified against 2.122.1 `--help` output | re-run all `--help` inspections after any upgrade before using these commands |
-| 9 | `package.json:24` carried `"test:marketplace:e2e": "playwright test"` with no `playwright.config.ts` and no `tests/*.spec.ts` in the tree | Task 14 removes that script; the E2E and axe accessibility gate belongs to the Phase 1 frontend work and returns with it (`@playwright/test ^1.55.0` and `@axe-core/playwright ^4.10.0` stay in `devDependencies` for that). Until then no automated browser check exists, which is also why §17 keeps mobile and accessibility open |
+| 9 | `package.json:24` carries `"test:marketplace:e2e": "playwright test"`, and `playwright.config.ts` plus `tests/marketplace-e2e.spec.ts` are in the tree | Accurate as of `55f4da5`, which shipped the browser round: the script now runs 13 serial cases against the **deployed** Edge Functions and returns `E2E_RC=0`. It sends no email — `tests/marketplace-e2e-helpers.ts:137-138` intercepts `/auth/v1/otp` and the code comes from `admin.generateLink` at `:150`. What is still open: one 390x844 viewport with no desktop project (`playwright.config.ts:26`), and axe at six points rather than every surface (§8) |
 
 ## 17. Phase 1 release gate
 
-Release only when every line is true. Status column is the state recorded in this branch as of 2026-12-08.
+Release only when every line is true. Status column is the state recorded in this branch as of 2026-12-10, after
+the browser round `55f4da5`.
 
-| Gate item | Status |
+| Gate item | Evidence behind each status below |
 | --- | --- |
-| A verified adult can create a moderated profile and publish a brief | backend verified by suite; UI pending frontend work |
-| A second verified adult can be selected, request, message, sign, submit, and complete | backend verified by suite; UI pending |
-| Barter and paid agreement flows work end to end | backend verified; UI pending |
-| Paid UI states external settlement and no Takeok payment protection | **open** — frontend copy not built |
-| No critical authorization / privacy / adult-only / invite-first defect open | backend verified; awaiting the independent review of Task 13 |
+| A verified adult can create a moderated profile and publish a brief | verified on both layers: the hosted suites for the RPCs, and browser cases 1 and 3 of `t6-e2e20.log` (`E2E_RC=0`, 13 passed) for the screens |
+| A second verified adult can be selected, request, message, sign, submit, and complete | verified on both layers: case 3 walks that whole path in the browser, case 4 adds amendment and two-sided cancellation, case 5 the dispute path |
+| Barter and paid agreement flows work end to end | verified: case 3 (paid) and case 6 (barter, asserted to carry no paid fields and no credit language) |
+| Paid UI states external settlement and no Takeok payment protection | verified: the brief detail surface shows the disclosure (`marketplace/pages/BriefDetail.tsx:12`, asserted on screen at `tests/marketplace-e2e.spec.ts:212`), the agreement form repeats it (`marketplace/components/AgreementForm.tsx:144`), and the server refuses a paid agreement that does not carry it (`supabase/migrations/0008_agreements.sql:199,:205`) |
+| No critical authorization / privacy / adult-only / invite-first defect open | backend verified; the frontend round's review r1 findings are fixed and dispositioned (`task-13ui-review-r1-result.md`); **open** until the independent re-review of `55f4da5` reports (`task-13ui-review-r2-result.md`) |
 | Reporting, blocking, moderation, disputes, scheduled worker retry, alerting operational | worker **retry scheduled path unverified** (§16-2); alerting not yet configured |
 | Deterministic discovery without AI | verified — no model call in the discovery path |
-| Real JWT-claim RLS, idempotency, metrics, mobile, accessibility checks pass | RLS + idempotency + metrics verified on the hosted suite; mobile/a11y **pending** the frontend |
+| Real JWT-claim RLS, idempotency, metrics, mobile, accessibility checks pass | RLS + idempotency + metrics verified on the hosted suite. Accessibility: axe (`wcag2a`/`wcag2aa`/`wcag22aa`, empty violation list) clean at six states — four inside the paid workflow (`tests/marketplace-e2e.spec.ts:208,:213,:226,:232`) and two in the admin queue (`:519,:547`); that is not every surface. Mobile: all 13 cases run at 390x844 (`playwright.config.ts:26`), so the phone layout is what is proven — **desktop width has no check in this repository** |
 | Legal, privacy, retention, evidence, operating policies approved for the pilot | **open** — Phase 0 approval not recorded |
 | Full database + private Storage backup and a non-production restore rehearsal documented | **open** — §11/§12 not yet executed |
 | Owner approved the production target and rollout cohort | **open** — no production project named |

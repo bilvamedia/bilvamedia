@@ -54,7 +54,9 @@ and the Phase 1 release gate; the steps below are the local path only.
 Steps 2-3 and `npm run db:test` need a Docker daemon. Without one, the marketplace suites still run against a
 linked Supabase project: set `MARKETPLACE_HOSTED_DB_TESTS=true` in `.env.local` and run
 `node --env-file-if-exists=.env.local --test tests/*.test.mjs`. That path is serial and mutates the target
-project, so point it at a disposable one, never at production.
+project, so point it at a disposable one, never at production. `npm run test:marketplace:e2e` runs 13 browser
+cases the same way — it starts the dev server but calls the **deployed** Edge Functions, so it needs the same
+disposable project and sends no email.
 
 Never commit `.env.local` or the Supabase service-role key. Real identity evidence must not be collected until
 the Phase 0 legal and retention policy is approved.
