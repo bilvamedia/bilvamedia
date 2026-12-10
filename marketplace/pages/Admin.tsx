@@ -94,8 +94,14 @@ export function AdminPage() {
     try {
       await marketplaceApi(action, { method: "POST", idempotencyKey: crypto.randomUUID(), body });
       note(ok);
-      const fresh = await load();
+      // The decision is accepted from here on, so the reload is caught on its own. It used to share the
+      // mutation's try, so a failed refresh rewrote "Report closed." as a red failure alert while
+      // the decided row stayed in the queue — the one state that invites a second privileged write
+      // under a fresh idempotency key. A null here is a superseded queue switch, not a failure.
+      let refreshFailed = false;
+      const fresh = await load().catch(() => { refreshFailed = true; return null; });
       if (fresh) { setItems(fresh); setSelected(null); setReason(""); }
+      else if (refreshFailed) note(`${ok} The queue could not be refreshed. Reload it before deciding again.`);
     } catch (cause) { note(cause instanceof Error ? cause.message : "The action failed.", true); }
     finally { setBusy(false); }
   };

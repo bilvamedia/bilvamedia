@@ -102,14 +102,15 @@ the Vite dev server on `http://127.0.0.1:5173`, and the Edge Functions it exerci
 profiles, briefs and collaborations there and retire them afterwards.
 
 ```bash
-npm run test:marketplace:e2e       # 13 cases, serial, one worker, 390x844 viewport
+npm run test:marketplace:e2e       # 14 cases, serial, one worker, 390x844 viewport
 ```
 
 What that suite covers, and what it does not: route separation between the editorial and marketplace trees,
 discovery filtering, the non-owner view that must show no request form or provider list, the paid and barter
 lifecycles from publish to review, amendment and
 cancellation, moderator message access during a dispute, authorization negatives read back over the API, the admin
-queue, stale-response and slow-load races, refusal announcement, and a reduced-motion pass. axe
+queue including a decision whose follow-up read fails, stale-response and slow-load races, refusal announcement, and
+a reduced-motion pass. axe
 (`wcag2a`/`wcag2aa`/`wcag22aa`, whole violation list must be empty) runs at six points — four states inside the paid
 workflow and two in the admin queue. It is **not** a whole-site a11y audit, and because
 `playwright.config.ts:26` sets one 390x844 viewport with no second project, there is **no desktop-width check** in
@@ -135,6 +136,21 @@ Two suites are opt-in by environment, verified in `tests/marketplace-test-helper
 
 **Never** run two hosted suites at once. They create and delete the same synthetic principals and share one
 migration/lock discipline; a concurrent run voids both logs.
+
+One hosted failure is the control plane, not the product. `linkedQuery` (`tests/marketplace-test-helpers.mjs:115`)
+shells out to `supabase db query --linked`, which first *initialises a login role* against the management API. When
+that step is refused, the suite reports `login role status 403` / `unexpected status 403` with
+`Your account does not have the necessary privileges` and **no SQLSTATE** — so it is not a Postgres rejection and
+the retry set at `tests/marketplace-test-helpers.mjs:73` deliberately does not cover it, because every 400-class
+status this suite has met otherwise means the contract refused the read. Observed on 2026-12-09 against the
+development project: eleven cases in one batch, then their own `cleanup` (`:391`) and the residue checks it feeds
+(`:644`) failing on the rows that cleanup could not delete, and two pool-wide ordering cases reading the leftovers.
+Nothing in the API was implicated — later cases in the same run passed and the identical `select 1` succeeded on a
+control probe at 23:26:31Z the same evening, with no change to the project.
+
+What to do when you see it: re-run one linked query by hand; if it returns rows, re-measure **that batch** rather
+than the whole chain, and keep the failing log (renamed, not deleted) as the record of the window. A batch voided
+this way is not evidence of a product failure and must not be committed as though it were green.
 
 ## 3. Migration deployment
 
@@ -566,10 +582,13 @@ A database dump does not contain Storage bytes, and a data-only dump does not co
 function bodies. Both halves are required.
 
 ```bash
-mkdir -p backup/$(date +%F)
-npx supabase db dump --linked --file backup/$(date +%F)/schema.sql
-npx supabase db dump --linked --role-only --file backup/$(date +%F)/roles.sql
-npx supabase db dump --linked --data-only --use-copy --file backup/$(date +%F)/data.sql
+# A dump never lands inside the repository (stated below). Point this outside the checkout; the command
+# refuses to run if the variable is unset rather than defaulting to a tracked path.
+mkdir -p "${TAKEOK_BACKUP_DIR:?set TAKEOK_BACKUP_DIR to a directory outside the repository}"/$(date +%F)
+B="${TAKEOK_BACKUP_DIR}/$(date +%F)"
+npx supabase db dump --linked --file "$B/schema.sql"
+npx supabase db dump --linked --role-only --file "$B/roles.sql"
+npx supabase db dump --linked --data-only --use-copy --file "$B/data.sql"
 ```
 
 `db dump --help` confirms `--data-only`, `--role-only`, `--use-copy`, `--schema`, `--exclude`, `--file`,
@@ -701,7 +720,10 @@ Order, with the stop rule after each step:
 3. Independent review of the diff, then the Phase 1 release gate (§17) signed by the owner.
 4. Production build: Netlify production workflow from the reviewed commit — not a manual
    `netlify deploy --prod` on a Git-connected site, which the next `main` push would silently overwrite.
-5. Production smoke test (§16 checklist) with synthetic accounts and synthetic files.
+   Function deployment needs current Deno dependency locks (§16-3 is open, so this step cannot run until it
+   is closed; the sixteen `npm:` specifiers under `supabase/functions/` have no `deno.json` or `deno.lock`).
+5. Production smoke test with synthetic accounts and synthetic files, re-running the §17 gate lines the pilot
+   depends on against the production project rather than the development one.
 6. A small curated invitation cohort: invitations only, no public sign-up path, adult attestation and
    identity approval on every member before discovery.
 
@@ -723,7 +745,8 @@ fixed and re-verified.
 | 6 | No production Supabase project exists; no pull request is open; `main` still lacks the marketplace code | nothing is deployable until the owner authorizes push/PR/production separately |
 | 7 | The Qoder host banner reports Node v24.22.1 while the shells that run these gates report v22.16.0 | Cosmetic to the build, not a gap in pinning: three places already fix the runtime — `package.json:6` (`"node": "^22.13.0 \|\| >=24.0.0"`), `scripts/check-node.mjs:4` (rejects 22.x below .13 and any 23.x), and `netlify.toml:10` (`NODE_VERSION = "22"`). Every gate log in this branch records the v22.16.0 side. If CI is ever added, set it to 22 so the lockfile and the prebuild check agree with Netlify |
 | 8 | Supabase CLI v3.5.0 exists; this branch is pinned to 2.122.1 and every flag in §3–§5, §11 was verified against 2.122.1 `--help` output | re-run all `--help` inspections after any upgrade before using these commands |
-| 9 | `package.json:24` carries `"test:marketplace:e2e": "playwright test"`, and `playwright.config.ts` plus `tests/marketplace-e2e.spec.ts` are in the tree | Accurate as of `55f4da5`, which shipped the browser round: the script now runs 13 serial cases against the **deployed** Edge Functions and returns `E2E_RC=0`. It sends no email — `tests/marketplace-e2e-helpers.ts:137-138` intercepts `/auth/v1/otp` and the code comes from `admin.generateLink` at `:150`. What is still open: one 390x844 viewport with no desktop project (`playwright.config.ts:26`), and axe at six points rather than every surface (§8) |
+| 9 | `package.json:24` carries `"test:marketplace:e2e": "playwright test"`, and `playwright.config.ts` plus `tests/marketplace-e2e.spec.ts` are in the tree | Accurate as of `55f4da5`, which shipped the browser round: the script now runs 14 serial cases against the **deployed** Edge Functions and returns `E2E_RC=0`. It sends no email — `tests/marketplace-e2e-helpers.ts:137-138` intercepts `/auth/v1/otp` and the code comes from `admin.generateLink` at `:150`. What is still open: one 390x844 viewport with no desktop project (`playwright.config.ts:26`), and axe at six points rather than every surface (§17) |
+| 10 | The browser session is stored in `localStorage` (`marketplace/lib/supabase.ts:10-13`: `persistSession: true`, default storage, `storageKey: "takeok-marketplace-auth"`), so supabase-js writes the access **and** refresh token there | Deliberate, and it is the reason no refresh-token cookie or server session exists yet. The tradeoff: any script that runs on this origin can read both tokens, so an XSS is session-stealing rather than page-local. The round's own hardening keeps that surface narrow — no `dangerouslySetInnerHTML`, `innerHTML`, `insertAdjacentHTML`, `eval` or `new Function` anywhere under `marketplace/` or `src/`, and no user-controlled scheme reaches an `href` (§8, `task-13ui-review-r2-result.md` priority 3) — but a future dependency that injects markup turns this into a credential leak. The alternatives (httpOnly cookie session, or in-memory refresh with a per-visit sign-in) are a Phase 2 decision, not a bug fix in this branch |
 
 ## 17. Phase 1 release gate
 
@@ -732,14 +755,14 @@ the browser round `55f4da5`.
 
 | Gate item | Evidence behind each status below |
 | --- | --- |
-| A verified adult can create a moderated profile and publish a brief | verified on both layers: the hosted suites for the RPCs, and browser cases 1 and 3 of `t6-e2e20.log` (`E2E_RC=0`, 13 passed) for the screens |
+| A verified adult can create a moderated profile and publish a brief | verified on both layers: the hosted suites for the RPCs, and browser cases 1 and 3 of `t6-e2e21.log` (`E2E_RC=0`, 14 passed, one runner header) for the screens |
 | A second verified adult can be selected, request, message, sign, submit, and complete | verified on both layers: case 3 walks that whole path in the browser, case 4 adds amendment and two-sided cancellation, case 5 the dispute path |
 | Barter and paid agreement flows work end to end | verified: case 3 (paid) and case 6 (barter, asserted to carry no paid fields and no credit language) |
-| Paid UI states external settlement and no Takeok payment protection | verified: the brief detail surface shows the disclosure (`marketplace/pages/BriefDetail.tsx:12`, asserted on screen at `tests/marketplace-e2e.spec.ts:212`), the agreement form repeats it (`marketplace/components/AgreementForm.tsx:144`), and the server refuses a paid agreement that does not carry it (`supabase/migrations/0008_agreements.sql:199,:205`) |
-| No critical authorization / privacy / adult-only / invite-first defect open | backend verified; the frontend round's review r1 findings are fixed and dispositioned (`task-13ui-review-r1-result.md`); **open** until the independent re-review of `55f4da5` reports (`task-13ui-review-r2-result.md`) |
+| Paid UI states external settlement and no Takeok payment protection | verified: the brief detail surface shows the disclosure (`marketplace/pages/BriefDetail.tsx:12`, asserted on screen at `tests/marketplace-e2e.spec.ts:214`), the agreement form repeats it (`marketplace/components/AgreementForm.tsx:144`), and the server refuses a paid agreement that does not carry it (`supabase/migrations/0008_agreements.sql:199,:205`) |
+| No critical authorization / privacy / adult-only / invite-first defect open | verified on both layers: backend as before; the frontend round's review r1 findings are fixed and dispositioned (`task-13ui-review-r1-result.md`), and the independent re-review of `55f4da5` reported **CRITICAL=0 IMPORTANT=1 MINOR=5** (`task-13ui-review-r2-result.md`). Its byte-linkage and citation sweeps came back clean (150/150 tree hashes matched, no invented cite). The one Important — an accepted moderation decision announced as a failure when only the follow-up queue read failed — is fixed at `marketplace/pages/Admin.tsx:91-107`, proven red against the shipped bytes first (`t14c-red.log`: `DEPLOY_RC=0`, `REDGUARD4_refresh_RC=1`, `verify_restore drift=none`) and green as `tests/marketplace-e2e.spec.ts:742`; three of the five minors are fixed with it (§16-10 records the fourth, the `localStorage` tradeoff), and the two that describe an already-pushed commit message are corrected here rather than by rewriting history |
 | Reporting, blocking, moderation, disputes, scheduled worker retry, alerting operational | worker **retry scheduled path unverified** (§16-2); alerting not yet configured |
 | Deterministic discovery without AI | verified — no model call in the discovery path |
-| Real JWT-claim RLS, idempotency, metrics, mobile, accessibility checks pass | RLS + idempotency + metrics verified on the hosted suite. Accessibility: axe (`wcag2a`/`wcag2aa`/`wcag22aa`, empty violation list) clean at six states — four inside the paid workflow (`tests/marketplace-e2e.spec.ts:208,:213,:226,:232`) and two in the admin queue (`:519,:547`); that is not every surface. Mobile: all 13 cases run at 390x844 (`playwright.config.ts:26`), so the phone layout is what is proven — **desktop width has no check in this repository** |
+| Real JWT-claim RLS, idempotency, metrics, mobile, accessibility checks pass | RLS + idempotency + metrics verified on the hosted suite. Accessibility: axe (`wcag2a`/`wcag2aa`/`wcag22aa`, empty violation list) clean at six states — four inside the paid workflow (`tests/marketplace-e2e.spec.ts:210,:215,:228,:234`) and two in the admin queue (`:523,:551`); that is not every surface. Mobile: all 14 cases run at 390x844 (`playwright.config.ts:26`), so the phone layout is what is proven — **desktop width has no check in this repository** |
 | Legal, privacy, retention, evidence, operating policies approved for the pilot | **open** — Phase 0 approval not recorded |
 | Full database + private Storage backup and a non-production restore rehearsal documented | **open** — §11/§12 not yet executed |
 | Owner approved the production target and rollout cohort | **open** — no production project named |

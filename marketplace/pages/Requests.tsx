@@ -149,7 +149,7 @@ export default function Requests() {
 
   // Opening another request replaces six pieces of detail state at once, so a response for the request
   // the member left has to be dropped whole: a late brief.get used to repaint the panel with the
-  // previous collaboration's title, terms and submissions. Same monotonic counter as Admin.tsx:66.
+  // previous collaboration's title, terms and submissions. Same monotonic counter as Admin.tsx:70.
   const detailGeneration = useRef(0);
 
   const loadDetail = useCallback(async (id: string) => {

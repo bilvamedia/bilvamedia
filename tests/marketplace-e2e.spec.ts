@@ -34,6 +34,8 @@ const emails = {
   staleProvider2: `${PREFIX}-stale-provider-2@takeok.test`,
   alertMember: `${PREFIX}-alert-member@takeok.test`,
   filterMember: `${PREFIX}-filter-member@takeok.test`,
+  refreshMod: `${PREFIX}-refresh-mod@takeok.test`,
+  refreshSubject: `${PREFIX}-refresh-subject@takeok.test`,
 };
 
 type Mode = "paid" | "barter";
@@ -348,9 +350,11 @@ test("an amendment resets both signatures and cancellation needs the other side"
   await page.goto(`/talent/requests/${request}`);
   await page.getByRole("button", { name: "Sign current terms" }).click();
   await expect(page.getByText("Both signatures are in")).toBeVisible({ timeout: 20000 });
-  // The amendment changed the request, so a stale expected version is refused.
+  // The amendment changed the request, so a stale expected version is refused. The version check runs
+  // ahead of every transition branch (0007_collaboration.sql:203), so the machine code is pinned: an
+  // assertion on the status alone would let a same-status refusal for another cause pass.
   const stale = await callApi("request.transition", provider.token, { requestId: request, action: "open_dispute", expectedVersion: 1 });
-  expect(stale.status).toBe(409);
+  await expectRejection(stale, 409, "version_conflict");
 
   // Active cancellation is two-sided, and the initiator cannot confirm their own request.
   await signInWithOtp(page, emails.termsOwner);
@@ -727,5 +731,44 @@ test("a refusal announces as an alert on every member surface", async ({ page })
     await page.unroute(actionMatches("profile.upsert"));
   } finally {
     await cleanupFixtures([emails.alertMember]);
+  }
+});
+
+// The moderation queue announced an accepted decision as a failure whenever only the reload that
+// follows it failed: the read shared the mutation's try, so the catch replaced "Verification case
+// updated." with a red alert while the decided row stayed on screen. That is the state that invites a
+// second privileged write — act() mints a fresh idempotency key per call — so the success has to
+// survive, name the stale list, and never reach role="alert".
+test("an accepted decision survives a failed queue refresh", async ({ page }) => {
+  const moderator = await fixture(emails.refreshMod, { role: "moderator" });
+  const subject = await fixture(emails.refreshSubject, { approved: false });
+  const caseId = await seedVerificationCase(subject.userId);
+  try {
+    await signInWithOtp(page, emails.refreshMod);
+    await page.goto("/talent/admin");
+    const row = page.getByRole("button", { name: /^Verification case / }).first();
+    await expect(row).toBeVisible({ timeout: 20000 });
+    await row.click();
+    await page.getByLabel(/Reason or resolution/).fill("Evidence reviewed for the refresh case.");
+    await page.getByLabel(/Decision/).selectOption("approved");
+
+    // Armed only after the form is filled, so the decision itself reaches the deployed function and
+    // really lands; only the queue read that follows it is refused.
+    await page.route(actionMatches("admin.queue.list"), (route) =>
+      route.fulfill(refusal(503, "queue_unavailable", "The queue could not be reloaded.")));
+    await page.getByRole("button", { name: "Apply decision" }).click();
+
+    await expect(page.getByRole("status").filter({ hasText: /Verification case updated\. The queue could not be refreshed/ })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("alert")).toHaveCount(0);
+
+    // The refused read did not roll the decision back: the same queue, read without the intercept, no
+    // longer offers the case, because verification only lists pending and rejected rows (admin.ts:47).
+    await page.unroute(actionMatches("admin.queue.list"));
+    const after = await callApi("admin.queue.list&queue=verification", moderator.token);
+    const body = await after.json().catch(() => null) as { items?: Array<{ id: string }> } | null;
+    expect(`${after.status}`, JSON.stringify(body)).toBe("200");
+    expect((body?.items ?? []).map((item) => item.id), JSON.stringify(body)).not.toContain(caseId);
+  } finally {
+    await cleanupFixtures([emails.refreshMod, emails.refreshSubject]);
   }
 });
