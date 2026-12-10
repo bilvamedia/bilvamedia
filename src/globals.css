@@ -297,6 +297,13 @@
     letter-spacing: 0.09em;
     text-transform: uppercase;
     white-space: nowrap;
+    min-height: 1.5rem;
+  }
+  /* WCAG 2.5.8: the checkbox and radio glyphs are ~13px on their own, so the label they live in has to
+     carry the clickable area down to the 24px AA floor even when its text fits on one line. */
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    min-height: 1.5rem;
   }
 
   .marquee {

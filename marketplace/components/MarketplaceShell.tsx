@@ -37,7 +37,7 @@ export function MarketplaceShell({ children, route }: { children: ReactNode; rou
       <footer className="border-t border-hairline px-[var(--space-3)] py-[var(--space-4)] text-xs text-muted-foreground">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2">
           <span>Adults only · India-first · curated pilot</span>
-          <Link to="/" className="hover:text-[color:var(--site-accent-text)]">Back to Takeok Entertainments</Link>
+          <Link to="/" className="inline-flex min-h-6 items-center hover:text-[color:var(--site-accent-text)]">Back to Takeok Entertainments</Link>
         </div>
       </footer>
     </div>

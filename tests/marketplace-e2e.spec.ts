@@ -217,6 +217,67 @@ test("@navclip the marketplace nav never hides a pill at 390px", async ({ page }
   await expectNoHorizontalOverflow(page);
 });
 
+// WCAG 2.5.8 Target Size (Minimum) is an AA floor of 24x24 CSS px; 44x44 is the AAA bar, not this test.
+// A control wrapped by a <label> is clickable through the whole label, so the measured target is the
+// union of the two boxes -- that is the understanding-document reading, not a loosening of the floor.
+const TARGET_FLOOR = 24;
+
+
+async function collectSmallTargets(page: Page) {
+  return page.evaluate((floor: number) => {
+    const selector = 'a[href], button, input, select, textarea, [role="button"], [role="link"], [role="checkbox"], [role="tab"]';
+    const box = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    };
+    const nameOf = (el: Element) => ((el as HTMLElement).innerText || el.getAttribute("aria-label") || el.getAttribute("name") || el.getAttribute("title") || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const offenders: { tag: string; name: string; w: number; h: number; via: string }[] = [];
+    for (const el of Array.from(document.querySelectorAll(selector))) {
+      const node = el as HTMLElement;
+      if (node.tagName === "INPUT" && (node as HTMLInputElement).type === "hidden") continue;
+      const cs = getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden" || node.getAttribute("aria-hidden") === "true") continue;
+      const own = box(node);
+      if (own.w === 0 && own.h === 0) continue;
+      const label = node.closest("label");
+      const via = label ? "label" : "self";
+      const measured = label
+        ? { w: Math.max(own.w, box(label).w), h: Math.max(own.h, box(label).h) }
+        : own;
+      if (measured.w >= floor && measured.h >= floor) continue;
+      // The 2.5.8 inline exception: a target sitting inside a sentence of text is exempt.
+      const parent = node.parentElement;
+      const surroundedByText =
+        !!parent &&
+        Array.from(parent.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0);
+      if (surroundedByText && cs.display.includes("inline")) continue;
+      offenders.push({ tag: node.tagName.toLowerCase(), name: nameOf(node), w: measured.w, h: measured.h, via });
+    }
+    return offenders;
+  }, TARGET_FLOOR);
+
+}
+
+test("@targetsize every visible control meets the 24x24 target floor at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/talent");
+  await expect(page.locator('nav[aria-label="Marketplace"]').getByRole("link", { name: "My profile" })).toBeVisible({
+    timeout: 20000,
+  });
+  const discover = await collectSmallTargets(page);
+  await page.goto("/talent/auth");
+  await expect(page.getByRole("heading", { name: "Sign in to the exchange" })).toBeVisible({ timeout: 20000 });
+  const auth = await collectSmallTargets(page);
+  const offenders = [...discover, ...auth];
+  expect(
+    offenders,
+    `${offenders.length} target(s) under 24x24 at 390px (discover=${discover.length}, auth=${auth.length}): ${JSON.stringify(
+      offenders.slice(0, 8),
+    )}`
+  ).toHaveLength(0);
+  await expectNoHorizontalOverflow(page);
+});
+
 test("a non-owner never sees a request form or provider list", async ({ page }) => {
   const provider = await fixture(emails.provider);
   providerProfileId = await seedProfile(provider.userId, `${PREFIX}-provider`, { published: true });
