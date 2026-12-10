@@ -179,6 +179,44 @@ test("route separation, discovery, and brief discovery", async ({ page }) => {
   await expect(page.locator('nav[aria-label="Marketplace"]')).toHaveCount(0);
 });
 
+// The 390px header ran its pills as one nowrap strip inside an overflow-x-auto nav: measured scrollWidth
+// 374 against clientWidth 358, so 16px of the last pill ("My profile") was hidden in the strip. The page
+// itself never overflows horizontally, so expectNoHorizontalOverflow and axe cannot see the clip; this
+// case measures the nav's own box on the cheapest surface that renders the shell — the guest landing page.
+test("@navclip the marketplace nav never hides a pill at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/talent");
+  const nav = page.locator('nav[aria-label="Marketplace"]');
+  await expect(nav.getByRole("link", { name: "My profile" })).toBeVisible({ timeout: 20000 });
+  const geometry = await nav.evaluate((el) => {
+    const links = Array.from(el.querySelectorAll("a"));
+    const last = links[links.length - 1];
+    const lastRect = last.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const client = {
+      left: box.left + parseFloat(style.borderLeftWidth),
+      top: box.top + parseFloat(style.borderTopWidth),
+      right: box.left + parseFloat(style.borderLeftWidth) + el.clientWidth,
+      bottom: box.top + parseFloat(style.borderTopWidth) + el.clientHeight,
+    };
+    return {
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      lastText: (last.textContent ?? "").trim(),
+      inside:
+        lastRect.left >= client.left - 0.5 &&
+        lastRect.right <= client.right + 0.5 &&
+        lastRect.top >= client.top - 0.5 &&
+        lastRect.bottom <= client.bottom + 0.5,
+    };
+  });
+  expect(geometry.lastText, `the last nav pill is the one that clips: ${JSON.stringify(geometry)}`).toBe("My profile");
+  expect(geometry.scrollWidth, `the nav clips ${geometry.scrollWidth - geometry.clientWidth}px of its pills: ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(geometry.clientWidth);
+  expect(geometry.inside, `the last pill is not fully inside the nav's client box: ${JSON.stringify(geometry)}`).toBe(true);
+  await expectNoHorizontalOverflow(page);
+});
+
 test("a non-owner never sees a request form or provider list", async ({ page }) => {
   const provider = await fixture(emails.provider);
   providerProfileId = await seedProfile(provider.userId, `${PREFIX}-provider`, { published: true });

@@ -20,7 +20,7 @@ export function MarketplaceShell({ children, route }: { children: ReactNode; rou
             <span className="font-display text-xl sm:text-2xl">TAKEOK TALENT EXCHANGE</span>
           </Link>
           <nav aria-label="Marketplace" className="scrollbar-none order-3 -mx-1 w-full overflow-x-auto px-1 lg:order-2 lg:w-auto lg:flex-1 lg:justify-end">
-            <ul className="flex gap-1">
+            <ul className="flex flex-wrap gap-1">
               {NAV.map((item) => (
                 <li key={item.to}>
                   <Link to={item.to} className="pill" {...(route === item.to ? { "aria-current": "page" as const } : {})}>{item.label}</Link>
