@@ -73,6 +73,9 @@
   --hotline-text: #b42318;
   --spotlight: rgba(255, 209, 102, 0.42);
   --plate: color-mix(in srgb, var(--site-surface) 82%, var(--site-bg));
+  /* The field a sample sits on: near-black pulled toward the curtain blue so it reads as a projected
+     surface rather than printed paper. Cream text on it is ~15:1. */
+  --ink-field: color-mix(in srgb, var(--site-fg) 94%, var(--cur-blue));
   --hairline: color-mix(in srgb, var(--site-fg) 14%, transparent);
   --space-1: calc(4px * var(--site-space));
   --space-2: calc(8px * var(--site-space));
@@ -353,5 +356,137 @@
 
   .filmstrip {
     background-image: repeating-linear-gradient(90deg, var(--hairline) 0 10px, transparent 10px 20px);
+  }
+
+  /* Showcase frames. Work is watched, not read, so each sample sits on an ink field shaped like the object
+     it is seen in: a letterboxed clip, a 3:2 still, a 2:3 page. The curtain edge down the left names the
+     medium, which is the one colour use in this app that carries information rather than mood. */
+  .frame {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--ink-field);
+  }
+
+  .frame-edge {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(4px * var(--site-space));
+  }
+
+  .poster-face {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3) calc(var(--space-2) + 1px);
+    background-color: var(--ink-field);
+    color: var(--site-bg);
+  }
+
+  .poster-eyebrow {
+    position: relative;
+    z-index: 1;
+    color: color-mix(in srgb, var(--site-bg) 72%, var(--ink-field));
+  }
+
+  /* The monogram is the field's artwork: an oversized initial in the corner, opposite the eyebrow, so a
+     sample with no picture still reads as a poster. It is aria-hidden, but axe still measures text contrast
+     on it, so it is mixed to clear the 3:1 large-text floor instead of sitting as an invisible watermark. */
+  .poster-mono {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    max-width: 55%;
+    font-family: var(--display-font);
+    font-size: calc(2rem * var(--site-type));
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: color-mix(in srgb, var(--site-bg) 42%, var(--ink-field));
+    pointer-events: none;
+  }
+
+  .poster-title {
+    position: relative;
+    z-index: 1;
+    font-family: var(--editorial-font);
+    font-size: calc(0.98rem * var(--site-type));
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--site-bg);
+  }
+
+  .poster-play {
+    position: absolute;
+    z-index: 1;
+    left: var(--space-3);
+    bottom: calc(var(--space-3) + 14px * var(--site-space));
+    display: grid;
+    width: calc(30px * var(--site-space));
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 999px;
+    background-color: var(--cur-amber);
+  }
+
+  .poster-play::after {
+    content: "";
+    margin-left: calc(2px * var(--site-space));
+    border-top: calc(6px * var(--site-space)) solid transparent;
+    border-bottom: calc(6px * var(--site-space)) solid transparent;
+    border-left: calc(9px * var(--site-space)) solid var(--site-fg);
+  }
+
+  .poster-strip {
+    position: relative;
+    z-index: 1;
+    height: calc(7px * var(--site-space));
+    background-image: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--site-bg) 30%, var(--ink-field)) 0 calc(8px * var(--site-space)),
+      transparent calc(8px * var(--site-space)) calc(16px * var(--site-space))
+    );
+  }
+
+  /* The rail the work is browsed in: prints are laid sideways and scrolled, not stacked into a grid, because
+     that is how a reel or a contact sheet is actually gone through. Card widths come from the frame kind. */
+  .work-rail {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .work-rail > li {
+    scroll-snap-align: start;
+  }
+
+  /* The credit strip under a name, set like the billing block on a one-sheet. */
+  .billing {
+    font-family: var(--display-font);
+    font-size: calc(0.74rem * var(--site-type));
+    line-height: 1.7;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--site-fg);
+  }
+
+  .billing > span > span {
+    color: var(--muted-foreground);
+  }
+
+  /* Layout copy standing in for a member's page: labelled so it cannot be mistaken for a real listing. */
+  .sample-tag {
+    align-self: flex-start;
+    padding: calc(2px * var(--site-space)) calc(9px * var(--site-space));
+    border: 1px dashed color-mix(in srgb, var(--hotline-text) 55%, var(--hairline));
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--hotline-text) 8%, transparent);
+    font-family: var(--display-font);
+    font-size: calc(0.66rem * var(--site-type));
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hotline-text);
   }
 }

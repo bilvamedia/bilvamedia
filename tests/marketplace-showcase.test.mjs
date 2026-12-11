@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { createServer } from "vite";
+
+// The showcase layer is presentation logic, so it is tested as pure functions: which frame a sample gets,
+// what the billing block says, and — the part that used to be a guess in the UI — whether the viewer can
+// actually sign the file. That last predicate mirrors media.ts authorizeDownload; if the two ever disagree
+// the page would promise a clip it then fails to open.
+const vite = await createServer({ logLevel: "silent", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true }, appType: "custom" });
+const { frameFor, faceFor, monogramFrom, billingBlock, canOpenMedia, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+
+after(() => vite.close());
+
+const item = (over = {}) => ({
+  id: "i1", profileId: "p1", kind: "link", storagePath: null, externalUrl: "https://example.com/reel",
+  title: "Short film — Lead, 'Monsoon Lane'", description: "", rightsDeclaredAt: "2026-01-01T00:00:00.000Z",
+  moderationStatus: "approved", moderationReason: null, sortOrder: 0,
+  createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", ...over,
+});
+
+test("a sample gets the frame of the medium it is watched in", () => {
+  assert.equal(frameFor(item({ kind: "video", storagePath: "a/b.mp4" })).frame, "reel");
+  assert.equal(frameFor(item({ kind: "image", storagePath: "a/b.jpg" })).frame, "still");
+  assert.equal(frameFor(item({ kind: "link" })).frame, "read");
+});
+
+test("a media kind with no file behind it falls back to the page frame instead of an empty player", () => {
+  assert.equal(frameFor(item({ kind: "video", storagePath: null })).frame, "read");
+  assert.equal(frameFor(item({ kind: "image", storagePath: null })).frame, "read");
+});
+
+test("the frame eyebrow names the format a casting director scans for", () => {
+  assert.equal(frameFor(item({ kind: "video", storagePath: "a/b.mp4" })).eyebrow, "Clip");
+  assert.equal(frameFor(item({ kind: "image", storagePath: "a/b.jpg" })).eyebrow, "Still");
+  assert.equal(frameFor(item({ kind: "link" })).eyebrow, "Link");
+});
+
+test("the monogram is built from the title it is given", () => {
+  assert.equal(monogramFrom("Monsoon Lane"), "ML");
+  assert.equal(monogramFrom("the salt city"), "SC");
+  assert.equal(monogramFrom("Reel"), "R");
+});
+
+test("an unusable title still yields a monogram rather than an invented one", () => {
+  for (const title of ["", "   ", "...", "—•—", "1234 5678"]) {
+    const value = monogramFrom(title);
+    assert.equal(typeof value, "string");
+    assert.ok(value.length >= 1 && value.length <= 2, `${JSON.stringify(title)} => ${JSON.stringify(value)}`);
+  }
+});
+
+test("the billing block lists roles, then skills, then place and languages", () => {
+  const profile = {
+    city: "Mumbai", languages: ["Hindi", "English"], roles: ["actor", "director"], skills: ["actor-screen"],
+    headline: "Screen actor", slug: "anaya",
+  };
+  const labels = { actor: "Actor", director: "Director", "actor-screen": "Screen acting" };
+  assert.deepEqual(billingBlock(profile, labels), ["Actor", "Director", "Screen acting", "Mumbai", "Hindi / English"]);
+});
+
+test("the billing block drops blanks and never repeats a label", () => {
+  const profile = { city: "", languages: [], roles: ["actor", "actor"], skills: ["actor-screen"], headline: "x", slug: "s" };
+  const labels = { actor: "Actor", "actor-screen": "Actor" };
+  assert.deepEqual(billingBlock(profile, labels), ["Actor"]);
+});
+
+test("a role or skill the viewer has no label for is left out rather than shown as its id", () => {
+  const profile = { city: "Pune", languages: ["Marathi"], roles: ["actor", "unlisted-role"], skills: ["unlisted-skill"], headline: "h", slug: "s" };
+  assert.deepEqual(billingBlock(profile, { actor: "Actor" }), ["Actor", "Pune", "Marathi"]);
+});
+
+test("media opens only under the same conditions the function enforces", () => {
+  const verified = { verified: true, owner: false, moderator: false };
+  assert.equal(canOpenMedia({ ...verified, itemStatus: "approved", profileVisibility: "public" }), true);
+  assert.equal(canOpenMedia({ ...verified, itemStatus: "pending", profileVisibility: "public" }), false);
+  assert.equal(canOpenMedia({ ...verified, itemStatus: "approved", profileVisibility: "private" }), false);
+  assert.equal(canOpenMedia({ verified: false, owner: false, moderator: false, itemStatus: "approved", profileVisibility: "public" }), false);
+  assert.equal(canOpenMedia({ verified: true, owner: true, moderator: false, itemStatus: "pending", profileVisibility: "private" }), true);
+  assert.equal(canOpenMedia({ verified: true, owner: false, moderator: true, itemStatus: "hidden", profileVisibility: "private" }), true);
+});
+
+test("the sample rail shows one frame of each kind, all of them layout-only", () => {
+  assert.deepEqual(SAMPLE_FRAMES.map((entry) => entry.frame), ["reel", "still", "read"]);
+  assert.ok(SAMPLE_FRAMES.every((entry) => entry.title.trim().length > 2));
+});
+
+test("every frame kind has the box and eyebrow the rail renders it in", () => {
+  for (const kind of ["reel", "still", "read"]) {
+    const face = faceFor(kind);
+    assert.match(face.aspect, /^aspect-/);
+    assert.ok(face.eyebrow.length > 1, kind);
+  }
+  assert.equal(faceFor("reel").aspect, frameFor(item({ kind: "video", storagePath: "a/b.mp4" })).aspect);
+});
+
+test("the landing sample is labelled so it cannot be read as a real member", () => {
+  assert.match(SAMPLE_SHEET_LABEL, /sample/i);
+  assert.match(SAMPLE_SHEET_LABEL, /not a real member|not a real profile/i);
+});

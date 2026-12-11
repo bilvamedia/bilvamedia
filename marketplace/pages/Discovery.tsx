@@ -82,6 +82,7 @@ export function Discovery() {
   };
 
   const activeFilters = [...filters.keys()].length;
+  const labels = Object.fromEntries([...taxonomy.roles, ...taxonomy.skills].map((entry) => [entry.id, entry.label]));
 
   return (
     <div className="flex flex-col gap-[var(--space-4)]">
@@ -150,7 +151,7 @@ export function Discovery() {
         <h2 className="text-2xl font-semibold">People</h2>
         {profiles.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} />)}
+            {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} labels={labels} />)}
           </div>
         ) : loading ? null : (
           <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">No public profiles match these filters yet. Try a wider city or language.</p>

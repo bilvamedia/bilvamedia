@@ -37,6 +37,8 @@ const emails = {
   refreshMod: `${PREFIX}-refresh-mod@takeok.test`,
   refreshSubject: `${PREFIX}-refresh-subject@takeok.test`,
   workMember: `${PREFIX}-work-member@takeok.test`,
+  sheetViewer: `${PREFIX}-sheet-viewer@takeok.test`,
+  sheetSubject: `${PREFIX}-sheet-subject@takeok.test`,
 };
 
 type Mode = "paid" | "barter";
@@ -926,4 +928,53 @@ test("the my-work panel adds, orders and removes a member's own samples", async 
   } finally {
     await cleanupFixtures([emails.workMember]);
   }
+});
+
+// The showcase round changed how a profile and the landing page present work, so these cases pin the parts
+// that must survive a redesign: the credit strip is the profile's own taxonomy in billing order, only
+// approved samples get a frame, and the layout a guest sees is labelled as a sample rather than a member.
+test("a published profile presents as a one-sheet with its approved work framed", async ({ page }) => {
+  await fixture(emails.sheetViewer);
+  const subject = await fixture(emails.sheetSubject);
+  const profileId = await seedProfile(subject.userId, `${PREFIX}-sheet`, { published: true });
+  await seedPortfolioItem(profileId, { title: "E2E stage still", url: "https://example.com/e2e-stage" });
+  await seedPortfolioItem(profileId, { title: "E2E held reel", url: "https://example.com/e2e-held", status: "pending" });
+  try {
+    await signInWithOtp(page, emails.sheetViewer);
+    await page.goto(`/talent/profile/${profileId}`);
+    await expect(page.getByRole("heading", { name: `Profile for ${PREFIX}-sheet`, exact: true })).toBeVisible({ timeout: 20000 });
+
+    // CSS uppercases the strip, and innerText reports the rendered case, so the order is read from textContent.
+    const credits = page.locator("header .billing");
+    const strip = (await credits.textContent())?.split("·").map((entry) => entry.trim()) ?? [];
+    expect(strip, "roles, then skills, then place, then languages").toEqual(["Actor", "Screen acting", "Mumbai", "English"]);
+
+    // A link sample has no file behind it, so it reads as a page frame with the host link, not a player.
+    await expect(page.locator(".work-rail [data-frame]")).toHaveCount(1, "only the approved sample is framed");
+    await expect(page.locator(".work-rail [data-frame]")).toHaveAttribute("data-frame", "read");
+    await expect(page.getByRole("link", { name: "Open the piece" })).toHaveAttribute("href", "https://example.com/e2e-stage");
+    await expect(page.getByText("E2E held reel")).toHaveCount(0);
+    // The member's own file is never offered to another viewer as a download they cannot sign.
+    await expect(page.getByRole("button", { name: "Open the file" })).toHaveCount(0);
+
+    await expectNoHorizontalOverflow(page);
+    await expectNoAxeViolations(page);
+  } finally {
+    await cleanupFixtures([emails.sheetViewer, emails.sheetSubject]);
+  }
+});
+
+test("@showcase the guest landing shows the one-sheet layout as a labelled sample", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/talent");
+  await expect(page.getByText(/Sample layout/)).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("region", { name: "Disciplines on the exchange" })).toBeVisible();
+  const sheet = page.locator('section[aria-labelledby="sample-sheet-heading"]');
+  await expect(sheet.getByRole("heading", { name: "This is the page a member publishes" })).toBeVisible();
+  const frames = await page.locator(".work-rail [data-frame]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-frame")));
+  expect(frames, "one frame of each kind, in clip → still → page order").toEqual(["reel", "still", "read"]);
+  // The sheet is layout only: it links to no member, because a signed-out visitor cannot read profiles.
+  await expect(sheet.getByRole("link")).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page);
 });

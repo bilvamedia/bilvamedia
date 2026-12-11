@@ -3,7 +3,10 @@ import { Link } from "@/lib/router";
 import { Kicker } from "@/components/bits";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
+import { canUseVerifiedFeatures } from "@/marketplace/lib/access";
 import { modeLabels } from "@/marketplace/lib/format";
+import { billingBlock } from "@/marketplace/lib/showcase";
+import { BillingBlock, PosterFace, WorkRail } from "@/marketplace/components/Showcase";
 import { ReportDialog } from "@/marketplace/components/ReportDialog";
 import type { PortfolioItem, PublicReview, TalentProfile } from "@/marketplace/types";
 
@@ -31,7 +34,6 @@ export function Profile({ id }: { id: string }) {
   const [revision, setRevision] = useState(0);
   const [reviewsError, setReviewsError] = useState("");
   const [blockedNotice, setBlockedNotice] = useState("");
-  const [mediaError, setMediaError] = useState("");
 
   useEffect(() => {
     if (!id) {
@@ -44,7 +46,6 @@ export function Profile({ id }: { id: string }) {
     setError("");
     setReviews([]);
     setReviewsError("");
-    setMediaError("");
     const query = new URLSearchParams({ profile_id: id }).toString();
     Promise.all([
       marketplaceApi<{ profile: TalentProfile }>(`profile.get&${query}`),
@@ -82,23 +83,6 @@ export function Profile({ id }: { id: string }) {
     return () => { active = false; };
   }, [profile?.userId]);
 
-  const openMedia = async (item: PortfolioItem) => {
-    if (!item.storagePath) {
-      setMediaError("This sample has no file to open yet.");
-      return;
-    }
-    setMediaError("");
-    try {
-      const result = await marketplaceApi<{ url: string }>("media.signDownload", {
-        method: "POST",
-        body: { bucket: "portfolio-private", path: item.storagePath },
-      });
-      window.open(result.url, "_blank", "noopener,noreferrer");
-    } catch (cause) {
-      setMediaError(cause instanceof Error ? cause.message : "This sample could not be opened.");
-    }
-  };
-
   if (loading) return <p className="plate p-[var(--space-4)]" role="status">Loading profile…</p>;
   if (error) {
     return (
@@ -132,11 +116,12 @@ export function Profile({ id }: { id: string }) {
 
   const isOwner = user?.id === profile.userId;
   const isPublic = profile.visibility === "public";
+  const verified = canUseVerifiedFeatures(user);
+  const moderator = user?.role === "moderator" || user?.role === "admin";
   const approved = items.filter((item) => item.moderationStatus === "approved");
   const heldBack = items.length - approved.length;
   const average = reviews.length ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length : null;
-  const roleLabels = profile.roles.map((roleId) => ({ id: roleId, label: labels[roleId] ?? roleId }));
-  const skillLabels = profile.skills.map((skillId) => labels[skillId] ?? skillId);
+  const credits = billingBlock(profile, labels);
 
   if (!isPublic && !isOwner) {
     return (
@@ -166,67 +151,39 @@ export function Profile({ id }: { id: string }) {
       </div>
       {blockedNotice ? <p role="status" className="text-sm text-muted-foreground">{blockedNotice}</p> : null}
 
-      <header className="plate flex flex-col gap-2 p-[var(--space-4)]">
-        <Kicker>{profile.city}</Kicker>
-        <h1 className="text-3xl font-bold">{profile.headline || profile.slug}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Publishing is gated on approved verification server-side, so public implies a verified adult. */}
-          {isPublic ? <span className="pill">Verified adult</span> : <span className="pill">Not published</span>}
-          <span className="pill">{availabilityLabels[profile.availabilityStatus]}</span>
-          {profile.languages.length ? <span className="pill">{profile.languages.join(" / ")}</span> : null}
+      <header className="plate flex flex-col gap-[var(--space-3)] overflow-hidden p-[var(--space-4)] md:flex-row">
+        <div className="w-full max-w-[190px] shrink-0">
+          <PosterFace title={profile.headline || profile.slug} eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" />
         </div>
-        <p className="mt-1 max-w-2xl whitespace-pre-line">{profile.bio}</p>
-        <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-          <span>Works by</span>
-          <span className="text-[color:var(--site-accent-text)]">{profile.collaborationModes.length ? profile.collaborationModes.map((mode) => modeLabels[mode]).join(" · ") : "mode shared on request"}</span>
-        </p>
-        {profile.availability ? <p className="max-w-2xl text-sm text-muted-foreground">Availability: {profile.availability}</p> : null}
-        {profile.updatedAt ? <p className="text-xs text-muted-foreground">Profile updated {formatDate(profile.updatedAt)}</p> : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <Kicker>@{profile.slug}</Kicker>
+          <h1 className="text-3xl font-bold">{profile.headline || profile.slug}</h1>
+          <BillingBlock entries={credits} />
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Publishing is gated on approved verification server-side, so public implies a verified adult. */}
+            {isPublic ? <span className="pill">Verified adult</span> : <span className="pill">Not published</span>}
+            <span className="pill">{availabilityLabels[profile.availabilityStatus]}</span>
+          </div>
+          <p className="mt-1 max-w-2xl whitespace-pre-line">{profile.bio}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            <span>Works by</span>
+            <span className="text-[color:var(--site-accent-text)]">{profile.collaborationModes.length ? profile.collaborationModes.map((mode) => modeLabels[mode]).join(" · ") : "mode shared on request"}</span>
+          </p>
+          {profile.availability ? <p className="max-w-2xl text-sm text-muted-foreground">Availability: {profile.availability}</p> : null}
+          {profile.updatedAt ? <p className="text-xs text-muted-foreground">Profile updated {formatDate(profile.updatedAt)}</p> : null}
+        </div>
       </header>
-
-      {roleLabels.length || skillLabels.length ? (
-        <section className="plate flex flex-col gap-2 p-[var(--space-3)]">
-          <h2 className="text-xl font-semibold">What they do</h2>
-          {roleLabels.length ? (
-            <div className="flex flex-wrap gap-2">
-              {roleLabels.map((role) => <span key={role.id} className="pill">{role.label}</span>)}
-            </div>
-          ) : null}
-          {skillLabels.length ? (
-            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-              <span>Skills</span>
-              <span>{skillLabels.join(" · ")}</span>
-            </p>
-          ) : null}
-        </section>
-      ) : null}
 
       <section className="flex flex-col gap-[var(--space-2)]">
         <h2 className="text-2xl font-semibold">Approved work</h2>
-        {approved.length ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {approved.map((item) => (
-              <div key={item.id} className="plate flex min-w-0 flex-col gap-2 p-[var(--space-3)]">
-                <h3 className="clamp-two text-lg font-semibold">{item.title}</h3>
-                {item.description ? <p className="clamp-two text-sm text-muted-foreground">{item.description}</p> : null}
-                <p className="mt-auto flex flex-wrap items-center gap-2">
-                  {item.kind === "link" && item.externalUrl ? (
-                    <a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="pill">Open work</a>
-                  ) : item.storagePath ? (
-                    <button type="button" className="pill" onClick={() => void openMedia(item)}>Open private media</button>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">No file attached yet</span>
-                  )}
-                  <span className="text-xs text-muted-foreground">{item.kind === "link" ? "External link" : "Private file"}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">No approved work samples yet.</p>
-        )}
+        <WorkRail
+          items={approved}
+          verified={verified}
+          owner={isOwner}
+          moderator={moderator}
+          profileVisibility={profile.visibility}
+        />
         {isOwner && heldBack ? <p className="text-xs text-muted-foreground">{heldBack} sample{heldBack === 1 ? "" : "s"} still with a moderator and not shown here.</p> : null}
-        {mediaError ? <p role="alert" className="text-sm text-muted-foreground">{mediaError}</p> : null}
       </section>
 
       <section className="flex flex-col gap-[var(--space-2)]">

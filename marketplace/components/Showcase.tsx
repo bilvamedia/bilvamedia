@@ -1,0 +1,266 @@
+import { useEffect, useState } from "react";
+import { Link } from "@/lib/router";
+import { marketplaceApi } from "@/marketplace/lib/api";
+import { canOpenMedia, faceFor, frameFor, monogramFrom, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL, type FrameKind, type Framed } from "@/marketplace/lib/showcase";
+import type { PortfolioItem, TalentProfile } from "@/marketplace/types";
+
+type SignedMedia = { url: string; mimeType: string; mediaKind: "image" | "video" | "pdf" | "file" };
+
+const edgeFor: Record<FrameKind, string> = {
+  reel: "var(--cur-blue)",
+  still: "var(--cur-amber)",
+  read: "var(--cur-pink)",
+};
+
+const sign = (path: string) =>
+  marketplaceApi<SignedMedia>("media.signDownload", { method: "POST", body: { bucket: "portfolio-private", path } });
+
+// Widths are set so the three shapes land within about 80px of each other in height: a clip is the widest
+// and shortest, a page the narrowest and tallest, which is how the objects look on a desk. On a phone the
+// viewport terms keep the leading card inside the rail so the next one peeks past it and the strip reads
+// as scrollable.
+const railWidth: Record<FrameKind, string> = {
+  reel: "w-[min(72vw,360px)]",
+  still: "w-[min(60vw,300px)]",
+  read: "w-[min(42vw,190px)]",
+};
+
+/** The poster face: the sample's own title set in the house display type over an ink field, with the curtain
+    edge that names the medium. Used wherever there is no picture to show, so the layout never needs an
+    invented thumbnail. */
+export function PosterFace({ title, eyebrow, frame, aspect, playing = false, showTitle = true }: { title: string; eyebrow: string; frame: FrameKind; aspect: string; playing?: boolean; showTitle?: boolean }) {
+  return (
+    <div className={`poster-face w-full ${aspect}`} data-frame={frame}>
+      <span className="frame-edge" style={{ background: edgeFor[frame] }} aria-hidden />
+      <span className="kicker poster-eyebrow">{eyebrow}</span>
+      <span className="poster-mono" aria-hidden>{monogramFrom(title)}</span>
+      {showTitle ? <span className="clamp-two poster-title">{title}</span> : null}
+      {playing ? <span className="poster-play" aria-hidden /> : null}
+      <span className="poster-strip" aria-hidden />
+    </div>
+  );
+}
+
+/** The signed object is short-lived, so the preview is fetched with the frame and the "open the file"
+    control re-signs at click time rather than reusing a URL that may have expired. */
+/** The slate a discovery tile opens with: the member's own initials on an ink band, because the exchange holds
+    no portrait to put there. */
+export function SlateFace({ name, eyebrow }: { name: string; eyebrow: string }) {
+  return <PosterFace title={name} eyebrow={eyebrow} frame="still" aspect="aspect-[16/9]" showTitle={false} />;
+}
+
+function useSignedMedia(path: string | null, enabled: boolean) {
+  const [media, setMedia] = useState<SignedMedia | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!enabled || !path) {
+      setMedia(null);
+      setFailed(false);
+      return;
+    }
+    let active = true;
+    setMedia(null);
+    setFailed(false);
+    sign(path).then((result) => { if (active) setMedia(result); }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [path, enabled]);
+  return { media, failed };
+}
+
+function Face({ item, layout, canOpen, media, failed }: { item: PortfolioItem; layout: Framed; canOpen: boolean; media: SignedMedia | null; failed: boolean }) {
+  if (!canOpen) {
+    return (
+      <>
+        <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} playing={layout.frame === "reel"} />
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">
+          {item.storagePath ? "Verified members can open the file itself." : "No file attached to this sample yet."}
+        </p>
+      </>
+    );
+  }
+  if (failed) {
+    return (
+      <>
+        <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} />
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">This file could not be opened right now.</p>
+      </>
+    );
+  }
+  if (!media) {
+    return (
+      <>
+        <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} playing={layout.frame === "reel"} />
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground" role="status">Loading the sample…</p>
+      </>
+    );
+  }
+  if (media.mediaKind === "video") {
+    return (
+      <>
+        <div className="frame w-full aspect-video">
+          <video src={media.url} controls preload="metadata" playsInline className="h-full w-full object-contain" aria-label={`Clip: ${item.title}`} />
+          <span className="frame-edge" style={{ background: edgeFor.reel }} aria-hidden />
+        </div>
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">Plays here in 16:9, or open the file below.</p>
+      </>
+    );
+  }
+  if (media.mediaKind === "image") {
+    return (
+      <>
+        <div className={`frame w-full ${layout.aspect}`}>
+          <img src={media.url} alt={`Work sample: ${item.title}`} loading="lazy" className="h-full w-full object-cover" />
+          <span className="frame-edge" style={{ background: edgeFor.still }} aria-hidden />
+        </div>
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">The still itself, from the sample.</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} />
+      <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">Attached as a document — open the file to read it.</p>
+    </>
+  );
+}
+
+/** One sample, framed the way the work is actually seen, with the credit line under it. */
+export function WorkFrame({
+  item,
+  verified,
+  owner = false,
+  moderator = false,
+  profileVisibility,
+}: {
+  item: PortfolioItem;
+  verified: boolean;
+  owner?: boolean;
+  moderator?: boolean;
+  profileVisibility: TalentProfile["visibility"];
+}) {
+  const layout = frameFor(item);
+  const canOpen = canOpenMedia({ verified, owner, moderator, itemStatus: item.moderationStatus, profileVisibility });
+  const { media, failed } = useSignedMedia(item.storagePath, canOpen && Boolean(item.storagePath));
+  const [openError, setOpenError] = useState("");
+  const openFile = async () => {
+    if (!item.storagePath) return;
+    setOpenError("");
+    try {
+      const result = await sign(item.storagePath);
+      window.open(result.url, "_blank", "noopener,noreferrer");
+    } catch (cause) {
+      setOpenError(cause instanceof Error ? cause.message : "This sample could not be opened.");
+    }
+  };
+
+  return (
+    <article className="plate plate-hover work-frame flex min-w-0 flex-col overflow-hidden">
+      <Face item={item} layout={layout} canOpen={canOpen} media={media} failed={failed} />
+      <div className="flex flex-1 flex-col gap-1 p-[var(--space-3)]">
+        <h3 className="clamp-two text-base font-semibold">{item.title}</h3>
+        {item.description ? <p className="clamp-two text-sm text-muted-foreground">{item.description}</p> : null}
+        <p className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          {item.kind === "link" && item.externalUrl ? (
+            <a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="pill">Open the piece</a>
+          ) : item.storagePath && canOpen ? (
+            <button type="button" className="pill" onClick={() => void openFile()}>Open the file</button>
+          ) : (
+            <Link to="/talent/auth" className="pill">Sign in to open</Link>
+          )}
+          <span className="text-xs text-muted-foreground">{layout.eyebrow === "Link" ? "External" : "On the exchange"}</span>
+        </p>
+        {openError ? <p role="alert" className="text-xs text-[color:var(--hotline-text)]">{openError}</p> : null}
+      </div>
+    </article>
+  );
+}
+
+/** The rail the work is browsed in: a strip of differently shaped prints, scrolled sideways on a phone and
+    given room to breathe once the viewport is wide. Each card keeps the shape its medium is watched in, so
+    the rail reads as clips, stills and pages rather than a uniform grid. */
+export function WorkRail({
+  items,
+  verified,
+  owner = false,
+  moderator = false,
+  profileVisibility,
+  emptyLabel = "No approved work samples yet.",
+}: {
+  items: PortfolioItem[];
+  verified: boolean;
+  owner?: boolean;
+  moderator?: boolean;
+  profileVisibility: TalentProfile["visibility"];
+  emptyLabel?: string;
+}) {
+  if (!items.length) return <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">{emptyLabel}</p>;
+  return (
+    <ul className="work-rail flex list-none gap-3 p-0 pb-[var(--space-2)]" tabIndex={0} aria-label="Work samples, scrolled sideways">
+      {items.map((item) => (
+        <li key={item.id} className={`shrink-0 ${railWidth[frameFor(item).frame]}`}>
+          <WorkFrame item={item} verified={verified} owner={owner} moderator={moderator} profileVisibility={profileVisibility} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The signature credit strip — roles, skills, place, languages — set like the billing block on a one-sheet. */
+export function BillingBlock({ entries, className = "" }: { entries: string[]; className?: string }) {
+  if (!entries.length) return null;
+  return (
+    <p className={`billing ${className}`}>
+      {entries.map((entry, index) => (
+        <span key={`${entry}-${index}`}>
+          {entry}
+          {index < entries.length - 1 ? <span aria-hidden> · </span> : null}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+const SAMPLE_CAPTIONS: Record<FrameKind, string> = {
+  reel: "A clip plays in its own letterboxed frame.",
+  still: "A still keeps its 3:2 shape.",
+  read: "A link opens the piece where it is hosted.",
+};
+
+/** What a published page looks like, shown to a visitor who has no session to read a real one with. Every
+    string here is layout copy rather than a member's data, and the tag above it says so. */
+export function SampleOneSheet() {
+  return (
+    <section className="plate flex flex-col gap-[var(--space-3)] overflow-hidden p-[var(--space-4)]" aria-labelledby="sample-sheet-heading">
+      <p className="sample-tag">{SAMPLE_SHEET_LABEL}</p>
+      <div className="flex flex-col gap-[var(--space-3)] sm:flex-row">
+        <div className="w-full max-w-[170px] shrink-0">
+          <PosterFace title="Your headline here" eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <h3 id="sample-sheet-heading" className="text-2xl font-bold">This is the page a member publishes</h3>
+          <BillingBlock entries={["Actor", "Playback singer", "Mumbai", "Hindi / English"]} />
+          <p className="text-sm text-muted-foreground">
+            The credit strip is built from the profile. The frames below are the shapes work is watched in —
+            and nothing is listed until a moderator approves it.
+          </p>
+        </div>
+      </div>
+      <ul className="work-rail flex list-none gap-3 p-0" tabIndex={0} aria-label="Sample frames, scrolled sideways">
+        {SAMPLE_FRAMES.map((sample) => {
+          const face = faceFor(sample.frame);
+          return (
+            <li key={sample.id} className={`shrink-0 ${railWidth[sample.frame]}`}>
+              <div className="work-frame plate flex min-w-0 flex-col overflow-hidden">
+                <PosterFace title={sample.title} eyebrow={face.eyebrow} frame={sample.frame} aspect={face.aspect} playing={sample.frame === "reel"} />
+                <div className="flex flex-col gap-1 p-[var(--space-2)]">
+                  <p className="clamp-two text-sm font-semibold">{sample.title}</p>
+                  <p className="text-xs text-muted-foreground">{SAMPLE_CAPTIONS[sample.frame]}</p>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
