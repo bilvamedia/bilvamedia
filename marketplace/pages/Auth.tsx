@@ -3,7 +3,16 @@ import { navigate, useRoute } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { Kicker } from "@/components/bits";
+import { StageDoor, StepMark, type StepKind } from "@/marketplace/components/Illustrations";
 import type { SessionUser } from "@/marketplace/types";
+
+// The three things between an email address and a live page, stated in the order they actually happen:
+// the code, the profile, then the moderator's sign-off.
+const AFTER_SIGNUP: { kind: StepKind; title: string; body: string }[] = [
+  { kind: "door", title: "Verify with an email code", body: "No password to invent or forget." },
+  { kind: "clip", title: "Build the one-sheet", body: "Roles, skills, city, languages, then the samples." },
+  { kind: "shield", title: "Wait on moderation", body: "A person approves each sample before it reaches discovery." },
+];
 
 export default function Auth() {
   const { sendOtp, verifyOtp, attestAdult, user } = useAuth();
@@ -59,9 +68,28 @@ export default function Auth() {
   };
 
   return (
-    <section className="plate mx-auto max-w-xl p-[var(--space-4)]">
+    <div className="mx-auto grid w-full max-w-4xl items-start gap-[var(--space-3)] lg:grid-cols-[0.78fr_1.22fr]">
+      <aside className="plate illo-grain relative flex flex-col items-center gap-[var(--space-3)] overflow-hidden p-[var(--space-4)]">
+        <StageDoor className="illo-door" />
+        <div className="w-full">
+          <Kicker>what happens next</Kicker>
+          <ul className="mt-2 flex flex-col gap-2 text-sm">
+            {AFTER_SIGNUP.map((item) => (
+              <li key={item.title} className="illo-step">
+                <StepMark kind={item.kind} />
+                <span>
+                  <strong className="font-semibold">{item.title}</strong>
+                  <span className="block text-muted-foreground">{item.body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+      <section className="plate p-[var(--space-4)]">
       <Kicker>adults only</Kicker>
       <h1 className="mt-1 text-3xl font-bold">Sign in to the exchange</h1>
+      <p className="mt-1 text-sm text-muted-foreground">One email code, no password. Your page goes live once a moderator approves your samples.</p>
       <form onSubmit={submit} className="mt-[var(--space-3)] flex flex-col gap-[var(--space-3)]">
         <label className="flex flex-col gap-1 text-sm">Email<input className="rounded-md border border-hairline bg-plate p-2" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
         {sent ? <label className="flex flex-col gap-1 text-sm">One-time code<input className="rounded-md border border-hairline bg-plate p-2" inputMode="numeric" required value={token} onChange={(event) => setToken(event.target.value)} /></label> : null}
@@ -70,6 +98,7 @@ export default function Auth() {
       </form>
       {message ? <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p> : null}
       {user ? <p className="mt-3 text-sm">Verification status: {user.verificationStatus}</p> : null}
-    </section>
+      </section>
+    </div>
   );
 }

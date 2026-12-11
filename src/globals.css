@@ -489,4 +489,218 @@
     text-transform: uppercase;
     color: var(--hotline-text);
   }
+
+  /* The illustration layer: riso shapes for the marketing and signup surfaces. Bulbs are two offset dot
+     grids rather than one hundred SVG circles — the grids alternate their pulse, which reads as a marquee
+     chase without animating a node per bulb. */
+  /* The hero valance needs an explicit height: an SVG with a viewBox and no sizing falls back to its
+     intrinsic ratio, which at column width is a 170px curtain sitting on top of the headline. */
+  .illo-arc {
+    display: block;
+    width: 100%;
+    height: calc(34px * var(--site-space));
+  }
+
+  .illo-board {
+    min-height: clamp(300px, 34vw, 420px);
+    box-shadow: 0 calc(14px * var(--site-space)) calc(34px * var(--site-space)) -18px rgba(20, 20, 22, 0.45);
+  }
+
+  .illo-bulbs {
+    position: absolute;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-image: radial-gradient(circle, var(--sun) 0 calc(2.8px * var(--site-space)), transparent calc(3.8px * var(--site-space)));
+  }
+
+  .illo-bulbs-x {
+    left: 0;
+    right: 0;
+    height: calc(18px * var(--site-space));
+    background-size: calc(24px * var(--site-space)) calc(18px * var(--site-space));
+    background-position: center;
+  }
+
+  .illo-bulbs-y {
+    top: 0;
+    bottom: 0;
+    width: calc(18px * var(--site-space));
+    background-size: calc(18px * var(--site-space)) calc(24px * var(--site-space));
+    background-position: center;
+  }
+
+  .illo-bulb-a {
+    animation: illo-chase calc(1900ms * var(--site-motion)) steps(1, end) infinite;
+  }
+
+  .illo-bulb-b {
+    background-position: calc(12px * var(--site-space)) calc(9px * var(--site-space));
+    animation: illo-chase calc(1900ms * var(--site-motion)) steps(1, end) infinite reverse;
+  }
+
+  @keyframes illo-chase {
+    0%,
+    49% {
+      opacity: 0.95;
+    }
+    50%,
+    100% {
+      opacity: 0.28;
+    }
+  }
+
+  .illo-board-sun {
+    position: absolute;
+    top: calc(-14px * var(--site-space));
+    right: calc(-10px * var(--site-space));
+    width: calc(96px * var(--site-space));
+    opacity: 0.9;
+  }
+
+  .illo-board-strip {
+    width: min(100%, calc(210px * var(--site-space)));
+  }
+
+  .illo-eyebrow {
+    font-family: var(--display-font);
+    font-size: calc(0.68rem * var(--site-type));
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--site-bg) 74%, var(--ink-field));
+  }
+
+  .illo-title {
+    margin-top: var(--space-1);
+    font-family: var(--display-font);
+    font-size: calc(clamp(1.9rem, 4.4vw, 3.1rem) * var(--site-type));
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--site-bg);
+  }
+
+  /* A marquee board bills the show, so the middle of the ink field carries the nine seeded disciplines
+     instead of empty space. Rows of three keep it a playbill rather than a list. */
+  .illo-bill {
+    display: flex;
+    flex-direction: column;
+    gap: calc(7px * var(--site-space));
+  }
+
+  .illo-bill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(9px * var(--site-space));
+    font-family: var(--display-font);
+    font-size: calc(0.76rem * var(--site-type));
+    line-height: 1.25;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--site-bg) 86%, var(--ink-field));
+  }
+
+  .illo-bill-dot {
+    color: var(--cur-amber);
+  }
+
+  .illo-sub {
+    font-size: calc(0.86rem * var(--site-type));
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--site-bg) 78%, var(--ink-field));
+  }
+
+  .illo-burst {
+    position: relative;
+    display: inline-grid;
+    width: calc(100px * var(--site-space));
+    aspect-ratio: 1;
+    place-items: center;
+  }
+
+  .illo-burst-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .illo-burst-label {
+    position: relative;
+    padding: 0 calc(6px * var(--site-space));
+    font-family: var(--display-font);
+    font-size: calc(0.56rem * var(--site-type));
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--site-fg);
+  }
+
+  .step-mark {
+    width: calc(30px * var(--site-space));
+    height: calc(30px * var(--site-space));
+    flex: none;
+  }
+
+  .illo-step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .illo-step-no {
+    font-family: var(--display-font);
+    font-size: calc(0.66rem * var(--site-type));
+    letter-spacing: 0.1em;
+    color: var(--site-accent-text);
+  }
+
+  .illo-door {
+    width: 100%;
+    max-width: calc(240px * var(--site-space));
+    height: auto;
+  }
+
+  .illo-frame {
+    width: 100%;
+    height: auto;
+    border-radius: calc(8px * var(--site-space));
+  }
+
+  .illo-frame-reel {
+    max-width: calc(172px * var(--site-space));
+  }
+
+  .illo-frame-still {
+    max-width: calc(136px * var(--site-space));
+  }
+
+  .illo-frame-read {
+    max-width: calc(104px * var(--site-space));
+  }
+
+  .illo-trio-caption {
+    color: var(--site-muted);
+  }
+
+  /* A paper grain over the illustrated panels, so a flat fill still prints like a flat fill. */
+  .illo-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  /* Youthful means alive, not restless: the chase is the only looping motion, and it stops for visitors who
+     ask the system for less of it. */
+  @media (prefers-reduced-motion: reduce) {
+    .illo-bulb-a,
+    .illo-bulb-b {
+      animation: none !important;
+      opacity: 0.9;
+    }
+  }
 }
