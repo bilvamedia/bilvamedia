@@ -92,7 +92,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
   if (failure || !brief) {
     return (
       <section className="plate grid gap-[var(--space-3)] p-[var(--space-4)]">
-        <p role="alert" className="text-sm text-[color:var(--hotline)]">{failure || "This brief is not available to you."}</p>
+        <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{failure || "This brief is not available to you."}</p>
         <Link to="/talent/briefs" className="pill self-start">Back to briefs</Link>
       </section>
     );
@@ -212,7 +212,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
             <>
               <form onSubmit={send} className="grid gap-[var(--space-3)]">
                 {providersLoading ? <p className="text-sm text-muted-foreground">Checking eligible providers…</p> : null}
-                {!providersLoading && providerFailure ? <p role="alert" className="text-sm text-[color:var(--hotline)]">{providerFailure}</p> : null}
+                {!providersLoading && providerFailure ? <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{providerFailure}</p> : null}
                 {!providersLoading && !providerFailure && !providers.length ? (
                   <p className="text-sm text-muted-foreground">
                     No eligible providers yet.
@@ -256,7 +256,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
               </form>
 
               {sendMessage ? (
-                <p role={sendState === "failed" ? "alert" : "status"} className={`text-sm ${sendState === "failed" ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>
+                <p role={sendState === "failed" ? "alert" : "status"} className={`text-sm ${sendState === "failed" ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>
                   {sendMessage}
                   {sendState === "sent" ? <Link to="/talent/requests" className="pill ml-2">View requests</Link> : null}
                 </p>

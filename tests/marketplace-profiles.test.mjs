@@ -340,13 +340,16 @@ test("profile input schema is strict and collaboration modes are bounded and uni
   assert.equal(result.status, 0, `Profile schema check failed: ${result.stderr}\n${result.stdout}`);
 });
 
-hostedCase("taxonomy.list explicitly gates curated adults and returns stable active taxonomy", async () => {
+hostedCase("taxonomy.list gates on attestation and returns stable active taxonomy", async () => {
   const pending = await fixture("taxonomy-pending", { approved: false });
-  const uninvited = await fixture("taxonomy-uninvited", { invited: false });
+  const invitationFree = await fixture("taxonomy-invitation-free", { invited: false });
   const unattested = await fixture("taxonomy-unattested", { adult: false });
   await expectError(await api("taxonomy.list"), 401, "unauthorized");
-  await expectError(await api("taxonomy.list", { token: uninvited.token }), 403, "invitation_required");
-  await expectError(await api("taxonomy.list", { token: unattested.token }), 403, "invitation_required");
+  // Task 21: the pilot invitation no longer gates a read, so an attested member who was never invited sees
+  // the same taxonomy as anyone else. Only the missing adult attestation still closes the read.
+  const invitationFreeTaxonomy = await api("taxonomy.list", { token: invitationFree.token });
+  assert.equal(invitationFreeTaxonomy.status, 200, await invitationFreeTaxonomy.clone().text());
+  await expectError(await api("taxonomy.list", { token: unattested.token }), 403, "attestation_required");
 
   const inactiveRoleId = `${syntheticPrefix}inactive-role`.slice(0, 80);
   const inactiveSkillId = `${syntheticPrefix}inactive-skill`.slice(0, 80);
@@ -369,8 +372,8 @@ hostedCase("taxonomy.list explicitly gates curated adults and returns stable act
   assert.deepEqual(Object.keys(body.skills[0]).sort(), ["id", "label", "roleId"]);
 });
 
-hostedCase("a pending invited adult can create and edit one private profile with persisted taxonomy", async () => {
-  const actor = await fixture("pending-save", { approved: false });
+hostedCase("a pending attested adult can create and edit one private profile with persisted taxonomy", async () => {
+  const actor = await fixture("pending-save", { approved: false, invited: false });
   assert.deepEqual(await payload(await api("profile.me", { token: actor.token })), { ok: true, profile: null });
   const first = await saveProfile(actor, "pending-save");
   assert.equal(first.profile.userId, actor.id);
@@ -503,7 +506,7 @@ hostedCase("profile.get allows owners and verified viewers of public profiles bu
   const owner = await fixture("read-owner");
   const verified = await fixture("read-verified");
   const pending = await fixture("read-pending", { approved: false });
-  const uninvited = await fixture("read-uninvited", { invited: false });
+  const invitationFree = await fixture("read-invitation-free", { invited: false });
   const saved = await saveProfile(owner, "read-public");
   await insertPortfolio(saved.profile.id);
   assert.equal((await api("profile.publish", { method: "POST", token: owner.token, key: randomUUID(), body: { profileId: saved.profile.id } })).status, 200);
@@ -511,7 +514,9 @@ hostedCase("profile.get allows owners and verified viewers of public profiles bu
   assert.equal(publicRead.status, 200);
   assert.deepEqual((await payload(publicRead)).profile.roles, ["actor"]);
   await expectError(await api(`profile.get&profile_id=${saved.profile.id}`, { token: pending.token }), 403, "verification_required");
-  await expectError(await api(`profile.get&profile_id=${saved.profile.id}`, { token: uninvited.token }), 403, "invitation_required");
+  // Task 21: approval, not an invitation, is what opens a published listing to another member.
+  const invitationFreeRead = await api(`profile.get&profile_id=${saved.profile.id}`, { token: invitationFree.token });
+  assert.equal(invitationFreeRead.status, 200, await invitationFreeRead.clone().text());
   await saveProfile(owner, "read-public", { headline: "Private again" });
   await expectError(await api(`profile.get&profile_id=${saved.profile.id}`, { token: verified.token }), 404, "profile_not_found");
   await expectError(await api(`profile.get&profile_id=${randomUUID()}`, { token: verified.token }), 404, "profile_not_found");
@@ -559,17 +564,20 @@ hostedCase("only approved portfolio counts and publication replay rechecks curre
   assert.equal(audits.length, 1);
 });
 
-hostedCase("verification requires a profile, is curated, maps status, and permits one pending case", async () => {
+hostedCase("verification requires a profile, is self-serve, maps status, and permits one pending case", async () => {
   const noProfile = await fixture("verify-no-profile", { approved: false });
   await expectError(await api("verification.create", { method: "POST", token: noProfile.token, key: randomUUID(), body: {} }), 409, "profile_required");
   // identityEvidence is what lets the verification page decide whether an evidence upload control is
   // honest: media.ts refuses verification-private while MARKETPLACE_IDENTITY_EVIDENCE_ENABLED is
   // false, so the shipped contract must say so instead of offering a control that can only fail.
   assert.deepEqual(await payload(await api("verification.status", { token: noProfile.token })), { ok: true, verification: null, identityEvidence: false });
-  const uninvited = await fixture("verify-uninvited", { approved: false });
-  await saveProfile(uninvited, "verify-uninvited");
-  assert.equal((await service.from("marketplace_users").update({ invited_at: null }).eq("id", uninvited.id)).error, null);
-  await expectError(await api("verification.create", { method: "POST", token: uninvited.token, key: randomUUID(), body: {} }), 403, "invitation_required");
+  const invitationFree = await fixture("verify-invitation-free", { approved: false, invited: false });
+  await saveProfile(invitationFree, "verify-invitation-free");
+  // Task 21: verification is self-serve now, so the member whose pilot invite was never issued must be able
+  // to open their own case; only an absent attestation or inactive account may stop them.
+  const openCase = await api("verification.create", { method: "POST", token: invitationFree.token, key: randomUUID(), body: {} });
+  assert.equal(openCase.status, 201, await openCase.clone().text());
+  assert.equal((await payload(openCase)).verification.status, "pending");
 
   const actor = await fixture("verify-pending", { approved: false });
   await saveProfile(actor, "verify-pending");
@@ -818,7 +826,7 @@ hostedCase("direct profile RPC input failures map to invalid_submission and roll
   }
 });
 
-hostedCase("all transactional RPCs check curated or verified eligibility before idempotent replay", async () => {
+hostedCase("all transactional RPCs check attested or verified eligibility before idempotent replay", async () => {
   const actor = await fixture("eligibility-replay", { approved: false });
   await saveProfile(actor, "eligibility-replay");
   const upsertKey = randomUUID();
@@ -835,7 +843,6 @@ hostedCase("all transactional RPCs check curated or verified eligibility before 
   assert.equal((await api("profile.publish", { method: "POST", token: actor.token, key: publishKey, body: publishBody })).status, 200);
 
   for (const update of [
-    { invited_at: null },
     { adult_attested_at: null },
     { suspended_at: new Date().toISOString() },
     { deletion_requested_at: new Date().toISOString() },
@@ -848,12 +855,23 @@ hostedCase("all transactional RPCs check curated or verified eligibility before 
       ["marketplace_verification_create", {}, verificationKey],
     ]) {
       const result = await directRpc(rpc, actor.id, body, { key });
-      assert.match(result.error?.message ?? "", /^invitation_required:/, `${rpc} must check eligibility before replay`);
+      assert.match(result.error?.message ?? "", /^attestation_required:/, `${rpc} must check eligibility before replay`);
     }
     assert.equal((await service.from("marketplace_users").update({
-      invited_at: new Date().toISOString(), adult_attested_at: new Date().toISOString(), suspended_at: null,
+      adult_attested_at: new Date().toISOString(), suspended_at: null,
       deletion_requested_at: null, deletion_completed_at: null,
     }).eq("id", actor.id)).error, null);
+  }
+  // Task 21: an un-issued pilot invitation must not stop an approved adult replaying their own accepted
+  // submissions, so the same keys must come back without an authorization error.
+  assert.equal((await service.from("marketplace_users").update({ invited_at: null }).eq("id", actor.id)).error, null);
+  for (const [rpc, body, key] of [
+    ["marketplace_profile_upsert", upsertBody, upsertKey],
+    ["marketplace_profile_publish", publishBody, publishKey],
+    ["marketplace_verification_create", {}, verificationKey],
+  ]) {
+    const result = await directRpc(rpc, actor.id, body, { key });
+    assert.equal(result.error, null, `${rpc} must not require an invitation: ${result.error?.message ?? ""}`);
   }
   assert.equal((await service.from("marketplace_users").update({ verification_status: "pending" }).eq("id", actor.id)).error, null);
   const pendingPublish = await directRpc("marketplace_profile_publish", actor.id, publishBody, { key: publishKey });
@@ -866,11 +884,11 @@ hostedCase("all transactional RPCs check curated or verified eligibility before 
     ["marketplace_verification_create", {}, verificationKey],
   ]) {
     const result = await directRpc(rpc, actor.id, body, { key });
-    assert.match(result.error?.message ?? "", /^invitation_required:/, "Deleted memberships must not replay success");
+    assert.match(result.error?.message ?? "", /^attestation_required:/, "Deleted memberships must not replay success");
   }
 });
 
-hostedCase("HTTP replays fail closed for revoked sessions and unavailable or uncurated memberships", async () => {
+hostedCase("HTTP replays fail closed for revoked sessions and unavailable or unattested memberships", async () => {
   const actor = await fixture("http-eligibility", { approved: false });
   await saveProfile(actor, "http-eligibility");
   const upsertKey = randomUUID();
@@ -895,9 +913,11 @@ hostedCase("HTTP replays fail closed for revoked sessions and unavailable or unc
   assert.equal((await service.from("marketplace_users").update({ suspended_at: null, deletion_requested_at: new Date().toISOString() }).eq("id", actor.id)).error, null);
   await expectError(await replay("profile.upsert", upsertKey, upsertBody), 403, "account_unavailable");
   assert.equal((await service.from("marketplace_users").update({ deletion_requested_at: null, invited_at: null }).eq("id", actor.id)).error, null);
-  await expectError(await replay("profile.upsert", upsertKey, upsertBody), 403, "invitation_required");
+  // Task 21: an invitation is no longer an eligibility condition, so the member whose pilot invite was never
+  // issued keeps replaying their own profile write. Only the missing attestation closes the door now.
+  assert.equal((await replay("profile.upsert", upsertKey, upsertBody)).status, 200);
   assert.equal((await service.from("marketplace_users").update({ invited_at: new Date().toISOString(), adult_attested_at: null }).eq("id", actor.id)).error, null);
-  await expectError(await replay("profile.upsert", upsertKey, upsertBody), 403, "invitation_required");
+  await expectError(await replay("profile.upsert", upsertKey, upsertBody), 403, "attestation_required");
   assert.equal((await service.from("marketplace_users").update({ adult_attested_at: new Date().toISOString(), verification_status: "pending" }).eq("id", actor.id)).error, null);
   await expectError(await replay("profile.publish", publishKey, publishBody), 403, "verification_required");
   assert.equal((await service.from("marketplace_users").delete().eq("id", actor.id)).error, null);
@@ -906,7 +926,7 @@ hostedCase("HTTP replays fail closed for revoked sessions and unavailable or unc
 
 test("hosted profile tests skip without explicit opt-in", () => {
   const result = spawnSync(process.execPath, [
-    "--test", "--test-name-pattern=taxonomy.list explicitly|pending invited adult|profile and verification schema",
+    "--test", "--test-name-pattern=taxonomy.list gates on attestation|pending attested adult|profile and verification schema",
     fileURLToPath(new URL("./marketplace-profiles.test.mjs", import.meta.url)),
   ], {
     encoding: "utf8",

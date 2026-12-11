@@ -13,7 +13,7 @@ import {
   verificationCreate, verificationStatus,
 } from "./profiles.ts";
 import {
-  portfolioAdd, portfolioModerate, signDownload, signUpload, verificationAttach,
+  portfolioAdd, portfolioModerate, portfolioRemove, portfolioReorder, signDownload, signUpload, verificationAttach,
 } from "./media.ts";
 import {
   briefCreate, briefGet, briefInvite, briefList, briefProviders, portfolioList, profileList,
@@ -32,7 +32,7 @@ import {
 } from "./privacy.ts";
 import {
   contentTakedown, disputeResolve, jobEnqueue, jobRequeue, messageGrant, messageGrantRevoke,
-  portfolioDecide, queueList, reportResolve, reviewCorrectionDecide, userSuspend,
+  portfolioDecide, queueList, reportResolve, reviewCorrectionDecide, statsRead, userSuspend,
   verificationDecide, verificationReset,
 } from "./admin.ts";
 
@@ -72,6 +72,8 @@ export async function handleMarketplace(request: Request): Promise<Response> {
       if (action === "media.signUpload") return await signUpload(request);
       if (action === "media.signDownload") return await signDownload(request);
       if (action === "portfolio.add") return await portfolioAdd(request);
+      if (action === "portfolio.remove") return await portfolioRemove(request);
+      if (action === "portfolio.reorder") return await portfolioReorder(request);
       if (action === "verification.attach") return await verificationAttach(request);
       if (action === "portfolio.moderate") return await portfolioModerate(request);
       if (action === "brief.create") return await briefCreate(request);
@@ -112,6 +114,7 @@ export async function handleMarketplace(request: Request): Promise<Response> {
       // Moderation queue actions. The actor is resolved from the session inside each
       // handler and passed to the atomic RPC as p_actor; no route reads it from the body.
       if (action === "admin.queue.list") return await queueList(request);
+      if (action === "admin.stats") return await statsRead(request);
       if (action === "admin.verification.decide") return await verificationDecide(request);
       if (action === "admin.verification.reset") return await verificationReset(request);
       if (action === "admin.portfolio.decide") return await portfolioDecide(request);

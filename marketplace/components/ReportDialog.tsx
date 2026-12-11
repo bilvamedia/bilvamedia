@@ -63,7 +63,7 @@ export function ReportDialog({ subjectType, subjectId, blockedUserId, onBlocked 
             <textarea name="details" className="rounded-md border border-hairline bg-plate p-2 text-sm" rows={4} maxLength={4000} />
           </label>
           {message ? (
-            <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p>
+            <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p>
           ) : null}
           <button className="pill self-start" type="submit" disabled={busy || filed}>{busy ? "Submitting…" : filed ? "Report filed" : "Submit report"}</button>
         </form>

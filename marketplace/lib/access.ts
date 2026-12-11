@@ -5,5 +5,5 @@ export function canEnterMarketplace(user: SessionUser | null): boolean {
 }
 
 export function canUseVerifiedFeatures(user: SessionUser | null): boolean {
-  return Boolean(canEnterMarketplace(user) && user?.invitedAt && user.verificationStatus === "approved");
+  return Boolean(canEnterMarketplace(user) && user?.verificationStatus === "approved");
 }

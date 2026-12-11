@@ -102,17 +102,19 @@ the Vite dev server on `http://127.0.0.1:5173`, and the Edge Functions it exerci
 profiles, briefs and collaborations there and retire them afterwards.
 
 ```bash
-npm run test:marketplace:e2e       # 16 cases, serial, one worker, 390x844 viewport
+npm run test:marketplace:e2e       # 17 cases, serial, one worker, 390x844 viewport
 ```
 
 What that suite covers, and what it does not: route separation between the editorial and marketplace trees,
 discovery filtering, the non-owner view that must show no request form or provider list, the paid and barter
 lifecycles from publish to review, amendment and
 cancellation, moderator message access during a dispute, authorization negatives read back over the API, the admin
-queue including a decision whose follow-up read fails, stale-response and slow-load races, refusal announcement, and
+queue including a decision whose follow-up read fails, the member's own work shelf (add, reorder, remove, each read
+back on the listing), the moderator statistics panel including its retry state, stale-response and slow-load races,
+refusal announcement, and
 a reduced-motion pass. axe
 (`wcag2a`/`wcag2aa`/`wcag22aa`, whole violation list must be empty) runs at six points — four states inside the paid
-workflow and two in the admin queue. It is **not** a whole-site a11y audit, and because
+workflow and two in the admin console, the second of which now renders the statistics plate. It is **not** a whole-site a11y audit, and because
 `playwright.config.ts:26` sets one 390x844 viewport with no second project, there is **no desktop-width check** in
 this repository (§17).
 
@@ -720,7 +722,7 @@ repository.
 Order, with the stop rule after each step:
 
 1. Local suite green: §2 commands, including the hosted suites pointed at the development project.
-2. Staging build: apply `0001..0012`, deploy both Functions, complete §5 and §7 verification.
+2. Staging build: apply `0001..0015`, deploy both Functions, complete §5 and §7 verification.
 3. Independent review of the diff, then the Phase 1 release gate (§17) signed by the owner.
 4. Production build: Netlify production workflow from the reviewed commit — not a manual
    `netlify deploy --prod` on a Git-connected site, which the next `main` push would silently overwrite.
@@ -729,11 +731,15 @@ Order, with the stop rule after each step:
    `deno.json` and `deno.lock` instead of a floating bundle-time lookup.
 5. Production smoke test with synthetic accounts and synthetic files, re-running the §17 gate lines the pilot
    depends on against the production project rather than the development one.
-6. A small curated invitation cohort: invitations only, no public sign-up path, adult attestation and
-   identity approval on every member before discovery.
+6. Open registration, verified publishing: any adult who attests may sign up, build a profile and record work
+   samples. Nothing is transactable or discoverable until a moderator approves that member's identity and the
+   profile has an approved work sample. `marketplace_users.invited_at` is retained purely as history for the
+   earlier cohort — `0013_direct_registration.sql` removed it from every authorization predicate, and no policy,
+   view or gating function reads it (measured by `t21-invite-audit.sql`: 2 remaining references, both
+   bookkeeping in `marketplace_invitation_write` and `marketplace_account_deletion_finalize`).
 
 **Stop the rollout immediately** on any authorization failure (a member reaching another member's row), any
-adult-only or invite-first bypass, any privacy leak (media, export, verification evidence, or an analytics
+adult-only or verified-publish bypass, any privacy leak (media, export, verification evidence, or an analytics
 property), or any payment disclosure gap (paid flow implying Takeok settlement or protection). Stopping means:
 close published briefs, suspend the affected profile, and hold the next cohort invitation until the defect is
 fixed and re-verified.
@@ -764,10 +770,10 @@ the browser round `55f4da5`.
 | A second verified adult can be selected, request, message, sign, submit, and complete | verified on both layers: case 3 walks that whole path in the browser, case 4 adds amendment and two-sided cancellation, case 5 the dispute path |
 | Barter and paid agreement flows work end to end | verified: case 3 (paid) and case 6 (barter, asserted to carry no paid fields and no credit language) |
 | Paid UI states external settlement and no Takeok payment protection | verified: the brief detail surface shows the disclosure (`marketplace/pages/BriefDetail.tsx:12`, asserted on screen at `tests/marketplace-e2e.spec.ts:214`), the agreement form repeats it (`marketplace/components/AgreementForm.tsx:144`), and the server refuses a paid agreement that does not carry it (`supabase/migrations/0008_agreements.sql:199,:205`) |
-| No critical authorization / privacy / adult-only / invite-first defect open | verified on both layers: backend as before; the frontend round's review r1 findings are fixed and dispositioned (`task-13ui-review-r1-result.md`), and the independent re-review of `55f4da5` reported **CRITICAL=0 IMPORTANT=1 MINOR=5** (`task-13ui-review-r2-result.md`). Its byte-linkage and citation sweeps came back clean (150/150 tree hashes matched, no invented cite). The one Important — an accepted moderation decision announced as a failure when only the follow-up queue read failed — is fixed at `marketplace/pages/Admin.tsx:91-107`, proven red against the shipped bytes first (`t14c-red.log`: `DEPLOY_RC=0`, `REDGUARD4_refresh_RC=1`, `verify_restore drift=none`) and green as `tests/marketplace-e2e.spec.ts:841`; three of the five minors are fixed with it (§16-10 records the fourth, the `localStorage` tradeoff), and the two that describe an already-pushed commit message are corrected here rather than by rewriting history |
+| No critical authorization / privacy / adult-only / verified-publish defect open | verified on both layers: backend as before; the frontend round's review r1 findings are fixed and dispositioned (`task-13ui-review-r1-result.md`), and the independent re-review of `55f4da5` reported **CRITICAL=0 IMPORTANT=1 MINOR=5** (`task-13ui-review-r2-result.md`). Its byte-linkage and citation sweeps came back clean (150/150 tree hashes matched, no invented cite). The one Important — an accepted moderation decision announced as a failure when only the follow-up queue read failed — is fixed at `marketplace/pages/Admin.tsx:91-107`, proven red against the shipped bytes first (`t14c-red.log`: `DEPLOY_RC=0`, `REDGUARD4_refresh_RC=1`, `verify_restore drift=none`) and green as `tests/marketplace-e2e.spec.ts:841`; three of the five minors are fixed with it (§16-10 records the fourth, the `localStorage` tradeoff), and the two that describe an already-pushed commit message are corrected here rather than by rewriting history |
 | Reporting, blocking, moderation, disputes, scheduled worker retry, alerting operational | worker **retry scheduled path unverified** (§16-2); alerting not yet configured |
 | Deterministic discovery without AI | verified — no model call in the discovery path |
-| Real JWT-claim RLS, idempotency, metrics, mobile, accessibility checks pass | RLS + idempotency + metrics verified on the hosted suite. Accessibility: axe (`wcag2a`/`wcag2aa`/`wcag22aa`, empty violation list) clean at six states — four inside the paid workflow (`tests/marketplace-e2e.spec.ts:309,:314,:327,:333`) and two in the admin queue (`:622,:650`); that is not every surface, and since 2026-12-10 that gap is measured rather than assumed: a WCAG 2.5.8 target-size floor case (`tests/marketplace-e2e.spec.ts:261`) fails the suite when any visible control at 390px measures under 24x24 CSS px. Mobile: all 16 cases run at 390x844 (`playwright.config.ts:26`), so the phone layout is what is proven — **desktop width has no check in this repository** |
+| Real JWT-claim RLS, idempotency, metrics, mobile, accessibility checks pass | RLS + idempotency + metrics verified on the hosted suite. Accessibility: axe (`wcag2a`/`wcag2aa`/`wcag22aa`, empty violation list) clean at six states — four inside the paid workflow (`tests/marketplace-e2e.spec.ts:310,:315,:328,:334`) and two in the admin console (`:623,:651`, the second with the statistics plate mounted); that is not every surface, and since 2026-12-10 that gap is measured rather than assumed: a WCAG 2.5.8 target-size floor case (`tests/marketplace-e2e.spec.ts:262`) fails the suite when any visible control at 390px measures under 24x24 CSS px. Mobile: all 17 cases run at 390x844 (`playwright.config.ts:26`), so the phone layout is what is proven — **desktop width has no check in this repository** |
 | Legal, privacy, retention, evidence, operating policies approved for the pilot | **open** — Phase 0 approval not recorded |
 | Full database + private Storage backup and a non-production restore rehearsal documented | **open** — §11/§12 not yet executed |
 | Owner approved the production target and rollout cohort | **open** — no production project named |

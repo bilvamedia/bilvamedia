@@ -123,9 +123,9 @@ type PrivateBucket = "portfolio-private" | "deliverables-private" | "verificatio
 
 async function viewerEligibility(db: ReturnType<typeof serviceDb>, actorId: string): Promise<{ curated: boolean; verified: boolean; moderator: boolean }> {
   const { data, error } = await db.from("marketplace_users")
-    .select("role,verification_status,adult_attested_at,invited_at,suspended_at,deletion_requested_at,deletion_completed_at")
+    .select("role,verification_status,adult_attested_at,suspended_at,deletion_requested_at,deletion_completed_at")
     .eq("id", actorId).maybeSingle();
-  const curated = !error && Boolean(data && data.adult_attested_at && data.invited_at
+  const curated = !error && Boolean(data && data.adult_attested_at
     && !data.suspended_at && !data.deletion_requested_at && !data.deletion_completed_at);
   return {
     curated,
@@ -135,7 +135,7 @@ async function viewerEligibility(db: ReturnType<typeof serviceDb>, actorId: stri
 }
 
 function activeVerified(row: Record<string, unknown> | null | undefined): boolean {
-  return Boolean(row && row.verification_status === "approved" && row.adult_attested_at && row.invited_at
+  return Boolean(row && row.verification_status === "approved" && row.adult_attested_at
     && !row.suspended_at && !row.deletion_requested_at && !row.deletion_completed_at);
 }
 
@@ -173,7 +173,7 @@ async function authorizeDownload(actorId: string, bucket: PrivateBucket, path: s
     if (!item) throw new MarketplaceError(404, "media_not_found", "Media not found");
     const { data: profile } = await db.from("talent_profiles").select("user_id,visibility").eq("id", item.profile_id).maybeSingle();
     if (!profile || profile.user_id !== grant.user_id) throw new MarketplaceError(404, "media_not_found", "Media not found");
-    const { data: owner } = await db.from("marketplace_users").select("verification_status,adult_attested_at,invited_at,suspended_at,deletion_requested_at,deletion_completed_at")
+    const { data: owner } = await db.from("marketplace_users").select("verification_status,adult_attested_at,suspended_at,deletion_requested_at,deletion_completed_at")
       .eq("id", profile.user_id).maybeSingle();
     if (!activeVerified(owner)) throw new MarketplaceError(404, "media_not_found", "Media not found");
     if ((profile.user_id === actorId && viewer.verified) || viewer.moderator
@@ -213,7 +213,10 @@ export async function signDownload(request: Request): Promise<Response> {
 
 export async function portfolioAdd(request: Request): Promise<Response> {
   const actor = await getActor(request);
-  requireVerified(actor);
+  // Own-work attach, not a public act: 0004_profile_publish still refuses publication until one of
+  // these rows reaches moderation_status = approved, so requiring approval here first would leave a
+  // newly registered member with nothing for the reviewer to look at.
+  requireCurated(actor);
   const input = await readJson(request, z.object({
     profileId: z.string().uuid(),
     kind: z.enum(["image", "video", "link"]),
@@ -238,6 +241,30 @@ export async function verificationAttach(request: Request): Promise<Response> {
   await enforceRateLimit(request, actor.id, "verification.attach", 10);
   const result = await transactionalMutation(request, actor.id, "marketplace_verification_attach", input);
   return json({ ...result.body, verification: toVerificationCase(result.body.verification as Record<string, unknown>) }, result.status, request);
+}
+
+// Own-work management, same standing as portfolioAdd: the member is editing what is on their own listing,
+// not publishing it. The RPC re-checks ownership; these guards only reject a locked or unattested session.
+export async function portfolioRemove(request: Request): Promise<Response> {
+  const actor = await getActor(request);
+  requireCurated(actor);
+  const input = await readJson(request, z.object({ itemId: z.string().uuid() }).strict());
+  await enforceRateLimit(request, actor.id, "portfolio.remove", 20);
+  const result = await transactionalMutation(request, actor.id, "marketplace_portfolio_remove", input);
+  return json(result.body, result.status, request);
+}
+
+export async function portfolioReorder(request: Request): Promise<Response> {
+  const actor = await getActor(request);
+  requireCurated(actor);
+  const input = await readJson(request, z.object({
+    profileId: z.string().uuid(),
+    itemIds: z.array(z.string().uuid()).min(1).max(50),
+  }).strict());
+  await enforceRateLimit(request, actor.id, "portfolio.reorder", 20);
+  const result = await transactionalMutation(request, actor.id, "marketplace_portfolio_reorder", input);
+  const rows = Array.isArray(result.body.items) ? result.body.items as Record<string, unknown>[] : [];
+  return json({ ...result.body, items: rows.map(toPortfolioItem) }, result.status, request);
 }
 
 export async function portfolioModerate(request: Request): Promise<Response> {

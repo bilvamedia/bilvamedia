@@ -130,7 +130,7 @@ export function PrivacyCenter() {
           </>
         )}
       </section>
-      {message ? <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p> : null}
+      {message ? <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p> : null}
     </div>
   );
 }

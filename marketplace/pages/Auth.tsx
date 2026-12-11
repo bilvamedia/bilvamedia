@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { navigate, useRoute } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
-import { InvitationAcceptance } from "@/marketplace/components/InvitationAcceptance";
 import { Kicker } from "@/components/bits";
 import type { SessionUser } from "@/marketplace/types";
 
@@ -69,9 +68,8 @@ export default function Auth() {
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />I confirm I am 18 or older and agree to the marketplace terms.</label>
         <button className="pill self-start" type="submit">{sent ? "Verify code" : "Email me a code"}</button>
       </form>
-      {message ? <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p> : null}
+      {message ? <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p> : null}
       {user ? <p className="mt-3 text-sm">Verification status: {user.verificationStatus}</p> : null}
-      <InvitationAcceptance />
     </section>
   );
 }

@@ -25,7 +25,7 @@ export function AccessRequestForm() {
       await marketplacePublicApi<{ ok: true }>("access.request", {
         body: { requestKey: crypto.randomUUID(), email, role, city },
       });
-      setMessage("Request received. The pilot team will review your access request.");
+      setMessage("Details received. We will follow up about your role.");
     } catch (error) {
       setFailed(true);
       setMessage(describeError(error, "The request could not be sent. Please try again."));
@@ -36,9 +36,9 @@ export function AccessRequestForm() {
 
   return (
     <section className="plate p-[var(--space-4)]">
-      <Kicker>request pilot access</Kicker>
-      <h2 className="mt-1 text-2xl font-bold">Join the curated pilot</h2>
-      <p className="mt-2 text-sm text-muted-foreground">The exchange is invite-only. Send your details and the pilot team will review them.</p>
+      <Kicker>join the talent list</Kicker>
+      <h2 className="mt-1 text-2xl font-bold">Registration is open</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Sign in with your email, confirm you are 18 or older, and start your profile — no invitation needed. Send these details as well and we will follow up about your role.</p>
       <form onSubmit={submit} className="mt-[var(--space-3)] flex flex-col gap-[var(--space-3)]">
         <label className="flex flex-col gap-1 text-sm">
           Email
@@ -55,10 +55,10 @@ export function AccessRequestForm() {
           <input className="rounded-md border border-hairline bg-plate p-2" maxLength={100} required placeholder="Mumbai"
             value={city} onChange={(event) => setCity(event.target.value)} />
         </label>
-        <button className="pill self-start" type="submit" disabled={sending}>{sending ? "Sending…" : "Request access"}</button>
+        <button className="pill self-start" type="submit" disabled={sending}>{sending ? "Sending…" : "Send my details"}</button>
       </form>
       {message ? (
-        <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p>
+        <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p>
       ) : null}
     </section>
   );

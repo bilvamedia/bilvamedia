@@ -5,7 +5,7 @@ import { correlationId } from "./http.ts";
 import { serviceDb } from "./db.ts";
 
 const codes: Record<string, [number, string]> = {
-  verification_required: [403, "Invitation, adult verification, identity approval, and an active account are required"],
+  verification_required: [403, "Adult verification, identity approval, and an active account are required"],
   forbidden: [403, "This action is not available to your account"],
   not_found: [404, "The requested record was not found"],
   version_conflict: [409, "The record changed before this action was applied"],
@@ -38,7 +38,8 @@ const codes: Record<string, [number, string]> = {
   correction_pending: [409, "A correction is already awaiting review"],
   report_exists: [409, "You already have an open report for this item"],
   account_unavailable: [403, "This account is closed or pending deletion"],
-  invitation_required: [403, "An invited adult with an active account is required"],
+  attestation_required: [403, "An adult with an active account is required"],
+  invitation_required: [403, "Invite this verified adult before sending a request"],
   policy_not_enabled: [403, "Identity evidence upload is disabled until the approved policy is enabled"],
   export_not_found: [404, "Export not found"],
   export_not_ready: [404, "The export is not ready or has expired"],
@@ -61,7 +62,7 @@ function mapDatabaseError(error: { code?: string; message: string }): Marketplac
 export async function transactionalMutation<T extends Record<string, unknown>>(
   request: Request,
   actorId: string | null,
-  rpcName: "marketplace_account_attest_adult" | "marketplace_access_request" | "marketplace_access_decide" | "marketplace_invitation_write" | "marketplace_profile_upsert" | "marketplace_profile_publish" | "marketplace_verification_create" | "marketplace_portfolio_add" | "marketplace_verification_attach" | "marketplace_portfolio_moderate" | "marketplace_brief_create" | "marketplace_brief_invite" | "marketplace_request_create" | "marketplace_request_transition" | "marketplace_request_complete" | "marketplace_message_send" | "marketplace_agreement_sign" | "marketplace_agreement_amend" | "marketplace_submission_create" | "marketplace_submission_replace" | "marketplace_review_create" | "marketplace_report_create" | "marketplace_block_write" | "marketplace_review_correction_request" | "marketplace_review_correction_decide" | "marketplace_privacy_export_request" | "marketplace_account_deletion_request" | "marketplace_account_deletion_cancel" | "marketplace_account_deletion_finalize" | "marketplace_content_takedown" | "marketplace_message_grant" | "marketplace_message_grant_revoke" | "marketplace_verification_decide" | "marketplace_verification_reset" | "marketplace_portfolio_decide" | "marketplace_report_resolve" | "marketplace_admin_dispute_resolve" | "marketplace_user_suspend" | "marketplace_admin_notification_create" | "marketplace_admin_job_requeue",
+  rpcName: "marketplace_account_attest_adult" | "marketplace_access_request" | "marketplace_access_decide" | "marketplace_invitation_write" | "marketplace_profile_upsert" | "marketplace_profile_publish" | "marketplace_verification_create" | "marketplace_portfolio_add" | "marketplace_portfolio_remove" | "marketplace_portfolio_reorder" | "marketplace_verification_attach" | "marketplace_portfolio_moderate" | "marketplace_brief_create" | "marketplace_brief_invite" | "marketplace_request_create" | "marketplace_request_transition" | "marketplace_request_complete" | "marketplace_message_send" | "marketplace_agreement_sign" | "marketplace_agreement_amend" | "marketplace_submission_create" | "marketplace_submission_replace" | "marketplace_review_create" | "marketplace_report_create" | "marketplace_block_write" | "marketplace_review_correction_request" | "marketplace_review_correction_decide" | "marketplace_privacy_export_request" | "marketplace_account_deletion_request" | "marketplace_account_deletion_cancel" | "marketplace_account_deletion_finalize" | "marketplace_content_takedown" | "marketplace_message_grant" | "marketplace_message_grant_revoke" | "marketplace_verification_decide" | "marketplace_verification_reset" | "marketplace_portfolio_decide" | "marketplace_report_resolve" | "marketplace_admin_dispute_resolve" | "marketplace_user_suspend" | "marketplace_admin_notification_create" | "marketplace_admin_job_requeue",
   payload: T,
   db: SupabaseClient = serviceDb(),
 ): Promise<{ status: number; body: Record<string, unknown> }> {

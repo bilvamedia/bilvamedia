@@ -724,10 +724,12 @@ hostedCase("anon and authenticated cannot execute any revoked marketplace functi
     "marketplace_verification_decide", "marketplace_verification_reset", "marketplace_portfolio_decide",
     "marketplace_report_resolve", "marketplace_admin_dispute_resolve", "marketplace_user_suspend",
     "marketplace_admin_notification_create", "marketplace_admin_job_requeue", "marketplace_schedule_worker",
+    // Task 21's aggregate read (0014_marketplace_stats.sql revoke block).
+    "marketplace_stats",
   ];
   const nameList = names.map((name) => `'${name}'`).join(",");
   // The catalog relation is pg_proc, so the columns are prosecdef and proconfig; `set search_path = ''`
-  // is stored as the array element search_path="" (measured across all 38 functions in t12-r3-grantprobe.log).
+  // is stored as the array element search_path="" (measured in t12-r3-grantprobe.log and re-measured per run).
   const [tally] = linkedQuery(`
     with candidates as (
       select p.oid, p.proname, p.pronargs, p.oid::regprocedure::text as signature, p.prosecdef, p.proconfig
@@ -779,6 +781,46 @@ $$;`);
   assert.notEqual(anonRpc.status, 200, "anon must not reach a moderation RPC");
   assert.ok(["PGRST202", "42501"].includes(String(anonRpc.error?.code)),
     `anon must be refused before any row is touched, got ${anonRpc.status} ${JSON.stringify(anonRpc.error)}`);
+});
+
+hostedCase("admin.stats aggregates the marketplace for a moderator and refuses everyone else", async () => {
+  const moderator = await user({ role: "moderator" });
+  const member = await user({});
+  // The pending arm of the membership tally only proves anything if a pending row exists: `user` defaults to
+  // an approved account, so this case has to create the third fixture rather than assume one was left over.
+  await user({ approved: false });
+  const response = await get("admin.stats", moderator.token);
+  assert.equal(response.status, 200, `stats must load, got ${response.status} ${JSON.stringify(await response.clone().json().catch(() => null))}`);
+  const stats = await response.json();
+  // The browser client rejects any 200 whose payload omits ok (marketplace/lib/api.ts), so a bare
+  // aggregate object would render as "The request failed" on the admin console while still passing
+  // every field assertion below. Pin the envelope the client actually reads.
+  assert.equal(stats.ok, true, `stats must carry the ok envelope, got ${JSON.stringify(Object.keys(stats))}`);
+  for (const section of ["members", "profiles", "verification", "briefs", "requests", "portfolio", "moderation", "jobs", "growth", "reviews"]) {
+    assert.ok(stats[section], `the ${section} section must be present`);
+  }
+  // The hosted project is shared, so the contract is the arithmetic and not a fixed number: every
+  // status tally has to add back up to its own total, and the three fixtures this case just created
+  // have to be inside members.total.
+  assert.ok(Number.isInteger(stats.members.total) && stats.members.total >= 3,
+    `members.total must include the fixtures, got ${stats.members.total}`);
+  const byStatus = stats.members.byVerificationStatus;
+  assert.equal(byStatus.pending + byStatus.approved + byStatus.rejected, stats.members.total,
+    "verification tallies must partition the membership table");
+  assert.ok(byStatus.approved >= 1 && byStatus.pending >= 1,
+    `both fixture states must be counted, got ${JSON.stringify(byStatus)}`);
+  assert.ok(stats.growth.last7 <= stats.growth.last30 && stats.growth.last30 <= stats.members.total,
+    `growth windows must nest, got ${JSON.stringify(stats.growth)}`);
+  const requestTotal = Object.values(stats.requests.byStatus).reduce((sum, n) => sum + n, 0);
+  assert.equal(requestTotal, stats.requests.total, "request tallies must partition the requests table");
+  const portfolioTotal = Object.values(stats.portfolio.byKind).reduce((sum, n) => sum + n, 0);
+  assert.equal(portfolioTotal, stats.portfolio.total, "portfolio kind tallies must partition the items");
+  assert.ok(Array.isArray(stats.profiles.byRole) && Array.isArray(stats.profiles.byCity),
+    "published listings must break down by role and city");
+  assert.ok(stats.profiles.byRole.every((row) => typeof row.role === "string" && Number.isInteger(row.count)),
+    "each role row must carry a label and a count");
+  await expectError(await get("admin.stats", member.token), 403, "forbidden");
+  await expectError(await get("admin.stats", null), 401, "unauthorized");
 });
 
 async function anonymousCall(rpc, args) {

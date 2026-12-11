@@ -125,6 +125,7 @@ export function AdminPage() {
         <h1 className="mt-1 text-3xl font-bold">Moderation queues</h1>
         <p className="mt-2 text-sm text-muted-foreground">Every decision is recorded in the audit log. Members are notified when their content or access changes.</p>
       </header>
+      <MarketplaceStats isAdmin={isAdmin} />
       <nav aria-label="Moderation queues" className="flex flex-wrap gap-2">
         {(["verification", "portfolio", "reports", "disputes", "corrections", ...(isAdmin ? ["jobs" as const] : [])] as QueueName[]).map((name) => (
           <button key={name} className="pill" type="button" aria-pressed={queue === name} onClick={() => setQueue(name)}>{name}</button>
@@ -190,7 +191,7 @@ export function AdminPage() {
           ) : null}
         </section>
       ) : null}
-      {message ? <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p> : null}
+      {message ? <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p> : null}
     </div>
   );
 }
@@ -208,7 +209,7 @@ function MediaPreview({ bucket, path }: { bucket: string; path: string }) {
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [bucket, path]);
-  if (failed) return <p role="alert" className="text-sm text-[color:var(--hotline)]">Private preview unavailable.</p>;
+  if (failed) return <p role="alert" className="text-sm text-[color:var(--hotline-text)]">Private preview unavailable.</p>;
   if (!media) return <p role="status" className="text-sm text-muted-foreground">Loading private preview…</p>;
   if (media.mediaKind === "image") return <img src={media.url} alt="Private moderation preview" className="max-h-96 w-auto rounded-md" />;
   if (media.mediaKind === "video") return <video src={media.url} controls preload="metadata" aria-label="Private moderation video" className="max-h-96 w-full rounded-md" />;
@@ -297,7 +298,7 @@ function GrantAccess({ caseId, onDone }: { caseId: string; onDone: (note: string
           <button className="pill self-start" type="submit" disabled={busy}>Revoke access</button>
         </form>
       ) : null}
-      {error ? <p role="alert" className="text-sm text-[color:var(--hotline)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{error}</p> : null}
     </div>
   );
 }
@@ -344,8 +345,173 @@ function TakedownControl({ subjectType, subjectId, onDone }: { subjectType: Repo
           <button className="pill" type="button" disabled={busy || reason.trim().length < 3} onClick={() => setConfirming("restore")}>Restore content</button>
         </div>
       )}
-      {error ? <p role="alert" className="text-sm text-[color:var(--hotline)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{error}</p> : null}
     </div>
+  );
+}
+
+type Stats = {
+  generatedAt: string;
+  members: {
+    total: number; attested: number; suspended: number; deletionRequested: number;
+    byVerificationStatus: { pending: number; approved: number; rejected: number };
+    byRole: { member: number; moderator: number; admin: number };
+  };
+  growth: { last7: number; last30: number; last90: number; approvedLast30: number };
+  profiles: {
+    total: number; published: number; pending: number; private: number; suspended: number; available: number;
+    byMode: { skillExchange: number; barter: number; paid: number };
+    byRole: Array<{ role: string; count: number }>;
+    byCity: Array<{ city: string; count: number }>;
+  };
+  verification: { total: number; pending: number; awaitingEvidence: number; approved: number; rejected: number; oldestPendingSeconds: number | null };
+  briefs: {
+    total: number; open: number; draft: number; closed: number; inviteOnly: number; dueWithin7Days: number;
+    paidWithBudget: number; byMode: { skillExchange: number; barter: number; paid: number };
+  };
+  requests: {
+    total: number; active: number; submitted: number; completed: number; disputed: number; awaitingSignature: number;
+    byStatus: Record<string, number>;
+  };
+  portfolio: {
+    total: number; pending: number; approved: number; rejected: number; hidden: number;
+    byKind: { image: number; video: number; link: number }; profilesWithApprovedWork: number;
+  };
+  moderation: {
+    openCases: number; reviewingCases: number; resolvedCases: number; dismissedCases: number;
+    correctionsPending: number; activeMessageGrants: number; contentTakedownsActive: number;
+  };
+  jobs: { pending: number; running: number; failed: number; done: number; exhausted: number; byType: Record<string, number> };
+  reviews: { published: number; hidden: number; averageRating: number | null; last30: number };
+};
+
+function Figure({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+  return (
+    <div className="grid gap-0.5">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-xl font-bold tabular-nums leading-none">
+        {value}
+        {/* A <p> anywhere inside a <dl>'s group is a definition-list violation, so the qualifier rides
+            inside the <dd> where the content model allows it. */}
+        {hint ? <span className="mt-1 block text-xs font-normal text-muted-foreground">{hint}</span> : null}
+      </dd>
+    </div>
+  );
+}
+
+function StatsGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-[var(--space-2)]">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      <dl className="grid grid-cols-2 gap-[var(--space-3)] sm:grid-cols-3">{children}</dl>
+    </section>
+  );
+}
+
+function TopList({ rows, keyName }: { rows: Array<Record<string, string | number>>; keyName: "role" | "city" }) {
+  if (!rows.length) return <p className="text-sm text-muted-foreground">Nothing published yet.</p>;
+  return (
+    <ol className="flex flex-wrap gap-2">
+      {rows.map((row) => (
+        <li key={String(row[keyName])} className="pill">
+          {String(row[keyName])} <span className="tabular-nums font-semibold">{String(row.count)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// One round trip, so every figure on the panel is measured at the same instant and the tallies cannot
+// disagree with each other. A failed load is announced and offers a retry rather than showing zeros,
+// because a zero here reads as "no members", not as "the read failed".
+function MarketplaceStats({ isAdmin }: { isAdmin: boolean }) {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState("");
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError("");
+    marketplaceApi<Stats>("admin.stats")
+      .then((result) => { if (active) setStats(result); })
+      .catch((cause) => { if (active) { setStats(null); setError(cause instanceof Error ? cause.message : "The statistics could not be loaded."); } });
+    return () => { active = false; };
+  }, [nonce]);
+  if (error) {
+    return (
+      <section className="plate grid gap-[var(--space-2)] p-[var(--space-3)]">
+        <h2 className="text-xl font-semibold">Marketplace stats</h2>
+        <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{error}</p>
+        <button className="pill self-start" type="button" onClick={() => setNonce((n) => n + 1)}>Try again</button>
+      </section>
+    );
+  }
+  if (!stats) return <p role="status" className="plate p-[var(--space-3)] text-sm text-muted-foreground">Loading marketplace stats…</p>;
+  const oldestPending = stats.verification.oldestPendingSeconds === null
+    ? "nothing waiting"
+    : `${Math.floor(stats.verification.oldestPendingSeconds / 3600)}h ${Math.floor((stats.verification.oldestPendingSeconds % 3600) / 60)}m`;
+  return (
+    <section className="plate grid gap-[var(--space-4)] p-[var(--space-3)]" aria-labelledby="marketplace-stats-heading">
+      <header className="grid gap-1">
+        <h2 id="marketplace-stats-heading" className="text-xl font-semibold">Marketplace stats</h2>
+        <p className="text-sm text-muted-foreground">
+          Counted {new Date(stats.generatedAt).toLocaleString()}. Refresh the page for newer numbers.
+        </p>
+      </header>
+      <StatsGroup title="Talent">
+        <Figure label="Members" value={stats.members.total} hint={`${stats.members.attested} have attested adulthood`} />
+        <Figure label="Verified" value={stats.members.byVerificationStatus.approved} hint={`${stats.members.byVerificationStatus.pending} still pending`} />
+        <Figure label="New in 7 days" value={stats.growth.last7} hint={`${stats.growth.last30} in 30 days`} />
+        <Figure label="Suspended" value={stats.members.suspended} />
+        <Figure label="Closing accounts" value={stats.members.deletionRequested} hint="Requested, not yet erased" />
+        <Figure label="Moderators" value={stats.members.byRole.moderator + stats.members.byRole.admin} />
+      </StatsGroup>
+      <StatsGroup title="Listings">
+        <Figure label="Published profiles" value={stats.profiles.published} hint={`${stats.profiles.total} created`} />
+        <Figure label="Waiting on approval" value={stats.profiles.pending} hint="Needs an approved work sample" />
+        <Figure label="Open to work" value={stats.profiles.available} hint="Published and available" />
+        <Figure label="Work samples" value={stats.portfolio.total} hint={`${stats.portfolio.approved} approved`} />
+        <Figure label="Samples to review" value={stats.portfolio.pending} />
+        <Figure label="Members with approved work" value={stats.portfolio.profilesWithApprovedWork} />
+      </StatsGroup>
+      <div className="grid gap-[var(--space-2)]">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Published talent by role</h3>
+        <TopList rows={stats.profiles.byRole} keyName="role" />
+        <h3 className="mt-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Published talent by city</h3>
+        <TopList rows={stats.profiles.byCity} keyName="city" />
+      </div>
+      <StatsGroup title="Verification queue">
+        <Figure label="Cases" value={stats.verification.total} />
+        <Figure label="Awaiting your decision" value={stats.verification.pending} hint={`Oldest ${oldestPending}`} />
+        <Figure label="No evidence uploaded" value={stats.verification.awaitingEvidence} hint="Member started but never attached proof" />
+        <Figure label="Rejected" value={stats.verification.rejected} />
+      </StatsGroup>
+      <StatsGroup title="Work flowing">
+        <Figure label="Open briefs" value={stats.briefs.open} hint={`${stats.briefs.dueWithin7Days} due within 7 days`} />
+        <Figure label="Paid briefs" value={stats.briefs.byMode.paid} hint={`${stats.briefs.paidWithBudget} with a budget set`} />
+        <Figure label="Barter briefs" value={stats.briefs.byMode.barter} />
+        <Figure label="Skill swaps" value={stats.briefs.byMode.skillExchange} />
+        <Figure label="Active collaborations" value={stats.requests.active} hint={`${stats.requests.awaitingSignature} awaiting signature`} />
+        <Figure label="Completed" value={stats.requests.completed} hint={`${stats.requests.disputed} disputed`} />
+      </StatsGroup>
+      <StatsGroup title="Reputation">
+        <Figure label="Published reviews" value={stats.reviews.published} hint={`${stats.reviews.last30} in 30 days`} />
+        <Figure label="Average rating" value={stats.reviews.averageRating ?? "—"} hint="Out of 5" />
+        <Figure label="Corrections to decide" value={stats.moderation.correctionsPending} />
+      </StatsGroup>
+      <StatsGroup title="Safety load">
+        <Figure label="Open reports" value={stats.moderation.openCases} hint={`${stats.moderation.reviewingCases} under review`} />
+        <Figure label="Active takedowns" value={stats.moderation.contentTakedownsActive} />
+        <Figure label="Live access grants" value={stats.moderation.activeMessageGrants} hint="Expire within 24 hours" />
+      </StatsGroup>
+      {isAdmin ? (
+        <StatsGroup title="Background jobs">
+          <Figure label="Queued" value={stats.jobs.pending} />
+          <Figure label="Running" value={stats.jobs.running} />
+          <Figure label="Failed" value={stats.jobs.failed} hint={`${stats.jobs.exhausted} out of retries`} />
+          <Figure label="Done" value={stats.jobs.done} />
+        </StatsGroup>
+      ) : null}
+    </section>
   );
 }
 

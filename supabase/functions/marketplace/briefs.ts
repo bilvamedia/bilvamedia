@@ -2,7 +2,7 @@ import { z } from "npm:zod@3.25.76";
 import { MarketplaceError } from "../../../marketplace/domain/errors.ts";
 import { toBrief, toPortfolioItem, toTalentProfile } from "../../../marketplace/domain/mappers.ts";
 import { briefInputSchema } from "../../../marketplace/schemas.ts";
-import { getActor, requireVerified } from "./_shared/auth.ts";
+import { getActor, requireCurated, requireVerified } from "./_shared/auth.ts";
 import { serviceDb, userDb } from "./_shared/db.ts";
 import { json, readJson } from "./_shared/http.ts";
 import { transactionalMutation } from "./_shared/mutations.ts";
@@ -167,9 +167,16 @@ export async function profileList(request: Request): Promise<Response> {
 
 export async function portfolioList(request: Request): Promise<Response> {
   const actor = await getActor(request);
-  requireVerified(actor);
+  requireCurated(actor);
+  const db = userDb(request);
   const profileId = idParam(request, "profile_id");
-  const { data, error } = await userDb(request).from("portfolio_items").select("*")
+  // The owner of a listing has to see what a reviewer decided about their own work — that is the only way
+  // a pending sample can be acted on before approval exists. RLS keeps this read to rows the caller may
+  // already see (0006:139 own rows, 0006:147 approved rows on a visible profile), and every non-owner read
+  // stays behind an approved identity.
+  const { data: listed } = await db.from("talent_profiles").select("user_id").eq("id", profileId).maybeSingle();
+  if (String(listed?.user_id ?? "") !== actor.id) requireVerified(actor);
+  const { data, error } = await db.from("portfolio_items").select("*")
     .eq("profile_id", profileId)
     .order("sort_order", { ascending: true }).order("created_at", { ascending: true }).order("id")
     .limit(50);

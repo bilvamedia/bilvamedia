@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { modeLabels } from "@/marketplace/lib/format";
+import { WorkPanel } from "@/marketplace/components/WorkPanel";
 import { Kicker } from "@/components/bits";
 import type { CollaborationMode, TalentProfile } from "@/marketplace/types";
 
@@ -151,10 +152,11 @@ export default function ProfileEditor() {
   const visibleSkills = skills.filter((skill) => form.roleIds.includes(skill.roleId));
 
   return (
+    <>
     <section className="plate mx-auto max-w-3xl p-[var(--space-4)]">
       <Kicker>your listing</Kicker>
       <h1 className="mt-1 text-3xl font-bold">My professional profile</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Everything here is private until you publish. A moderator reviews published work samples.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Everything here is private until you publish. A moderator approves each work sample before anyone else can see it.</p>
       <form onSubmit={save} className="mt-[var(--space-3)] flex flex-col gap-[var(--space-3)]">
         <label className="flex flex-col gap-1 text-sm">
           Profile URL
@@ -240,13 +242,15 @@ export default function ProfileEditor() {
         </div>
       </form>
       {!profileId ? (
-        <p className="mt-3 text-sm text-muted-foreground">Save the profile first — publishing needs a saved profile, an approved identity check, and at least one approved work sample.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Save the profile first — work samples attach to a saved profile, and publishing needs an approved identity check plus at least one approved work sample.</p>
       ) : user?.verificationStatus !== "approved" ? (
         <p className="mt-3 text-sm text-muted-foreground">Publishing unlocks once your adult verification is approved.</p>
       ) : null}
       {message ? (
-        <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p>
+        <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p>
       ) : null}
     </section>
+    {profileId ? <WorkPanel profileId={profileId} /> : null}
+    </>
   );
 }

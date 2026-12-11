@@ -302,7 +302,7 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
       </fieldset>
 
       <button type="submit" className="pill self-start">Publish brief</button>
-      <p role={failed ? "alert" : "status"} className={failed ? "text-sm text-[color:var(--hotline)]" : "text-sm text-muted-foreground"}>
+      <p role={failed ? "alert" : "status"} className={failed ? "text-sm text-[color:var(--hotline-text)]" : "text-sm text-muted-foreground"}>
         {message}
         {publishedId ? <Link to={`/talent/briefs/${publishedId}`} className="pill ml-2">Open the brief</Link> : null}
       </p>
@@ -324,7 +324,7 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
 
       <section className="grid min-w-0 gap-[var(--space-3)]">
         {loading ? <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">Loading briefs…</p> : null}
-        {!loading && listError ? <p role="alert" className="plate p-[var(--space-3)] text-sm text-[color:var(--hotline)]">{listError}</p> : null}
+        {!loading && listError ? <p role="alert" className="plate p-[var(--space-3)] text-sm text-[color:var(--hotline-text)]">{listError}</p> : null}
         {!loading && !listError && !briefs.length ? (
           <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">No visible briefs yet. Publish the first one from the brief composer.</p>
         ) : null}
@@ -360,7 +360,7 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
             />
           </label>
           <button type="submit" className="pill self-start">Send invitation</button>
-          {inviteMessage ? <p role={inviteFailed ? "alert" : "status"} className={`text-sm ${inviteFailed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{inviteMessage}</p> : null}
+          {inviteMessage ? <p role={inviteFailed ? "alert" : "status"} className={`text-sm ${inviteFailed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{inviteMessage}</p> : null}
         </form>
       ) : null}
     </section>

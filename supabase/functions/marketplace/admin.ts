@@ -136,3 +136,18 @@ export async function userSuspend(request: Request): Promise<Response> {
   const result = await transactionalMutation(request, actor.id, "marketplace_user_suspend", input);
   return json({ ok: true, user: toSessionUser(result.body.user as Row) }, result.status, request);
 }
+
+// The one admin read that is not a queue: the aggregate lives in SQL (0014_marketplace_stats.sql)
+// because the underlying tables are closed to anon/authenticated by RLS, so a browser-side roll-up is
+// impossible, and one round trip keeps the sections arithmetically consistent with each other.
+export async function statsRead(request: Request): Promise<Response> {
+  const actor = await getActor(request);
+  requireModerator(actor);
+  await enforceRateLimit(request, actor.id, "admin.stats", 30);
+  const { data, error } = await serviceDb().rpc("marketplace_stats", { p_actor: actor.id });
+  if (error) {
+    if (error.message.startsWith("forbidden:")) throw new MarketplaceError(403, "forbidden", "Moderator access is required");
+    throw new MarketplaceError(500, "database_error", "The marketplace statistics could not be loaded");
+  }
+  return json({ ok: true, ...(data as Row) }, 200, request);
+}

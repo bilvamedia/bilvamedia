@@ -176,15 +176,7 @@ hostedTest("hosted runtime enforces marketplace membership, gates, visibility, a
     return { ...user, client };
   }
 
-  async function inviteAttestAndApprove(user, verified = true) {
-    const invitation = await supabase
-      .from("marketplace_users")
-      .update({ invited_at: now, updated_at: now })
-      .eq("id", user.id)
-      .select("id")
-      .single();
-    assertOk(invitation.error, `invite ${user.email}`);
-
+  async function attestAndApprove(user, verified = true) {
     const { data: attestation, error: attestationError } = await supabase.rpc(
       "marketplace_account_attest_adult",
       {
@@ -298,13 +290,21 @@ hostedTest("hosted runtime enforces marketplace membership, gates, visibility, a
     const { data: initialTaxonomy, error: initialTaxonomyError } = await viewer.client
       .from("roles")
       .select("id");
-    assertOk(initialTaxonomyError, "read taxonomy before invitation and attestation");
-    assert.deepEqual(initialTaxonomy, [], "uninvited and unattested users cannot read taxonomy");
+    assertOk(initialTaxonomyError, "read taxonomy before attestation");
+    assert.deepEqual(initialTaxonomy, [], "an unattested user cannot read taxonomy");
 
-    await inviteAttestAndApprove(viewer);
-    await inviteAttestAndApprove(owner);
-    await inviteAttestAndApprove(peer);
-    await inviteAttestAndApprove(unverified, false);
+    await attestAndApprove(viewer);
+    await attestAndApprove(owner);
+    await attestAndApprove(peer);
+    await attestAndApprove(unverified, false);
+
+    // Task 21: none of these four accounts was ever issued a pilot invitation, and the row-level security
+    // policies must therefore open the taxonomy on attestation alone rather than on a curation flag.
+    const { data: attestedTaxonomy, error: attestedTaxonomyError } = await viewer.client
+      .from("roles")
+      .select("id");
+    assertOk(attestedTaxonomyError, "read taxonomy after attestation without an invitation");
+    assert.ok((attestedTaxonomy ?? []).length > 0, "an invited-free attested user can read the active taxonomy");
 
     const { data: ownMembership, error: ownMembershipError } = await viewer.client
       .from("marketplace_users")
@@ -316,7 +316,7 @@ hostedTest("hosted runtime enforces marketplace membership, gates, visibility, a
     assert.equal(ownMembership.email, viewer.email);
     assert.equal(ownMembership.verification_status, "approved");
     assert.ok(ownMembership.adult_attested_at);
-    assert.ok(ownMembership.invited_at);
+    assert.equal(ownMembership.invited_at, null, "direct registration leaves the pilot invitation unset");
     await assertRowVisible(viewer.client, "marketplace_users", owner.id, false);
 
     const publicProfileId = await createProfile(owner);

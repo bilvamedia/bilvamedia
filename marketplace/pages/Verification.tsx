@@ -100,7 +100,7 @@ export default function Verification() {
         </div>
       ) : null}
       {message ? (
-        <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}`}>{message}</p>
+        <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p>
       ) : null}
     </section>
   );

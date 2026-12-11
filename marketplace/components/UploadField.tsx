@@ -70,7 +70,7 @@ export function UploadField({ bucket, onUploaded }: { bucket: UploadBucket; onUp
         }}
       />
       <span className="text-xs text-muted-foreground">{hints[bucket]}</span>
-      <span role={failed ? "alert" : "status"} className={failed ? "text-[color:var(--hotline)]" : "text-muted-foreground"}>{status}</span>
+      <span role={failed ? "alert" : "status"} className={failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}>{status}</span>
     </label>
   );
 }

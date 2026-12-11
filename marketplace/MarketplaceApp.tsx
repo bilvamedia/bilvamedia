@@ -50,7 +50,7 @@ function MarketplaceRoutes({ route }: { route: Route }) {
   return (
     <RequireVerified>
       <section className="plate p-[var(--space-4)] text-center">
-        <h1 className="text-2xl font-bold">That page is not part of the pilot yet</h1>
+        <h1 className="text-2xl font-bold">That page is not available yet</h1>
         <p className="mt-2 text-sm text-muted-foreground">Discovery, briefs, requests, and your privacy center are listed in the marketplace menu.</p>
       </section>
     </RequireVerified>

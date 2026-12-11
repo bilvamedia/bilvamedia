@@ -36,6 +36,7 @@ const emails = {
   filterMember: `${PREFIX}-filter-member@takeok.test`,
   refreshMod: `${PREFIX}-refresh-mod@takeok.test`,
   refreshSubject: `${PREFIX}-refresh-subject@takeok.test`,
+  workMember: `${PREFIX}-work-member@takeok.test`,
 };
 
 type Mode = "paid" | "barter";
@@ -171,7 +172,7 @@ async function signBothParties(page, requestId: string, providerEmail: string, o
 
 test("route separation, discovery, and brief discovery", async ({ page }) => {
   await page.goto("/talent");
-  await expect(page.getByText("Join the curated pilot")).toBeVisible();
+  await expect(page.getByText("Registration is open")).toBeVisible();
   await expect(page.locator('nav[aria-label="Marketplace"]')).toHaveCount(1);
   await expect(page.locator('nav[aria-label="Sections"]')).toHaveCount(0);
   await page.goto("/news");
@@ -869,5 +870,60 @@ test("an accepted decision survives a failed queue refresh", async ({ page }) =>
     expect((body?.items ?? []).map((item) => item.id), JSON.stringify(body)).not.toContain(caseId);
   } finally {
     await cleanupFixtures([emails.refreshMod, emails.refreshSubject]);
+  }
+});
+
+function workRow(page: Page, title: string) {
+  return page.getByRole("listitem").filter({ hasText: title });
+}
+
+async function workTitles(page: Page): Promise<string[]> {
+  return page.locator("#my-work-list li h3").allInnerTexts();
+}
+
+// Before this panel the profile form was the only thing a member could edit, so work samples could only
+// be recorded by a moderator. The panel has to add, order and remove a member's own samples through the
+// RPCs and show the reviewer's decision on the row it belongs to — and the removal has to be real, which
+// is checked by re-reading portfolio.list with the member's own token rather than trusting the DOM.
+test("the my-work panel adds, orders and removes a member's own samples", async ({ page }) => {
+  // The removal asks for confirmation, and Playwright dismisses dialogs unless the page is told otherwise.
+  page.on("dialog", (dialog) => void dialog.accept());
+  const member = await fixture(emails.workMember);
+  const profileId = await seedProfile(member.userId, `${PREFIX}-work-member`);
+  const anchor = "E2E anchor reel";
+  const added = "E2E studio still";
+  await seedPortfolioItem(profileId, { title: anchor, url: "https://example.com/e2e-anchor" });
+  try {
+    await signInWithOtp(page, emails.workMember);
+    await page.goto("/talent/profile/edit");
+    await expect(page.getByRole("heading", { name: "My work" })).toBeVisible({ timeout: 20000 });
+    await expect(workRow(page, anchor)).toContainText("Approved", { timeout: 20000 });
+    expect(await workTitles(page), "only the seeded sample is listed").toEqual([anchor]);
+
+    await page.getByLabel("Link address").fill("https://example.com/e2e-studio-still");
+    await page.getByLabel("Work title").fill(added);
+    await page.getByLabel("What the work shows").fill("A still from a synthetic shoot.");
+    await page.getByRole("checkbox", { name: /I have the rights to show this work/ }).check();
+    await page.getByRole("button", { name: "Add link" }).click();
+
+    await expect(workRow(page, added)).toContainText("Waiting on a moderator", { timeout: 20000 });
+    expect(await workTitles(page), "a new sample joins after the ones already listed").toEqual([anchor, added]);
+
+    await workRow(page, added).getByRole("button", { name: "Move up" }).click();
+    await expect.poll(() => workTitles(page), { timeout: 20000 }).toEqual([added, anchor]);
+
+    await workRow(page, added).getByRole("button", { name: "Remove" }).click();
+    await expect.poll(() => workTitles(page), { timeout: 20000 }).toEqual([anchor]);
+
+    const listed = await callApi(`portfolio.list&profile_id=${profileId}`, member.token);
+    const body = await listed.json().catch(() => null) as { items?: Array<{ title: string }> } | null;
+    expect(`${listed.status}`, JSON.stringify(body)).toBe("200");
+    expect((body?.items ?? []).map((item) => item.title), JSON.stringify(body)).toEqual([anchor]);
+
+    // A link sample has no file, so the row says so instead of offering a download the panel cannot sign.
+    await expect(workRow(page, anchor)).toContainText("External link");
+    await expectNoHorizontalOverflow(page);
+  } finally {
+    await cleanupFixtures([emails.workMember]);
   }
 });

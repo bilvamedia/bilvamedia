@@ -103,17 +103,21 @@ export async function seedVerificationCase(userId: string): Promise<string> {
   return inserted.data.id;
 }
 
-export async function seedPortfolioItem(profileId: string): Promise<void> {
+export async function seedPortfolioItem(
+  profileId: string,
+  options: { title?: string; url?: string; status?: "pending" | "approved" | "rejected" } = {},
+): Promise<string> {
   const inserted = await db.from("portfolio_items").insert({
     profile_id: profileId,
     kind: "link",
-    external_url: "https://example.com/e2e-reel",
-    title: "E2E demo reel",
+    external_url: options.url ?? "https://example.com/e2e-reel",
+    title: options.title ?? "E2E demo reel",
     description: "Synthetic fixture only.",
     rights_declared_at: new Date().toISOString(),
-    moderation_status: "approved",
-  });
+    moderation_status: options.status ?? "approved",
+  }).select("id").single();
   if (inserted.error) throw inserted.error;
+  return inserted.data.id as string;
 }
 
 export async function callApi(action: string, token: string, body?: unknown): Promise<Response> {

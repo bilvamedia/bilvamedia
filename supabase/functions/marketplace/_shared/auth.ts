@@ -53,14 +53,14 @@ export async function getActor(request: Request): Promise<SessionUser> {
 }
 
 export function requireCurated(actor: SessionUser): void {
-  if (!actor.adultAttestedAt || !actor.invitedAt || actor.suspendedAt || actor.deletionRequestedAt || actor.deletionCompletedAt) {
-    throw new MarketplaceError(403, "invitation_required", "Invitation, adult attestation, and an active account are required");
+  if (!actor.adultAttestedAt || actor.suspendedAt || actor.deletionRequestedAt || actor.deletionCompletedAt) {
+    throw new MarketplaceError(403, "attestation_required", "Adult attestation and an active account are required");
   }
 }
 
 export function requireVerified(actor: SessionUser): void {
-  if (!actor.adultAttestedAt || !actor.invitedAt || actor.verificationStatus !== "approved" || actor.suspendedAt || actor.deletionRequestedAt || actor.deletionCompletedAt) {
-    throw new MarketplaceError(403, "verification_required", "Invitation, adult verification, identity approval, and an active account are required");
+  if (!actor.adultAttestedAt || actor.verificationStatus !== "approved" || actor.suspendedAt || actor.deletionRequestedAt || actor.deletionCompletedAt) {
+    throw new MarketplaceError(403, "verification_required", "Adult verification, identity approval, and an active account are required");
   }
 }
 

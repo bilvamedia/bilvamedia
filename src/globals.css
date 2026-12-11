@@ -69,6 +69,8 @@
   --display-font: "Archivo Black", Archivo, "Segoe UI", sans-serif;
   --editorial-font: Archivo, Inter, "Segoe UI", sans-serif;
   --hotline: #e5484d;
+  /* --hotline is 3.5:1 on --plate, so alert copy uses the darker arm to clear the WCAG AA floor. */
+  --hotline-text: #b42318;
   --spotlight: rgba(255, 209, 102, 0.42);
   --plate: color-mix(in srgb, var(--site-surface) 82%, var(--site-bg));
   --hairline: color-mix(in srgb, var(--site-fg) 14%, transparent);
@@ -137,6 +139,7 @@
   --color-hairline: var(--hairline);
   --color-spotlight: var(--spotlight);
   --color-hotline: var(--hotline);
+  --color-hotline-text: var(--hotline-text);
   --color-chart-1: var(--cur-flame);
   --color-chart-2: var(--cur-green);
   --color-chart-3: var(--cur-blue);

@@ -35,7 +35,7 @@ select no_plan();
 
 -- ---------------------------------------------------------------------------
 -- Fixtures. Five principals covering every arm of the two policy predicates:
---   can_enter  = adult_attested_at + invited_at, not suspended, not deleting
+--   can_enter  = adult_attested_at, not suspended, not deleting
 --   is_verified = can_enter + verification_status = 'approved'
 -- The after-insert trigger on auth.users creates the marketplace_users row, so membership is
 -- shaped with UPDATE rather than INSERT.
@@ -51,16 +51,18 @@ insert into auth.users (id, email) values
   ('44444444-4444-4444-8444-444444444444', 'pgtap-outsider@takeok.test'),
   ('55555555-5555-4555-8555-555555555555', 'pgtap-suspended@takeok.test');
 
+-- Task 21: none of these principals carries invited_at. Direct registration means the pilot invitation is
+-- unset for a normal account, so a passing suite also proves the policies no longer read it.
 update public.marketplace_users
-  set verification_status = 'approved', adult_attested_at = now(), invited_at = now()
+  set verification_status = 'approved', adult_attested_at = now()
   where id in ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222');
--- Invited and attested but still pending identity review: may enter, may not be treated as verified.
+-- Attested but still pending identity review: may enter, may not be treated as verified.
 update public.marketplace_users
-  set adult_attested_at = now(), invited_at = now()
+  set adult_attested_at = now()
   where id = '33333333-3333-4333-8333-333333333333';
--- 4444... deliberately keeps invited_at null: an account that has never been curated.
+-- 4444... deliberately keeps adult_attested_at null: an account that has never attested.
 update public.marketplace_users
-  set verification_status = 'approved', adult_attested_at = now(), invited_at = now(), suspended_at = now()
+  set verification_status = 'approved', adult_attested_at = now(), suspended_at = now()
   where id = '55555555-5555-4555-8555-555555555555';
 
 insert into public.roles (id, label, description) values
@@ -280,7 +282,7 @@ select is(n, 0::bigint, 'an unverified account cannot discover any profile') fro
 select is(n, 0::bigint, 'an unverified account cannot discover any brief') from pg_temp.probe where ctx = 'pending' and k = 'briefs_total';
 select is(n, 0::bigint, 'an unverified account cannot discover any portfolio item') from pg_temp.probe where ctx = 'pending' and k = 'portfolio_total';
 
--- Outsider: never invited, so can_enter is false and the taxonomy closes.
+-- Outsider: never attested, so can_enter is false and the taxonomy closes.
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "44444444-4444-4444-8444-444444444444"}';
 insert into pg_temp.probe (ctx, k, n) values
@@ -289,9 +291,9 @@ insert into pg_temp.probe (ctx, k, n) values
   ('outsider', 'profiles_total', (select count(*) from public.talent_profiles));
 reset role;
 
-select is(n, 1::bigint, 'even a never-invited account reads its own membership row') from pg_temp.probe where ctx = 'outsider' and k = 'membership_total';
-select is(n, 0::bigint, 'without an invitation the taxonomy is closed') from pg_temp.probe where ctx = 'outsider' and k = 'taxonomy_roles';
-select is(n, 0::bigint, 'without an invitation no profile is discoverable') from pg_temp.probe where ctx = 'outsider' and k = 'profiles_total';
+select is(n, 1::bigint, 'even an unattested account reads its own membership row') from pg_temp.probe where ctx = 'outsider' and k = 'membership_total';
+select is(n, 0::bigint, 'without an adult attestation the taxonomy is closed') from pg_temp.probe where ctx = 'outsider' and k = 'taxonomy_roles';
+select is(n, 0::bigint, 'without an adult attestation no profile is discoverable') from pg_temp.probe where ctx = 'outsider' and k = 'profiles_total';
 
 -- Suspended: verification is approved, so the suspension alone must close every shared read.
 set local role authenticated;

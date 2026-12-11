@@ -33,8 +33,14 @@ hostedCase("upload enforces curated eligibility, exact shapes, MIME allowlists, 
   const actor = await user();
   const uninvited = await user({ invited: false });
   const unattested = await user({ adult: false });
-  await expectError(await call("media.signUpload", uninvited.token, { bucket: "portfolio-private", filename: "a.png", mimeType: "image/png", sizeBytes: 10 }), 403, "invitation_required");
-  await expectError(await call("media.signUpload", unattested.token, { bucket: "portfolio-private", filename: "a.png", mimeType: "image/png", sizeBytes: 10 }), 403, "invitation_required");
+  // Task 21 retires the pilot invitation as an upload condition, so the member who is attested but never
+  // invited must now get a ticket, and the one turned away is the member without an adult attestation.
+  assert.equal(
+    (await call("media.signUpload", uninvited.token, { bucket: "portfolio-private", filename: "a.png", mimeType: "image/png", sizeBytes: 10 })).status,
+    200,
+    "an invited-free attested member must still be able to start a portfolio upload",
+  );
+  await expectError(await call("media.signUpload", unattested.token, { bucket: "portfolio-private", filename: "a.png", mimeType: "image/png", sizeBytes: 10 }), 403, "attestation_required");
   const invalidUploads = [
     { bucket: "public", filename: "a.png", mimeType: "image/png", sizeBytes: 10 },
     { bucket: "deliverables-private", filename: "a.png", mimeType: "image/png", sizeBytes: 10 },
@@ -76,10 +82,10 @@ hostedCase("portfolio download requires exact attached grant and current approve
     (select count(*) from public.portfolio_items where storage_path = '${path}') as item_count,
     (select count(*) from public.talent_profiles where id = '${profile.id}' and visibility = 'public') as public_profile,
     (select count(*) from public.marketplace_users where id = '${owner.id}' and verification_status = 'approved'
-      and adult_attested_at is not null and invited_at is not null and suspended_at is null
+      and adult_attested_at is not null and suspended_at is null
       and deletion_requested_at is null and deletion_completed_at is null) as eligible_owner,
     (select count(*) from public.marketplace_users where id = '${viewer.id}' and verification_status = 'approved'
-      and adult_attested_at is not null and invited_at is not null and suspended_at is null
+      and adult_attested_at is not null and suspended_at is null
       and deletion_requested_at is null and deletion_completed_at is null) as eligible_viewer,
     (select count(*) from storage.objects where bucket_id = 'portfolio-private' and name = '${path}'
       and metadata->>'mimetype' = 'image/png' and metadata->>'size' = '${onePixelPng.length}') as exact_object`);
@@ -109,6 +115,80 @@ hostedCase("residue verification checks an object's real bucket and rejects it u
   await assert.rejects(verifyStorageResidue([object]), /No synthetic Storage objects may remain/);
   assert.equal((await db.storage.from("portfolio-private").remove([path])).error, null);
   await verifyStorageResidue([object]);
+});
+
+// Task 21 turns the pilot invitation into direct registration, which only works if a brand-new member can
+// actually build the thing a reviewer later approves: their own work samples. So the entry test is not that
+// the clause is gone from a predicate, it is that registration + attestation is enough to record work while
+// every read of someone ELSE's listing keeps requiring an approved identity.
+hostedCase("an attested unverified member records and reads their own work", async () => {
+  const fresh = await user({ approved: false, invited: false });
+  const other = await user();
+  const mine = await createProfile(fresh.id);
+  const theirs = await createProfile(other.id);
+
+  const unattested = await user({ adult: false, invited: false });
+  await expectError(await call("portfolio.add", unattested.token, portfolioInput(mine.id, { title: "Nothing" })), 403, "attestation_required");
+  await expectError(await get(`portfolio.list&profile_id=${mine.id}`, unattested.token), 403, "attestation_required");
+
+  const path = await upload(fresh, "portfolio-private");
+  const added = await call("portfolio.add", fresh.token, portfolioInput(mine.id, {
+    kind: "image", storagePath: path, externalUrl: null, title: "Still from a short",
+  }));
+  assert.equal(added.status, 201, await added.clone().text());
+  const still = (await payload(added)).item;
+  assert.equal(still.moderationStatus, "pending");
+  assert.equal(still.moderationReason, null);
+  const reel = (await payload(await call("portfolio.add", fresh.token, portfolioInput(mine.id, {
+    externalUrl: "https://example.invalid/reel", title: "Reel",
+  })))).item;
+
+  const listed = await payload(await get(`portfolio.list&profile_id=${mine.id}`, fresh.token));
+  assert.deepEqual(listed.items.map((item) => item.id).sort(), [still.id, reel.id].sort());
+  assert.deepEqual(listed.items.map((item) => item.moderationStatus), ["pending", "pending"]);
+
+  // Someone else's listing stays a verified read: relaxing attach must not relax discovery.
+  await expectError(await get(`portfolio.list&profile_id=${theirs.id}`, fresh.token), 403, "verification_required");
+  const theirItem = (await payload(await call("portfolio.add", other.token, portfolioInput(theirs.id, { title: "Theirs" })))).item;
+  await expectError(await call("portfolio.remove", fresh.token, { itemId: theirItem.id }), 403, "forbidden");
+});
+
+hostedCase("an owner orders and removes their own work without leaving the file behind", async () => {
+  const owner = await user({ approved: false, invited: false });
+  const profile = await createProfile(owner.id);
+  const path = await upload(owner, "portfolio-private");
+  const still = (await payload(await call("portfolio.add", owner.token, portfolioInput(profile.id, {
+    kind: "image", storagePath: path, externalUrl: null, title: "Still",
+  })))).item;
+  const reel = (await payload(await call("portfolio.add", owner.token, portfolioInput(profile.id, {
+    externalUrl: "https://example.invalid/reel", title: "Reel", description: "Two minutes of screen work.",
+  })))).item;
+
+  await expectError(await call("portfolio.reorder", owner.token, { profileId: profile.id, itemIds: [reel.id] }), 422, "invalid_submission");
+  const ordered = await call("portfolio.reorder", owner.token, { profileId: profile.id, itemIds: [reel.id, still.id] });
+  assert.equal(ordered.status, 200, await ordered.clone().text());
+  assert.deepEqual((await payload(ordered)).items.map((item) => item.id), [reel.id, still.id]);
+  assert.deepEqual(
+    (await payload(await get(`portfolio.list&profile_id=${profile.id}`, owner.token))).items.map((item) => item.id),
+    [reel.id, still.id],
+  );
+
+  await expectError(await call("portfolio.remove", owner.token, { itemId: still.id, extra: true }), 422, "validation_failed");
+  const removed = await call("portfolio.remove", owner.token, { itemId: still.id });
+  assert.equal(removed.status, 200, await removed.clone().text());
+  assert.deepEqual(
+    (await payload(await get(`portfolio.list&profile_id=${profile.id}`, owner.token))).items.map((item) => item.id),
+    [reel.id],
+  );
+  // The uploaded bytes belong to the member: dropping the row has to schedule the file's deletion,
+  // and the grant that authorised it must stop pointing at a work sample that no longer exists.
+  const [residue] = linkedQuery(`select
+    (select count(*)::int from public.portfolio_items where id = '${still.id}') as item_rows,
+    (select count(*)::int from public.media_upload_grants where bucket = 'portfolio-private' and path = '${path}') as grant_rows,
+    (select count(*)::int from public.jobs where type = 'storage_delete' and payload->>'path' = '${path}') as cleanup_jobs,
+    (select count(*)::int from public.audit_events where action = 'portfolio.remove' and subject_id = '${still.id}') as audits`);
+  assert.deepEqual(residue, { item_rows: 0, grant_rows: 0, cleanup_jobs: 1, audits: 1 });
+  await expectError(await call("portfolio.remove", owner.token, { itemId: still.id }), 404, "portfolio_not_found");
 });
 
 hostedCase("a prefix alone cannot attach or download an unrelated object", async () => {
@@ -284,16 +364,26 @@ hostedCase("portfolio add is idempotent but rechecks current eligibility, owners
   const suspended = await directRpc("marketplace_portfolio_add", owner.id, body, { key });
   assert.match(suspended.error?.message ?? "", /^forbidden:/);
   assert.equal((await db.from("talent_profiles").update({ visibility: "private" }).eq("id", profile.id)).error, null);
+  // Task 21 moves the line for recording own work from "invited and approved" to "attested and active", so
+  // the two demotions that used to block must now be harmless while the account-lifecycle ones still bite.
+  for (const benign of [{ invited_at: null }, { verification_status: "pending" }]) {
+    assert.equal((await db.from("marketplace_users").update(benign).eq("id", owner.id)).error, null);
+    const replay = await directRpc("marketplace_portfolio_add", owner.id, body, { key });
+    assert.equal(replay.error, null, `${Object.keys(benign)[0]} must not block recording own work: ${replay.error?.message ?? ""}`);
+    assert.equal((await db.from("marketplace_users").update({
+      invited_at: new Date().toISOString(), verification_status: "approved",
+    }).eq("id", owner.id)).error, null);
+  }
   for (const update of [
-    { invited_at: null }, { adult_attested_at: null }, { verification_status: "pending" },
+    { adult_attested_at: null },
     { suspended_at: new Date().toISOString() }, { deletion_requested_at: new Date().toISOString() },
     { deletion_completed_at: new Date().toISOString() },
   ]) {
     assert.equal((await db.from("marketplace_users").update(update).eq("id", owner.id)).error, null);
     const replay = await directRpc("marketplace_portfolio_add", owner.id, body, { key });
-    assert.match(replay.error?.message ?? "", update.verification_status ? /^verification_required:/ : /^invitation_required:/);
+    assert.match(replay.error?.message ?? "", /^attestation_required:/);
     assert.equal((await db.from("marketplace_users").update({
-      invited_at: new Date().toISOString(), adult_attested_at: new Date().toISOString(), verification_status: "approved",
+      adult_attested_at: new Date().toISOString(),
       suspended_at: null, deletion_requested_at: null, deletion_completed_at: null,
     }).eq("id", owner.id)).error, null);
   }
@@ -383,7 +473,7 @@ hostedCase("identity downloads require owner or fully eligible moderator and exa
   const moderator = await user({ role: "moderator" });
   const admin = await user({ role: "admin" });
   const pendingModerator = await user({ role: "moderator", approved: false });
-  const uninvitedModerator = await user({ role: "moderator", invited: false });
+  const invitedFreeModerator = await user({ role: "moderator", invited: false });
   const unattestedModerator = await user({ role: "moderator", adult: false });
   const suspendedModerator = await user({ role: "moderator" });
   const deletingModerator = await user({ role: "moderator" });
@@ -392,7 +482,7 @@ hostedCase("identity downloads require owner or fully eligible moderator and exa
   await pendingVerification(owner);
   assert.equal((await call("verification.attach", owner.token, { path })).status, 200);
   for (const update of [
-    [uninvitedModerator, { invited_at: null }], [unattestedModerator, { adult_attested_at: null }],
+    [invitedFreeModerator, { invited_at: null }], [unattestedModerator, { adult_attested_at: null }],
     [suspendedModerator, { suspended_at: new Date().toISOString() }], [deletingModerator, { deletion_requested_at: new Date().toISOString() }],
   ]) assert.equal((await db.from("marketplace_users").update(update[1]).eq("id", update[0].id)).error, null);
   const body = { bucket: "verification-private", path };
@@ -400,7 +490,9 @@ hostedCase("identity downloads require owner or fully eligible moderator and exa
   assert.equal((await call("media.signDownload", moderator.token, body)).status, 200);
   assert.equal((await call("media.signDownload", admin.token, body)).status, 200);
   await expectError(await call("media.signDownload", pendingModerator.token, body), 404, "media_not_found");
-  await expectError(await call("media.signDownload", uninvitedModerator.token, body), 404, "media_not_found");
+  // Task 21: an approved moderator who was never issued a pilot invitation is now fully eligible, and that is
+  // the cheapest live proof that the invitation left the moderator path rather than only the docs.
+  assert.equal((await call("media.signDownload", invitedFreeModerator.token, body)).status, 200);
   await expectError(await call("media.signDownload", unattestedModerator.token, body), 404, "media_not_found");
   await expectError(await call("media.signDownload", suspendedModerator.token, body), 403, "account_suspended");
   await expectError(await call("media.signDownload", deletingModerator.token, body), 403, "account_unavailable");
@@ -451,18 +543,23 @@ hostedCase("moderation requires full moderator eligibility, persists only reject
   const stale = await directRpc("marketplace_portfolio_moderate", moderator.id, { itemId, decision: "approved", reason: "Checked" });
   assert.match(stale.error?.message ?? "", /^invalid_submission:/);
   for (const update of [
-    { role: "member" }, { verification_status: "pending" }, { invited_at: null },
+    { role: "member" }, { verification_status: "pending" },
     { adult_attested_at: null }, { suspended_at: new Date().toISOString() },
     { deletion_requested_at: new Date().toISOString() }, { deletion_completed_at: new Date().toISOString() },
   ]) {
     assert.equal((await db.from("marketplace_users").update(update).eq("id", moderator.id)).error, null);
     const replay = await directRpc("marketplace_portfolio_moderate", moderator.id, { itemId, decision: "approved", reason: "Checked" });
-    assert.match(replay.error?.message ?? "", /^(forbidden|verification_required|invitation_required):/);
+    assert.match(replay.error?.message ?? "", /^(forbidden|verification_required):/);
     assert.equal((await db.from("marketplace_users").update({
-      role: "moderator", verification_status: "approved", invited_at: new Date().toISOString(), adult_attested_at: new Date().toISOString(),
+      role: "moderator", verification_status: "approved", adult_attested_at: new Date().toISOString(),
       suspended_at: null, deletion_requested_at: null, deletion_completed_at: null,
     }).eq("id", moderator.id)).error, null);
   }
+  // Task 21: dropping the pilot invitation must not cost a moderator their desk. The item is already
+  // decided here, so reaching the submission-shape check rather than an authorization code is the proof.
+  assert.equal((await db.from("marketplace_users").update({ invited_at: null }).eq("id", moderator.id)).error, null);
+  const invitedFree = await directRpc("marketplace_portfolio_moderate", moderator.id, { itemId, decision: "approved", reason: "Checked" });
+  assert.match(invitedFree.error?.message ?? "", /^invalid_submission:/, "an invited-free moderator must still clear moderation authorization");
   for (const body of [null, [], {}, { itemId: "bad", decision: "approved", reason: "" }, { itemId, decision: "hidden", reason: "" }, { itemId, decision: "rejected", reason: 42 }, { itemId, decision: "approved", reason: "", extra: true }]) {
     const invalid = await directRpc("marketplace_portfolio_moderate", moderator.id, body);
     assert.match(invalid.error?.message ?? "", /^invalid_submission:/);

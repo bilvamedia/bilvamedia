@@ -5,7 +5,7 @@ import { canEnterMarketplace } from "@/marketplace/lib/access";
 
 export function RequireCurated({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  const allowed = canEnterMarketplace(user) && Boolean(user?.invitedAt);
+  const allowed = canEnterMarketplace(user);
   useEffect(() => {
     if (!loading && !allowed) navigate("/talent/auth");
   }, [loading, allowed]);

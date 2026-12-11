@@ -51,7 +51,7 @@ export function ReviewForm({ requestId, review, onSaved }: { requestId: string; 
       <label className="flex flex-col gap-1 text-sm">Comment
         <textarea className={inputClass} required rows={4} maxLength={2000} value={comment} onChange={(event) => { setComment(event.target.value); pendingKey.current = null; }} />
       </label>
-      {error ? <p role="alert" className="text-sm text-[color:var(--hotline)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{error}</p> : null}
       {success ? <p role="status" className="text-sm text-[color:var(--cur-green)]">{success}</p> : null}
       {review && !success ? <p className="text-sm text-muted-foreground">Correction requests are reviewed by a moderator.</p> : null}
       <button className="pill self-start" type="submit" disabled={busy || !comment.trim()}>{busy ? "Saving…" : review ? "Request correction" : "Publish review"}</button>
