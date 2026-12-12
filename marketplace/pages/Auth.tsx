@@ -91,9 +91,9 @@ export default function Auth() {
       <h1 className="mt-1 text-3xl font-bold">Sign in to the exchange</h1>
       <p className="mt-1 text-sm text-muted-foreground">One email code, no password. Your page goes live once a moderator approves your samples.</p>
       <form onSubmit={submit} className="mt-[var(--space-3)] flex flex-col gap-[var(--space-3)]">
-        <label className="flex flex-col gap-1 text-sm">Email<input className="rounded-md border border-hairline bg-plate p-2" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        {sent ? <label className="flex flex-col gap-1 text-sm">One-time code<input className="rounded-md border border-hairline bg-plate p-2" inputMode="numeric" required value={token} onChange={(event) => setToken(event.target.value)} /></label> : null}
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />I confirm I am 18 or older and agree to the marketplace terms.</label>
+        <label className="flex flex-col gap-1 text-sm"><span className="field-label">Email</span><input className="field-input" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        {sent ? <label className="flex flex-col gap-1 text-sm"><span className="field-label">One-time code</span><input className="field-input" inputMode="numeric" required value={token} onChange={(event) => setToken(event.target.value)} /></label> : null}
+        <label className="flex items-start gap-2 text-sm"><input className="field-check" type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />I confirm I am 18 or older and agree to the marketplace terms.</label>
         <button className="pill self-start" type="submit">{sent ? "Verify code" : "Email me a code"}</button>
       </form>
       {message ? <p role={failed ? "alert" : "status"} className={`mt-3 text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p> : null}

@@ -101,7 +101,7 @@ export function MarqueeBoard({ line, title, sub, bill = [], className = "" }: Il
       <span className="illo-bulbs illo-bulbs-y illo-bulb-b" aria-hidden />
       <SunDisc className="illo-board-sun" />
       <div className="relative flex h-full flex-col justify-between gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-5)]">
-        <div className="flex flex-col gap-[var(--space-3)]">
+        <div className="flex min-h-0 flex-1 flex-col gap-[var(--space-3)]">
           <div>
             <p className="illo-eyebrow">{line}</p>
             <p className="illo-title">{title}</p>

@@ -21,16 +21,33 @@ const DISCIPLINES = [
 // Every claim here is a shipped behaviour: the role count comes from the seed, moderation is the
 // portfolio_items gate, and reviews are written by both sides of an agreement. Nothing invented.
 const PROOF_CHIPS = [
-  { kind: "star", label: "Nine disciplines" },
-  { kind: "shield", label: "Samples moderated" },
+  { kind: "star", label: "Nine roles" },
+  { kind: "shield", label: "Every sample moderated" },
   { kind: "clip", label: "Reviews both ways" },
 ] as const;
 
+// The order people actually move through, in the words they would use: what you do, then what happens.
 const STEPS = [
-  { kind: "door", title: "Register with an email code", body: "No password to invent. Confirm you are 18 or older on the way in." },
-  { kind: "clip", title: "Post the work", body: "Clips, stills, or a link out to the piece, with the credit line under each." },
-  { kind: "shield", title: "A moderator approves it", body: "Nothing is discoverable until a person signs off on the sample and the rights." },
-  { kind: "star", title: "Get requested, then review", body: "Briefs and requests arrive here. Agreements get signed, submissions confirmed, both sides rate." },
+  {
+    kind: "door",
+    title: "Sign up with an email code",
+    body: "We email you a code, so there is no password to invent. You confirm you are 18 or older on the way in.",
+  },
+  {
+    kind: "clip",
+    title: "Add your work",
+    body: "Upload clips and stills, or link out to the piece. Credit each one with the project, your role and the year.",
+  },
+  {
+    kind: "shield",
+    title: "A moderator checks it",
+    body: "A person reviews the sample and your right to post it. Until it is approved, it stays out of search.",
+  },
+  {
+    kind: "star",
+    title: "Get briefs and requests",
+    body: "Casting directors and producers find your page and send work. You agree terms, deliver, and both sides leave a review.",
+  },
 ] as const;
 
 function DisciplineStrip() {
@@ -59,14 +76,15 @@ export default function Landing() {
           <CurtainArc className="pointer-events-none absolute inset-x-0 top-0" />
           <div className="relative mt-[var(--space-4)]">
             <Kicker>takeok talent exchange</Kicker>
-            <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Your reel, your credits, your next call.</h1>
+            <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Post your film work. Get hired from it.</h1>
             <p className="mt-3 max-w-2xl text-muted-foreground">
-              Actors, voice-over readers, cinematographers, editors and composers post the work itself. Cast a
-              brief from proof rather than a pitch, or put your page in front of the people booking.
+              One page for your reel, stills, writing and credits — for actors, voice-over artists,
+              cinematographers, editors, composers and writers in India. Casting directors and producers
+              search it, and every sample is checked by a person before it goes live.
             </p>
             <div className="mt-[var(--space-4)] flex flex-wrap gap-2">
               <Link to="/talent/auth" className="pill" style={{ background: "var(--site-accent)", color: "var(--site-on-accent)" }}>Create your profile</Link>
-              <Link to="/talent/discover" className="pill">Browse verified talent</Link>
+              <Link to="/talent/discover" className="pill">Browse talent</Link>
             </div>
           </div>
           <div className="relative flex flex-wrap items-center justify-between gap-x-[var(--space-3)] gap-y-2 lg:flex-nowrap">
@@ -78,23 +96,21 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <StarBurst label="moderated before it lists" />
+            <StarBurst label="no agent needed" />
           </div>
         </section>
         <MarqueeBoard
-          line="on the marquee tonight"
-          title="Now booking"
+          line="who is on it"
+          title="Nine film roles"
           bill={DISCIPLINES}
-          sub="A one-sheet per member: the credits up top, the work in the shapes it is watched in."
+          sub="Pick your role when you sign up. Casters filter by role, city and language."
         />
       </div>
 
-      <DisciplineStrip />
-
       <section className="flex flex-col gap-[var(--space-3)]">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-2xl font-semibold">Four moves, sign-up to signed-off</h2>
-          <p className="max-w-xl text-sm text-muted-foreground">The whole exchange runs on this order, and nothing skips the moderation step.</p>
+          <h2 className="text-3xl font-bold">How it works</h2>
+          <p className="max-w-xl text-sm text-muted-foreground">Four steps, in this order. Nothing reaches search until a moderator approves it.</p>
         </div>
         <ol className="grid gap-[var(--space-3)] sm:grid-cols-2 xl:grid-cols-4">
           {STEPS.map((step, index) => (
@@ -103,23 +119,25 @@ export default function Landing() {
                 <StepMark kind={step.kind} />
                 <span className="illo-step-no">step {index + 1}</span>
               </div>
-              <h3 className="text-base font-semibold">{step.title}</h3>
+              <h3 className="text-lg font-semibold">{step.title}</h3>
               <p className="text-sm text-muted-foreground">{step.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
+      <DisciplineStrip />
+
       <section className="flex flex-col gap-[var(--space-2)]">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-2xl font-semibold">Your page, framed like the work</h2>
-          <p className="max-w-xl text-sm text-muted-foreground">A one-sheet for the credits, and a frame shaped for each kind of sample: a clip, a still, a link out to the piece.</p>
+          <h2 className="text-3xl font-bold">What your profile page shows</h2>
+          <p className="max-w-xl text-sm text-muted-foreground">Credits along the top, then the work itself — a clip, a still, or a link to the piece.</p>
         </div>
         <div className="plate flex flex-wrap items-end justify-between gap-[var(--space-4)] p-[var(--space-4)]">
           <FrameTrio />
           <p className="max-w-xs text-sm text-muted-foreground">
-            The coloured edge names the medium — blue for a clip, amber for a still, pink for a page — which is
-            the only place colour carries meaning here.
+            The coloured edge tells you what kind of sample it is — blue for a clip, amber for a still, pink
+            for a page.
           </p>
         </div>
         <SampleOneSheet />

@@ -579,11 +579,13 @@
     color: var(--site-bg);
   }
 
-  /* A marquee board bills the show, so the middle of the ink field carries the nine seeded disciplines
-     instead of empty space. Rows of three keep it a playbill rather than a list. */
+  /* A marquee board bills the show, so the nine seeded disciplines occupy the ink field rather than
+     leaving a blank half-board. Rows of two keep each line on one row at board width. */
   .illo-bill {
     display: flex;
+    flex: 1;
     flex-direction: column;
+    justify-content: space-between;
     gap: calc(7px * var(--site-space));
   }
 
@@ -682,6 +684,72 @@
 
   .illo-trio-caption {
     color: var(--site-muted);
+  }
+
+  /* The intake block is the one place the page asks something of the visitor, so it takes the same printed
+     objects as the poster above it: a valance, a heavier ink edge, a perforated stub line. */
+  .ticket {
+    border-width: 2px;
+    border-color: color-mix(in srgb, var(--site-fg) 24%, var(--hairline));
+  }
+
+  .ticket-stub {
+    border-top: 2px dashed color-mix(in srgb, var(--site-fg) 26%, transparent);
+  }
+
+  @media (min-width: 1024px) {
+    .ticket-stub {
+      border-top: 0;
+      border-left: 2px dashed color-mix(in srgb, var(--site-fg) 26%, transparent);
+      padding-left: var(--space-4);
+    }
+  }
+
+  /* One field treatment for both forms on the site, so the signup page and the intake stub are the same
+     instrument rather than a poster with a generic web form glued underneath it. */
+  .field-label {
+    font-family: var(--display-font);
+    font-size: calc(0.66rem * var(--site-type));
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: calc(42px * var(--site-space));
+    padding: calc(9px * var(--site-space)) calc(12px * var(--site-space));
+    border-radius: calc(10px * var(--site-space));
+    border: 2px solid color-mix(in srgb, var(--site-fg) 20%, var(--hairline));
+    background-color: var(--site-bg);
+    color: var(--site-fg);
+    font-size: calc(0.95rem * var(--site-type));
+  }
+
+  .field-input:focus-visible {
+    border-color: var(--site-accent);
+  }
+
+  .field-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.85;
+  }
+
+  /* The age gate is the only control on the site that cannot be restyled as a printed field, so it takes
+     the accent instead of the browser's blue. */
+  .field-check {
+    width: calc(18px * var(--site-space));
+    height: calc(18px * var(--site-space));
+    margin-top: 2px;
+    accent-color: var(--site-accent);
+  }
+
+  .illo-eyebrow-ink {
+    font-family: var(--display-font);
+    font-size: calc(0.68rem * var(--site-type));
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--site-accent-text);
   }
 
   /* A paper grain over the illustrated panels, so a flat fill still prints like a flat fill. */
