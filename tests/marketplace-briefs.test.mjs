@@ -601,19 +601,27 @@ hostedCase("provider matching enforces all criteria, invitations, availability, 
 
 hostedCase("provider and profile lists use deterministic unique tie ordering and cap at 50", async () => {
   const owner = await user();
+  // The exchange now holds labelled demo members and live demo briefs, so a fixture that filters on plain
+  // "Hindi", or reads every published brief, would count rows this case never made. A per-run tag on the
+  // language the brief requires, and on the city the list filters by, keeps every assertion measuring only
+  // these rows: marketplace_provider_ineligibility (0006:497) rejects a provider missing any required
+  // language, and brief.list's city filter (briefs.ts:88) is an equality match.
+  const tag = crypto.randomUUID().slice(0, 8);
+  const languages = ["English", `Hindi ${tag}`];
+  const city = `Hyderabad ${tag}`;
   const actors = [];
   for (let index = 0; index < 52; index += 1) actors.push(await user({ session: false }));
   const rows = actors.map((actor) => ({
     user_id: actor.id, slug: `task8-cap-${crypto.randomUUID()}`, headline: "Actor", bio: "Synthetic actor",
-    city: "Hyderabad", languages: ["English", "Hindi"], collaboration_modes: ["paid"], availability: "Now",
+    city, languages, collaboration_modes: ["paid"], availability: "Now",
     availability_status: "available", visibility: "public", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
   }));
   const inserted = await db.from("talent_profiles").insert(rows).select("id,user_id");
   assert.equal(inserted.error, null);
   assert.equal((await db.from("profile_roles").insert(inserted.data.map((row) => ({ profile_id: row.id, role_id: "voice-over-reader" })))).error, null);
   assert.equal((await db.from("profile_skills").insert(inserted.data.map((row) => ({ profile_id: row.id, skill_id: "narrator-documentary" })))).error, null);
-  const brief = await publish(owner, { languages: ["English", "Hindi"], visibility: "verified" });
-  const profilesResponse = await get("profile.list&mode=paid&language=Hindi&role=voice-over-reader&skill=narrator-documentary", owner.token);
+  const brief = await publish(owner, { languages, visibility: "verified" });
+  const profilesResponse = await get(`profile.list&mode=paid&language=Hindi%20${tag}&role=voice-over-reader&skill=narrator-documentary`, owner.token);
   assert.equal(profilesResponse.status, 200, await profilesResponse.clone().text());
   const profiles = await payload(profilesResponse);
   assert.equal(profiles.profiles.length, 50);
@@ -626,7 +634,7 @@ hostedCase("provider and profile lists use deterministic unique tie ordering and
   const seedRows = Array.from({ length: 52 }, (_, index) => ({
     owner_id: owner.id, title: `Brief ${String(index).padStart(2, "0")}`, description: validBrief.description,
     role_ids: validBrief.roleIds, skill_ids: validBrief.skillIds, deliverables: validBrief.deliverables,
-    acceptance_criteria: validBrief.acceptanceCriteria, deadline: validBrief.deadline, city: validBrief.city, remote: true,
+    acceptance_criteria: validBrief.acceptanceCriteria, deadline: validBrief.deadline, city, remote: true,
     languages: validBrief.languages, collaboration_mode: "paid", payment_channel: validBrief.paymentChannel,
     usage_rights: validBrief.usageRights, attribution: validBrief.attribution, revision_limit: 1,
     cancellation_terms: validBrief.cancellationTerms, visibility: "verified", status: "published",
@@ -634,26 +642,31 @@ hostedCase("provider and profile lists use deterministic unique tie ordering and
   }));
   assert.equal((await db.from("briefs").insert(seedRows)).error, null);
   assert.equal((await db.from("briefs").update({ created_at: "2026-01-01T00:00:00Z" }).eq("id", brief.id)).error, null);
-  const briefs = await payload(await get("brief.list", owner.token));
+  const briefs = await payload(await get(`brief.list&city=Hyderabad%20${tag}`, owner.token));
   assert.equal(briefs.briefs.length, 50);
   assert.deepEqual(briefs.briefs.map((row) => row.id), [...briefs.briefs.map((row) => row.id)].sort().slice(0, 50));
 });
 
 hostedCase("a language filter holding a space and an encoded ampersand reaches discovery as one value", async () => {
   const viewer = await user();
-  const compound = await matchingProfile(await user({ session: false }), { languages: ["English & Hindi", "Telugu"] });
-  const separate = await matchingProfile(await user({ session: false }), { languages: ["English", "Hindi"] });
+  // The tag keeps the two fixtures the only rows that can answer either query: a board holding real demo
+  // members would otherwise satisfy "English" on its own and turn an exact-match assertion into a race with
+  // unrelated data. The property under test is unchanged — a value with a space and a single-encoded
+  // ampersand must arrive as one array element, and a plain value must not match the compound one.
+  const tag = crypto.randomUUID().slice(0, 8);
+  const compound = await matchingProfile(await user({ session: false }), { languages: [`English & ${tag}`, "Telugu"] });
+  const separate = await matchingProfile(await user({ session: false }), { languages: [`English ${tag}`, "Telugu"] });
   const action = "profile.list&role=voice-over-reader&skill=narrator-documentary&mode=paid";
-  const built = actionQuery(`${action}&language=English%20%26%20Hindi`);
-  assert.match(built, /language=English\+%26\+Hindi/, "The ampersand must stay single-encoded while the spaces are re-emitted");
+  const built = actionQuery(`${action}&language=English%20%26%20${tag}`);
+  assert.match(built, new RegExp(`language=English\\+%26\\+${tag}`), "The ampersand must stay single-encoded while the spaces are re-emitted");
   assert.doesNotMatch(built, /%2526/, "Re-encoding an existing escape would deliver a literal percent sequence to the server");
-  const compoundResponse = await get(`${action}&language=English%20%26%20Hindi`, viewer.token);
+  const compoundResponse = await get(`${action}&language=English%20%26%20${tag}`, viewer.token);
   assert.equal(compoundResponse.status, 200, await compoundResponse.clone().text());
   const compoundProfiles = (await payload(compoundResponse)).profiles;
   assert.deepEqual(compoundProfiles.map((row) => row.id), [compound.id],
     "One decoded language value must select the profile that lists it as a single entry, not the two-language profile");
-  assert.deepEqual(compoundProfiles[0].languages, ["English & Hindi", "Telugu"], "The stored array element must come back intact");
-  const splitResponse = await get(`${action}&language=English`, viewer.token);
+  assert.deepEqual(compoundProfiles[0].languages, [`English & ${tag}`, "Telugu"], "The stored array element must come back intact");
+  const splitResponse = await get(`${action}&language=English%20${tag}`, viewer.token);
   assert.equal(splitResponse.status, 200, await splitResponse.clone().text());
   assert.deepEqual((await payload(splitResponse)).profiles.map((row) => row.id), [separate.id],
     "The plain value must select the profile holding it as its own element");
