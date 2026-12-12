@@ -41,6 +41,69 @@ export const SAMPLE_FRAMES: Array<{ id: string; title: string; frame: FrameKind 
   { id: "sample-read", title: "Feature on the release", frame: "read" },
 ];
 
+/** The pictures the marketing page leads with. A visitor there has no session, so nothing on that page can
+    be signed, which left every frame on it an ink slab. These are the same demo pieces the seeded sample
+    members hold, flattened into the bundle so the frames show work rather than a placeholder. */
+export const SAMPLE_ARTWORK: Array<{ id: string; src: string; alt: string }> = [
+  {
+    id: "sample-reel",
+    src: "/demo/sample-reel.webp",
+    alt: "Frame from the sample reel: a night street shoot in the rain, operator on the dolly and a blue HMI lamp throwing light across the wet road",
+  },
+  {
+    id: "sample-still",
+    src: "/demo/sample-still.webp",
+    alt: "Still from the stage run: an empty auditorium at rehearsal with one work light on the wooden set and the red curtain drawn back",
+  },
+  {
+    id: "sample-read",
+    src: "/demo/sample-read.webp",
+    alt: "Page for the release: a classical dancer caught mid-pose in back-light with brass lamps behind her, cropped tall",
+  },
+];
+
+/** The one-sheet's own art, shown tall in the poster shape the published page opens with. */
+export const SAMPLE_POSTER = {
+  src: "/demo/sample-poster.webp",
+  alt: "Sample one-sheet art: an actor in a jacket seen from behind, lit magenta and amber through stage smoke",
+};
+
+export type ShowcaseFace = { id: string; name: string; credit: string; src: string; alt: string };
+
+/** The four demo members the seeded showcase holds, in the order the board bills them. The credit is the role
+    their seeded profile actually carries, so the marketing page cannot promise a discipline the exchange
+    does not have. */
+export const MARQUEE_FACES: Array<{ id: string; name: string; credit: string; src: string; alt: string }> = [
+  {
+    id: "anaya",
+    name: "Anaya",
+    credit: "Actor",
+    src: "/demo/face-anaya.webp",
+    alt: "Unit still from the sample actor reel: a figure in a jacket seen from behind, lit magenta and amber through stage smoke",
+  },
+  {
+    id: "dev",
+    name: "Dev",
+    credit: "Script reader",
+    src: "/demo/face-dev.webp",
+    alt: "Sample coverage desk: a thick script bound with band on a wooden desk, lamp lit, pen and glasses beside it",
+  },
+  {
+    id: "imran",
+    name: "Imran",
+    credit: "Voice-over reader",
+    src: "/demo/face-imran.webp",
+    alt: "Sample booth: a condenser microphone with pop filter over an open script stand, headphones on the stand next to it",
+  },
+  {
+    id: "meera",
+    name: "Meera",
+    credit: "Editor",
+    src: "/demo/face-meera.webp",
+    alt: "Sample grade review: the colour suite with a grading panel in front of a wall monitor holding a sunset river shot",
+  },
+];
+
 /** Articles and connective words are dropped before initials are taken, so "The Salt City" marks as SC the
     way a poster title would, rather than as TS. */
 const STOP_WORDS = new Set(["the", "a", "an", "and", "of", "to", "in", "on", "for", "with"]);

@@ -426,6 +426,32 @@
     color: color-mix(in srgb, var(--site-bg) 72%, var(--ink-field));
   }
 
+  /* A frame that carries its picture sits under the same ink the poster face is printed on, so the eyebrow
+     and the title keep the contrast they were mixed for. The scrim is a child of the face and paints under
+     the type, above the image. */
+  .poster-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .poster-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ink-field) 88%, transparent) 0%,
+      transparent 34%,
+      transparent 46%,
+      color-mix(in srgb, var(--ink-field) 92%, transparent) 100%
+    );
+  }
+
   /* The monogram is the field's artwork: an oversized initial in the corner, opposite the eyebrow, so a
      sample with no picture still reads as a poster. It is aria-hidden, but axe still measures text contrast
      on it, so it is mixed to clear the 3:1 large-text floor instead of sitting as an invisible watermark. */
@@ -644,6 +670,59 @@
   .illo-sub {
     font-size: calc(0.86rem * var(--site-type));
     line-height: 1.5;
+    color: color-mix(in srgb, var(--site-bg) 78%, var(--ink-field));
+  }
+
+  /* Lobby cards: the board bills the disciplines in words, and these are the pieces behind them. Two across
+     on a phone so each still reads as a picture, four in a row once there is room. */
+  .illo-faces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(9px * var(--site-space));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .illo-faces {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .illo-face {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .illo-face-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    object-fit: cover;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--site-bg) 16%, transparent),
+      0 calc(6px * var(--site-space)) calc(14px * var(--site-space)) -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .illo-face-name {
+    font-family: var(--display-font);
+    font-size: calc(0.82rem * var(--site-type));
+    letter-spacing: 0.02em;
+    color: var(--site-bg);
+  }
+
+  .illo-face-credit {
+    font-size: calc(0.7rem * var(--site-type));
+    color: color-mix(in srgb, var(--site-bg) 78%, var(--ink-field));
+  }
+
+  .illo-face-note {
+    font-size: calc(0.78rem * var(--site-type));
+    line-height: 1.45;
     color: color-mix(in srgb, var(--site-bg) 78%, var(--ink-field));
   }
 

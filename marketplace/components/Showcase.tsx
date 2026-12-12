@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
-import { canOpenMedia, faceFor, faceState, frameFor, keyArtFor, monogramFrom, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL, type FrameKind, type Framed } from "@/marketplace/lib/showcase";
+import { canOpenMedia, faceFor, faceState, frameFor, keyArtFor, monogramFrom, SAMPLE_ARTWORK, SAMPLE_FRAMES, SAMPLE_POSTER, SAMPLE_SHEET_LABEL, type FrameKind, type Framed } from "@/marketplace/lib/showcase";
 import type { PortfolioItem, TalentProfile } from "@/marketplace/types";
 
 export type SignedMedia = { url: string; mimeType: string; mediaKind: "image" | "video" | "pdf" | "file" };
@@ -25,15 +25,21 @@ const railWidth: Record<FrameKind, string> = {
   read: "w-[min(42vw,190px)]",
 };
 
-/** The poster face: the sample's own title set in the house display type over an ink field, with the curtain
-    edge that names the medium. Used wherever there is no picture to show, so the layout never needs an
-    invented thumbnail. */
-export function PosterFace({ title, eyebrow, frame, aspect, playing = false, showTitle = true }: { title: string; eyebrow: string; frame: FrameKind; aspect: string; playing?: boolean; showTitle?: boolean }) {
+/** The poster face: the sample's own picture where there is one, or its title set in the house display type
+    over an ink field, with the curtain edge that names the medium either way. */
+export function PosterFace({ title, eyebrow, frame, aspect, playing = false, showTitle = true, src = null, alt = "" }: { title: string; eyebrow: string; frame: FrameKind; aspect: string; playing?: boolean; showTitle?: boolean; src?: string | null; alt?: string }) {
   return (
     <div className={`poster-face w-full ${aspect}`} data-frame={frame}>
+      {src ? (
+        <>
+          <img className="poster-img" src={src} alt={alt} loading="lazy" decoding="async" />
+          <span className="poster-scrim" aria-hidden />
+        </>
+      ) : (
+        <span className="poster-mono" aria-hidden>{monogramFrom(title)}</span>
+      )}
       <span className="frame-edge" style={{ background: edgeFor[frame] }} aria-hidden />
       <span className="kicker poster-eyebrow">{eyebrow}</span>
-      <span className="poster-mono" aria-hidden>{monogramFrom(title)}</span>
       {showTitle ? <span className="clamp-two poster-title">{title}</span> : null}
       {playing ? <span className="poster-play" aria-hidden /> : null}
       <span className="poster-strip" aria-hidden />
@@ -306,7 +312,7 @@ export function SampleOneSheet() {
       <p className="sample-tag">{SAMPLE_SHEET_LABEL}</p>
       <div className="flex flex-col gap-[var(--space-3)] sm:flex-row">
         <div className="w-full max-w-[170px] shrink-0">
-          <PosterFace title="Your headline here" eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" />
+          <PosterFace title="Your headline here" eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" src={SAMPLE_POSTER.src} alt={SAMPLE_POSTER.alt} />
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <h3 id="sample-sheet-heading" className="text-2xl font-bold">This is the page a member publishes</h3>
@@ -320,10 +326,11 @@ export function SampleOneSheet() {
       <ul className="work-rail flex list-none gap-3 p-0" tabIndex={0} aria-label="Sample frames, scrolled sideways">
         {SAMPLE_FRAMES.map((sample) => {
           const face = faceFor(sample.frame);
+          const art = SAMPLE_ARTWORK.find((entry) => entry.id === sample.id);
           return (
             <li key={sample.id} className={`shrink-0 ${railWidth[sample.frame]}`}>
               <div className="work-frame plate flex min-w-0 flex-col overflow-hidden">
-                <PosterFace title={sample.title} eyebrow={face.eyebrow} frame={sample.frame} aspect={face.aspect} playing={sample.frame === "reel"} />
+                <PosterFace title={sample.title} eyebrow={face.eyebrow} frame={sample.frame} aspect={face.aspect} playing={sample.frame === "reel"} src={art?.src ?? null} alt={art?.alt ?? ""} />
                 <div className="flex flex-col gap-1 p-[var(--space-2)]">
                   <p className="clamp-two text-sm font-semibold">{sample.title}</p>
                   <p className="text-xs text-muted-foreground">{SAMPLE_CAPTIONS[sample.frame]}</p>

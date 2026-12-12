@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
 import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import React from "react";
 import { createServer } from "vite";
 
 // The showcase layer is presentation logic, so it is tested as pure functions: which frame a sample gets,
@@ -161,5 +165,60 @@ test("the batch stays inside the size the signing action accepts", () => {
   assert.equal(paths.length, 25);
   assert.equal(paths[0], "u/0.png");
   assert.equal(paths[24], "u/24.png");
+});
+
+// A visitor on the marketing page has no session, so nothing there can be signed — which is why every frame
+// on that page used to be an ink slab. The demo pieces therefore ship as static assets in public/demo, and
+// the page is checked against the files on disk rather than against a description of them.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+test("every landing frame points at a demo asset that exists and is light enough to lead a page with", async () => {
+  const { SAMPLE_ARTWORK, MARQUEE_FACES } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+  assert.deepEqual(SAMPLE_ARTWORK.map((art) => art.id), SAMPLE_FRAMES.map((frame) => frame.id), "one picture per rail frame");
+  assert.equal(MARQUEE_FACES.length, 4, "the board bills the four demo members");
+  for (const art of [...SAMPLE_ARTWORK, ...MARQUEE_FACES]) {
+    assert.match(art.src, /^\/demo\/[\w-]+\.webp$/, `${art.id} must be a bundled asset`);
+    assert.ok(art.alt.trim().length > 10, `${art.id} needs an alt a screen reader can use`);
+    assert.doesNotMatch(art.alt, /['"]/u, `${art.id} alt carries a quote the markup would escape`);
+    const file = path.join(ROOT, "public", art.src);
+    assert.ok(existsSync(file), `${art.src} is not in public/`);
+    assert.ok(statSync(file).size < 90_000, `${art.src} is ${statSync(file).size} bytes — too heavy to lead with`);
+  }
+  assert.equal(new Set(MARQUEE_FACES.map((face) => face.src)).size, MARQUEE_FACES.length, "the board shows distinct work");
+});
+
+test("the demo members on the board are the ones the seeded one-sheet holds", async () => {
+  const { MARQUEE_FACES } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+  for (const face of MARQUEE_FACES) {
+    assert.ok(face.name.trim().length > 2, `${face.id} must be billed by name`);
+    assert.match(face.credit, /^(Actor|Voice-over reader|Script reader|Editor)$/u, `${face.id} credit must be a real role`);
+  }
+});
+
+test("a signed-out visitor sees pictures in the sample one-sheet", async () => {
+  const { SAMPLE_ARTWORK } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+  const { SampleOneSheet } = await vite.ssrLoadModule("/marketplace/components/Showcase.tsx");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const html = renderToStaticMarkup(React.createElement(SampleOneSheet));
+  for (const art of SAMPLE_ARTWORK) {
+    assert.ok(html.includes(`src="${art.src}"`), `the rail never shows ${art.id}`);
+    assert.ok(html.includes(`alt="${art.alt}"`), `${art.id} renders without its alt`);
+  }
+  assert.ok(html.includes(SAMPLE_SHEET_LABEL), "a page of demo work still has to say it is a sample");
+  assert.ok(!/poster-mono/.test(html), "a framed picture should not also show its monogram");
+});
+
+test("the marquee board carries the demo members' work, not an empty ink field", async () => {
+  const { MARQUEE_FACES } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+  const { MarqueeBoard } = await vite.ssrLoadModule("/marketplace/components/Illustrations.tsx");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const html = renderToStaticMarkup(React.createElement(MarqueeBoard, {
+    line: "who is on it", title: "Nine film roles", sub: "Pick your role when you sign up.", bill: ["Actor", "Editor"],
+  }));
+  for (const face of MARQUEE_FACES) {
+    assert.ok(html.includes(`src="${face.src}"`), `the board never shows ${face.name}`);
+    assert.ok(html.includes(face.name), `${face.name} is not billed on the board`);
+  }
+  assert.match(html, /Sample members/u, "demo work on the marketing page has to say it is demo work");
 });
 

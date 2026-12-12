@@ -1,4 +1,5 @@
 import { Kicker } from "@/components/bits";
+import { MARQUEE_FACES, type ShowcaseFace } from "@/marketplace/lib/showcase";
 import { useId, type ReactNode } from "react";
 
 /* The illustration set for the marketing and signup surfaces. Everything here is drawn, not photographed:
@@ -6,6 +7,10 @@ import { useId, type ReactNode } from "react";
    page that asks people to be honest about their work. The shapes come from the house mark instead —
    curtain bars, lit bulbs, a sun disc, sprocket holes, a punched ticket — overprinted in the five curtain
    colours with the multiply blend that makes riso ink look like ink.
+
+   The one exception is the marquee board's face strip, which carries the four seeded demo members' own
+   sample artwork. Those files ship with the bundle because a visitor has no session to sign a real
+   member's file with, and the strip says it is sample work rather than passing the pieces off as credits.
 
    Bulbs are CSS dot grids rather than SVG circles so they stay round at every width, and the frame uses
    two offset grids on alternating delays, which reads as a chase without a hundred animated nodes. */
@@ -91,7 +96,7 @@ export function StarBurst({ label, className = "" }: Illo & { label: string }) {
 /** The lit marquee board — the signature element of the marketing page. Frame and bulbs are decoration;
     every word is DOM text on the ink field, where cream measures about 15:1. The board bills the actual
     disciplines, which is what a marquee does, and it fills the tall ink field with something true. */
-export function MarqueeBoard({ line, title, sub, bill = [], className = "" }: Illo & { line: string; title: string; sub: string; bill?: readonly string[] }) {
+export function MarqueeBoard({ line, title, sub, bill = [], faces = MARQUEE_FACES, className = "" }: Illo & { line: string; title: string; sub: string; bill?: readonly string[]; faces?: readonly ShowcaseFace[] }) {
   const rows: string[][] = [];
   for (let i = 0; i < bill.length; i += 2) rows.push(bill.slice(i, i + 2) as string[]);
   return (
@@ -102,7 +107,7 @@ export function MarqueeBoard({ line, title, sub, bill = [], className = "" }: Il
       <span className="illo-bulbs illo-bulbs-y illo-bulb-b" aria-hidden />
       <SunDisc className="illo-board-sun" />
       <div className="relative flex h-full flex-col justify-between gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-5)]">
-        <div className="flex min-h-0 flex-1 flex-col gap-[var(--space-3)]">
+        <div className="flex min-h-0 flex-col gap-[var(--space-3)]">
           <div>
             <p className="illo-eyebrow">{line}</p>
             <p className="illo-title">{title}</p>
@@ -122,6 +127,20 @@ export function MarqueeBoard({ line, title, sub, bill = [], className = "" }: Il
             </ul>
           ) : null}
         </div>
+        {faces.length ? (
+          <div className="flex min-h-0 flex-col gap-2">
+            <ul className="illo-faces" aria-label="Sample members on the board">
+              {faces.map((face) => (
+                <li key={face.id} className="illo-face">
+                  <img className="illo-face-img" src={face.src} alt={face.alt} loading="lazy" decoding="async" />
+                  <span className="illo-face-name">{face.name}</span>
+                  <span className="illo-face-credit">{face.credit}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="illo-face-note">Sample members, showing their own work — this is what your card looks like once a moderator clears it.</p>
+          </div>
+        ) : null}
         <div className="flex flex-col gap-2">
           <FilmStrip className="illo-board-strip" />
           <p className="illo-sub">{sub}</p>
