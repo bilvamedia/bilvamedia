@@ -107,6 +107,8 @@ export default function Landing() {
         />
       </div>
 
+      <AccessRequestForm />
+
       <section className="flex flex-col gap-[var(--space-3)]">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 className="text-3xl font-bold">How it works</h2>
@@ -142,8 +144,6 @@ export default function Landing() {
         </div>
         <SampleOneSheet />
       </section>
-
-      <AccessRequestForm />
     </div>
   );
 }
