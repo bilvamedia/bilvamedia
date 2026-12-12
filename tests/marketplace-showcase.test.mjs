@@ -7,7 +7,7 @@ import { createServer } from "vite";
 // actually sign the file. That last predicate mirrors media.ts authorizeDownload; if the two ever disagree
 // the page would promise a clip it then fails to open.
 const vite = await createServer({ logLevel: "silent", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true }, appType: "custom" });
-const { frameFor, faceFor, monogramFrom, billingBlock, canOpenMedia, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+const { frameFor, faceFor, monogramFrom, billingBlock, canOpenMedia, faceState, keyArtFor, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
 
 after(() => vite.close());
 
@@ -97,3 +97,47 @@ test("the landing sample is labelled so it cannot be read as a real member", () 
   assert.match(SAMPLE_SHEET_LABEL, /sample/i);
   assert.match(SAMPLE_SHEET_LABEL, /not a real member|not a real profile/i);
 });
+
+// The face a card shows used to be decided inline in the component, and one of its branches was wrong: a
+// sample whose work lives at an external link has no file to sign, yet it rendered "Loading the sample…"
+// forever. These cases pin the state machine the component now reads.
+test("a sample with no file attached is reported as missing, never as loading", () => {
+  assert.equal(faceState({ canOpen: true, hasFile: false, failed: false, mediaKind: null }), "missing");
+});
+
+test("the face waits for the signature only while a file is actually being signed", () => {
+  assert.equal(faceState({ canOpen: true, hasFile: true, failed: false, mediaKind: null }), "loading");
+  assert.equal(faceState({ canOpen: true, hasFile: true, failed: false, mediaKind: "image" }), "image");
+  assert.equal(faceState({ canOpen: true, hasFile: true, failed: false, mediaKind: "video" }), "video");
+  assert.equal(faceState({ canOpen: true, hasFile: true, failed: false, mediaKind: "pdf" }), "document");
+  assert.equal(faceState({ canOpen: true, hasFile: true, failed: false, mediaKind: "file" }), "document");
+});
+
+test("a viewer who may not open the file gets the locked face whatever the media says", () => {
+  for (const mediaKind of [null, "image", "video", "pdf"]) {
+    assert.equal(faceState({ canOpen: false, hasFile: true, failed: false, mediaKind }), "locked");
+  }
+});
+
+test("a signature that came back failed is an error, not a still that never arrives", () => {
+  assert.equal(faceState({ canOpen: true, hasFile: true, failed: true, mediaKind: null }), "error");
+});
+
+test("the one-sheet opens with the first approved still in rail order", () => {
+  const items = [
+    item({ id: "a", kind: "link", storagePath: null }),
+    item({ id: "b", kind: "video", storagePath: "u/b.mp4" }),
+    item({ id: "c", kind: "image", storagePath: "u/c.jpg" }),
+    item({ id: "d", kind: "image", storagePath: "u/d.jpg" }),
+  ];
+  assert.equal(keyArtFor(items)?.id, "c");
+});
+
+test("the one-sheet falls back to the poster face when no approved still exists", () => {
+  assert.equal(keyArtFor([]), null);
+  assert.equal(keyArtFor([item({ kind: "link" })]), null);
+  assert.equal(keyArtFor([item({ kind: "image", storagePath: null })]), null);
+  assert.equal(keyArtFor([item({ kind: "image", storagePath: "u/x.jpg", moderationStatus: "pending" })]), null);
+  assert.equal(keyArtFor([item({ kind: "image", storagePath: "u/x.jpg", moderationStatus: "hidden" })]), null);
+});
+

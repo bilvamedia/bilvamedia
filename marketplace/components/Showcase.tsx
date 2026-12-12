@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
-import { canOpenMedia, faceFor, frameFor, monogramFrom, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL, type FrameKind, type Framed } from "@/marketplace/lib/showcase";
+import { canOpenMedia, faceFor, faceState, frameFor, keyArtFor, monogramFrom, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL, type FrameKind, type Framed } from "@/marketplace/lib/showcase";
 import type { PortfolioItem, TalentProfile } from "@/marketplace/types";
 
 type SignedMedia = { url: string; mimeType: string; mediaKind: "image" | "video" | "pdf" | "file" };
@@ -49,6 +49,42 @@ export function SlateFace({ name, eyebrow }: { name: string; eyebrow: string }) 
   return <PosterFace title={name} eyebrow={eyebrow} frame="still" aspect="aspect-[16/9]" showTitle={false} />;
 }
 
+/** The one-sheet art. A member with an approved still opens with their own work cropped into the poster
+    shape; until then the face is the title set on ink, which is the same treatment every other frame with
+    no picture gets. The signature is re-used from the rail rather than cached, because it expires in
+    minutes. */
+export function KeyArt({
+  items,
+  name,
+  verified,
+  owner = false,
+  moderator = false,
+  profileVisibility,
+}: {
+  items: PortfolioItem[];
+  name: string;
+  verified: boolean;
+  owner?: boolean;
+  moderator?: boolean;
+  profileVisibility: TalentProfile["visibility"];
+}) {
+  const art = keyArtFor(items);
+  const canOpen = art
+    ? canOpenMedia({ verified, owner, moderator, itemStatus: art.moderationStatus, profileVisibility })
+    : false;
+  const { media, failed } = useSignedMedia(art?.storagePath ?? null, canOpen && Boolean(art?.storagePath));
+  const state = faceState({ canOpen, hasFile: Boolean(art?.storagePath), failed, mediaKind: media?.mediaKind ?? null });
+  if (state === "image" && art && media) {
+    return (
+      <div className="frame w-full aspect-[2/3]">
+        <img src={media.url} alt={`Key art from the sample “${art.title}”`} className="h-full w-full object-cover" />
+        <span className="frame-edge" style={{ background: edgeFor.read }} aria-hidden />
+      </div>
+    );
+  }
+  return <PosterFace title={name} eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" />;
+}
+
 function useSignedMedia(path: string | null, enabled: boolean) {
   const [media, setMedia] = useState<SignedMedia | null>(null);
   const [failed, setFailed] = useState(false);
@@ -68,58 +104,53 @@ function useSignedMedia(path: string | null, enabled: boolean) {
 }
 
 function Face({ item, layout, canOpen, media, failed }: { item: PortfolioItem; layout: Framed; canOpen: boolean; media: SignedMedia | null; failed: boolean }) {
-  if (!canOpen) {
-    return (
-      <>
-        <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} playing={layout.frame === "reel"} />
-        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">
-          {item.storagePath ? "Verified members can open the file itself." : "No file attached to this sample yet."}
-        </p>
-      </>
-    );
-  }
-  if (failed) {
-    return (
-      <>
-        <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} />
-        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">This file could not be opened right now.</p>
-      </>
-    );
-  }
-  if (!media) {
-    return (
-      <>
-        <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} playing={layout.frame === "reel"} />
-        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground" role="status">Loading the sample…</p>
-      </>
-    );
-  }
-  if (media.mediaKind === "video") {
+  const state = faceState({ canOpen, hasFile: Boolean(item.storagePath), failed, mediaKind: media?.mediaKind ?? null });
+  const note = {
+    locked: item.storagePath ? "Verified members can open the file itself." : "No file attached to this sample yet.",
+    missing: "No file attached to this sample yet.",
+    error: "This file could not be opened right now.",
+    loading: "Loading the sample…",
+    document: "Attached as a document — open the file to read it.",
+    image: "The still itself, from the sample.",
+    video: "Plays here in 16:9, or open the file below.",
+  }[state];
+  if (state === "video" && media) {
     return (
       <>
         <div className="frame w-full aspect-video">
           <video src={media.url} controls preload="metadata" playsInline className="h-full w-full object-contain" aria-label={`Clip: ${item.title}`} />
           <span className="frame-edge" style={{ background: edgeFor.reel }} aria-hidden />
         </div>
-        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">Plays here in 16:9, or open the file below.</p>
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">{note}</p>
       </>
     );
   }
-  if (media.mediaKind === "image") {
+  if (state === "image" && media) {
     return (
       <>
         <div className={`frame w-full ${layout.aspect}`}>
           <img src={media.url} alt={`Work sample: ${item.title}`} loading="lazy" className="h-full w-full object-cover" />
           <span className="frame-edge" style={{ background: edgeFor.still }} aria-hidden />
         </div>
-        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">The still itself, from the sample.</p>
+        <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">{note}</p>
       </>
     );
   }
   return (
     <>
-      <PosterFace title={item.title} eyebrow={layout.eyebrow} frame={layout.frame} aspect={layout.aspect} />
-      <p className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground">Attached as a document — open the file to read it.</p>
+      <PosterFace
+        title={item.title}
+        eyebrow={layout.eyebrow}
+        frame={layout.frame}
+        aspect={layout.aspect}
+        playing={layout.frame === "reel" && state !== "error" && state !== "document"}
+      />
+      <p
+        className="px-[var(--space-3)] pt-2 text-xs text-muted-foreground"
+        {...(state === "loading" ? { role: "status" as const } : {})}
+      >
+        {note}
+      </p>
     </>
   );
 }

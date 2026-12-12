@@ -6,7 +6,7 @@ import { useAuth } from "@/marketplace/lib/auth";
 import { canUseVerifiedFeatures } from "@/marketplace/lib/access";
 import { modeLabels } from "@/marketplace/lib/format";
 import { billingBlock } from "@/marketplace/lib/showcase";
-import { BillingBlock, PosterFace, WorkRail } from "@/marketplace/components/Showcase";
+import { BillingBlock, KeyArt, WorkRail } from "@/marketplace/components/Showcase";
 import { ReportDialog } from "@/marketplace/components/ReportDialog";
 import { InkEmpty } from "@/marketplace/components/Illustrations";
 import type { PortfolioItem, PublicReview, TalentProfile } from "@/marketplace/types";
@@ -163,7 +163,14 @@ export function Profile({ id }: { id: string }) {
 
       <header className="plate illo-grain relative flex flex-col gap-[var(--space-3)] overflow-hidden p-[var(--space-4)] md:flex-row">
         <div className="w-full max-w-[190px] shrink-0">
-          <PosterFace title={profile.headline || profile.slug} eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" />
+          <KeyArt
+            items={approved}
+            name={profile.headline || profile.slug}
+            verified={verified}
+            owner={isOwner}
+            moderator={moderator}
+            profileVisibility={profile.visibility}
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Kicker>@{profile.slug}</Kicker>

@@ -99,3 +99,34 @@ export function canOpenMedia(access: MediaAccess): boolean {
 }
 
 export const SAMPLE_SHEET_LABEL = "Sample layout — not a real member";
+
+export type FaceState = "locked" | "missing" | "loading" | "error" | "image" | "video" | "document";
+
+export type SignedMediaKind = "image" | "video" | "pdf" | "file";
+
+/** Which of the six faces a work frame shows. The component used to chain these checks inline and got the
+    no-file case wrong: a sample whose work lives at an external link has nothing to sign, so waiting on a
+    signature that never arrives left the card reading "Loading…" forever. A signature is only ever in
+    flight when there is an object behind the row. */
+export function faceState(access: {
+  canOpen: boolean;
+  hasFile: boolean;
+  failed: boolean;
+  mediaKind: SignedMediaKind | null;
+}): FaceState {
+  if (!access.canOpen) return access.hasFile ? "locked" : "missing";
+  if (!access.hasFile) return "missing";
+  if (access.failed) return "error";
+  if (!access.mediaKind) return "loading";
+  if (access.mediaKind === "image") return "image";
+  if (access.mediaKind === "video") return "video";
+  return "document";
+}
+
+/** The still a one-sheet opens with, in the order the rail already lists the work. Only an approved image
+    qualifies: the hero is the public face of the profile, and a sample a moderator has not cleared is not
+    the member's key art yet. */
+export function keyArtFor<T extends Pick<PortfolioItem, "kind" | "storagePath" | "moderationStatus">>(items: T[]): T | null {
+  return items.find((item) => item.kind === "image" && Boolean(item.storagePath) && item.moderationStatus === "approved") ?? null;
+}
+
