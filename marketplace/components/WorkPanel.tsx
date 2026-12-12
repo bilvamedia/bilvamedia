@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { UploadField, type UploadedFile } from "@/marketplace/components/UploadField";
+import { InkEmpty } from "@/marketplace/components/Illustrations";
 import type { PortfolioItem } from "@/marketplace/types";
 
 const statusLabels: Record<PortfolioItem["moderationStatus"], string> = {
@@ -153,35 +154,35 @@ export function WorkPanel({ profileId }: { profileId: string }) {
   };
 
   return (
-    <section className="plate mx-auto mt-[var(--space-4)] flex max-w-3xl flex-col gap-[var(--space-3)] p-[var(--space-4)]">
-      <h2 className="text-2xl font-semibold">My work</h2>
+    <section className="plate ticket flex w-full max-w-3xl flex-col gap-[var(--space-3)] p-[var(--space-4)]">
+      <h2 className="section-title">My work</h2>
       <p className="text-sm text-muted-foreground">
         Add what you have made or shot. Nothing here is public until your profile is published and a
         moderator approves the sample.
       </p>
       <label className="flex items-start gap-2 text-sm">
-        <input className="mt-1" type="checkbox" checked={rights} onChange={(event) => setRights(event.target.checked)} />
+        <input className="field-check mt-1" type="checkbox" checked={rights} onChange={(event) => setRights(event.target.checked)} />
         <span>I have the rights to show this work, and I am adding only work I made or was paid to make.</span>
       </label>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <form className="flex flex-col gap-2" onSubmit={(event) => void addLink(event)}>
-          <h3 className="text-lg font-semibold">Link a piece</h3>
-          <label className="flex flex-col gap-1 text-sm">
-            Link address
-            <input className="rounded-md border border-hairline bg-plate p-2" required maxLength={2048}
+          <h3 className="card-title">Link a piece</h3>
+          <label className="field-row">
+            <span className="field-label">Link address</span>
+            <input className="field-input" required maxLength={2048}
               placeholder="https://vimeo.com/your-film" value={link.externalUrl}
               onChange={(event) => setLink({ ...link, externalUrl: event.target.value })} />
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            Work title
-            <input className="rounded-md border border-hairline bg-plate p-2" required maxLength={140}
+          <label className="field-row">
+            <span className="field-label">Work title</span>
+            <input className="field-input" required maxLength={140}
               placeholder="Short film — camera operator" value={link.title}
               onChange={(event) => setLink({ ...link, title: event.target.value })} />
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            What the work shows
-            <textarea className="rounded-md border border-hairline bg-plate p-2" maxLength={2000} rows={2}
+          <label className="field-row">
+            <span className="field-label">What the work shows</span>
+            <textarea className="field-input field-textarea" maxLength={2000} rows={2}
               placeholder="Two actors, one handheld take, lit in available light." value={link.description}
               onChange={(event) => setLink({ ...link, description: event.target.value })} />
           </label>
@@ -189,7 +190,7 @@ export function WorkPanel({ profileId }: { profileId: string }) {
         </form>
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-lg font-semibold">Upload a clip or still</h3>
+          <h3 className="card-title">Upload a clip or still</h3>
           <UploadField bucket="portfolio-private" onUploaded={addFile} />
           <p className="text-xs text-muted-foreground">
             A file is attached as a still or a clip named after the file. Rename it before uploading if you
@@ -203,9 +204,9 @@ export function WorkPanel({ profileId }: { profileId: string }) {
       ) : items.length ? (
         <ul id="my-work-list" className="flex flex-col gap-2">
           {items.map((item, index) => (
-            <li key={item.id} className="flex flex-col gap-1 rounded-md border border-hairline p-[var(--space-2)]">
+            <li key={item.id} className="rule-accent flex flex-col gap-1 rounded-md border border-hairline p-[var(--space-2)]">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="clamp-two text-base font-semibold">{item.title}</h3>
+                <h3 className="card-title clamp-two">{item.title}</h3>
                 <span className="pill">{statusLabels[item.moderationStatus]}</span>
               </div>
               {item.description ? <p className="clamp-two text-sm text-muted-foreground">{item.description}</p> : null}
@@ -224,9 +225,10 @@ export function WorkPanel({ profileId }: { profileId: string }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          No work samples yet. Publishing needs at least one approved sample, so add the piece you are most proud of.
-        </p>
+        <InkEmpty
+          title="Nothing on the board yet"
+          body="Publishing needs at least one approved sample, so add the piece you are most proud of — a clip, a still, or a link to the finished work."
+        />
       )}
 
       {status ? (

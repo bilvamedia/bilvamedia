@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { StatusPill } from "@/marketplace/components/StatusPill";
-import { Kicker } from "@/components/bits";
+import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
 import type { ReportSubjectType, RequestStatus } from "@/marketplace/types";
 
-const inputClass = "rounded-md border border-hairline bg-plate p-2 text-sm";
+const inputClass = "field-input";
+const selectClass = "field-input field-select";
+const textareaClass = "field-input field-textarea";
 
 type QueueName = "verification" | "portfolio" | "reports" | "disputes" | "corrections" | "jobs";
 
@@ -82,7 +84,7 @@ export function AdminPage() {
   if (!user || !isModerator) {
     return (
       <div className="plate p-[var(--space-4)]">
-        <h1 className="text-2xl font-bold">Moderation queues</h1>
+        <h1 className="page-title">Moderation queues</h1>
         <p className="mt-2 text-sm text-muted-foreground">Moderator access is required. This page is not available to your account.</p>
       </div>
     );
@@ -120,11 +122,11 @@ export function AdminPage() {
   const rejectedVerification = queue === "verification" && selected?.status === "rejected";
   return (
     <div className="grid gap-[var(--space-4)]">
-      <header>
-        <Kicker>marketplace operations</Kicker>
-        <h1 className="mt-1 text-3xl font-bold">Moderation queues</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Every decision is recorded in the audit log. Members are notified when their content or access changes.</p>
-      </header>
+      <PageHead
+        kicker="marketplace operations"
+        title="Moderation queues"
+        lede="Every decision is recorded in the audit log. Members are notified when their content or access changes."
+      />
       <MarketplaceStats isAdmin={isAdmin} />
       <nav aria-label="Moderation queues" className="flex flex-wrap gap-2">
         {(["verification", "portfolio", "reports", "disputes", "corrections", ...(isAdmin ? ["jobs" as const] : [])] as QueueName[]).map((name) => (
@@ -132,7 +134,7 @@ export function AdminPage() {
         ))}
       </nav>
       <section className="plate p-[var(--space-3)]">
-        <h2 className="text-xl font-semibold">{queue}</h2>
+        <h2 className="section-title">{queue}</h2>
         <ul className="mt-[var(--space-2)] flex flex-col gap-2">
           {items.map((item) => (
             <li key={String(item.id)}>
@@ -143,28 +145,34 @@ export function AdminPage() {
             </li>
           ))}
         </ul>
-        {!items.length ? <p className="mt-[var(--space-2)] text-sm text-muted-foreground">No items in this queue.</p> : null}
+        {!items.length ? (
+          <InkEmpty
+            className="mt-[var(--space-2)]"
+            title={`Nothing in the ${queue} queue`}
+            body="A case appears here the moment it needs a decision. Switch queues, or come back after the next submission."
+          />
+        ) : null}
       </section>
       {selected ? (
         <section className="plate grid gap-[var(--space-3)] p-[var(--space-3)]">
-          <h2 className="text-xl font-semibold">Review {shortId(selected.id)}</h2>
+          <h2 className="section-title">Review {shortId(selected.id)}</h2>
           {queue === "verification" && selected.storagePath ? <MediaPreview bucket="verification-private" path={selected.storagePath} /> : null}
           {queue === "portfolio" && selected.storagePath ? <MediaPreview bucket="portfolio-private" path={selected.storagePath} /> : null}
           {queue === "disputes" ? (
-            <label className="flex flex-col gap-1 text-sm">Expected version
+            <label className="field-row"><span className="field-label">Expected version</span>
               <input className={inputClass} type="number" min={1} value={version} onChange={(event) => setVersion(event.target.value)} />
             </label>
           ) : null}
           {queue === "disputes" ? <DeliverablePreviews requestId={String(selected.id)} /> : null}
           <form onSubmit={submitDecision} className="grid gap-[var(--space-3)]">
             {queue !== "jobs" ? (
-              <label className="flex flex-col gap-1 text-sm">Reason or resolution
-                <textarea className={inputClass} required minLength={3} maxLength={2000} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />
+              <label className="field-row"><span className="field-label">Reason or resolution</span>
+                <textarea className={textareaClass} required minLength={3} maxLength={2000} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />
               </label>
             ) : null}
             {!rejectedVerification && queue !== "jobs" ? (
-              <label className="flex flex-col gap-1 text-sm">Decision
-                <select name="decision" className={inputClass}>
+              <label className="field-row"><span className="field-label">Decision</span>
+                <select name="decision" className={selectClass}>
                   {queue === "reports"
                     ? <><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></>
                     : queue === "disputes"
@@ -233,7 +241,7 @@ function DeliverablePreviews({ requestId }: { requestId: string }) {
   if (!submissions.length) return <p className="text-sm text-muted-foreground">No submitted deliverables, or no active deliverable grant.</p>;
   return (
     <section className="grid gap-[var(--space-2)]">
-      <h3 className="text-lg font-semibold">Submitted deliverables</h3>
+      <h3 className="card-title">Submitted deliverables</h3>
       {submissions.map((submission) => (
         <div key={submission.version} className="grid gap-[var(--space-2)]">
           <p className="text-sm text-muted-foreground">Version {submission.version}</p>
@@ -256,7 +264,7 @@ function GrantAccess({ caseId, onDone }: { caseId: string; onDone: (note: string
   const [error, setError] = useState("");
   return (
     <div className="grid gap-[var(--space-2)] border-t border-hairline pt-[var(--space-3)]">
-      <h3 className="text-lg font-semibold">Time-limited moderator access</h3>
+      <h3 className="card-title">Time-limited moderator access</h3>
       <p className="text-sm text-muted-foreground">Grants one moderator read access to this collaboration for 30 minutes. Both participants are told that a moderator received access.</p>
       <form className="grid gap-[var(--space-2)]" onSubmit={async (event) => {
         event.preventDefault(); setBusy(true); setError("");
@@ -267,16 +275,16 @@ function GrantAccess({ caseId, onDone }: { caseId: string; onDone: (note: string
         } catch (cause) { setError(cause instanceof Error ? cause.message : "Access could not be granted."); }
         finally { setBusy(false); }
       }}>
-        <label className="flex flex-col gap-1 text-sm">Moderator user ID
+        <label className="field-row"><span className="field-label">Moderator user ID</span>
           <input className={inputClass} required pattern="[0-9a-fA-F-]{36}" value={moderatorId} onChange={(event) => setModeratorId(event.target.value)} />
         </label>
-        <label className="flex flex-col gap-1 text-sm">Access scope
-          <select className={inputClass} value={scope} onChange={(event) => setScope(event.target.value as "message" | "deliverable")}>
+        <label className="field-row"><span className="field-label">Access scope</span>
+          <select className={selectClass} value={scope} onChange={(event) => setScope(event.target.value as "message" | "deliverable")}>
             <option value="message">Messages</option>
             <option value="deliverable">Deliverables</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">Access reason
+        <label className="field-row"><span className="field-label">Access reason</span>
           <input className={inputClass} required minLength={3} maxLength={2000} value={reason} onChange={(event) => setReason(event.target.value)} />
         </label>
         <button className="pill self-start" type="submit" disabled={busy}>Grant 30-minute access</button>
@@ -292,7 +300,7 @@ function GrantAccess({ caseId, onDone }: { caseId: string; onDone: (note: string
           finally { setBusy(false); }
         }}>
           <p className="text-sm text-muted-foreground">Active grant expires {new Date(grant.expiresAt).toLocaleString()}.</p>
-          <label className="flex flex-col gap-1 text-sm">Revocation reason
+          <label className="field-row"><span className="field-label">Revocation reason</span>
             <input className={inputClass} required minLength={3} value={revokeReason} onChange={(event) => setRevokeReason(event.target.value)} />
           </label>
           <button className="pill self-start" type="submit" disabled={busy}>Revoke access</button>
@@ -324,13 +332,13 @@ function TakedownControl({ subjectType, subjectId, onDone }: { subjectType: Repo
   };
   return (
     <div className="grid gap-[var(--space-2)] border-t border-hairline pt-[var(--space-3)]">
-      <h3 className="text-lg font-semibold">Content takedown</h3>
+      <h3 className="card-title">Content takedown</h3>
       <p className="text-sm text-muted-foreground">{copy}</p>
-      <label className="flex flex-col gap-1 text-sm">Reason
-        <textarea className={inputClass} required minLength={3} maxLength={2000} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />
+      <label className="field-row"><span className="field-label">Reason</span>
+        <textarea className={textareaClass} required minLength={3} maxLength={2000} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />
       </label>
       {confirming ? (
-        <div className="grid gap-[var(--space-2)] rounded-md border border-hairline p-[var(--space-2)]">
+        <div className="plate ticket grid gap-[var(--space-2)] p-[var(--space-2)]">
           <p className="text-sm text-muted-foreground">
             {confirming === "hide" ? "Confirm: hide this content now." : "Confirm: restore this content."}
           </p>
@@ -439,7 +447,7 @@ function MarketplaceStats({ isAdmin }: { isAdmin: boolean }) {
   if (error) {
     return (
       <section className="plate grid gap-[var(--space-2)] p-[var(--space-3)]">
-        <h2 className="text-xl font-semibold">Marketplace stats</h2>
+        <h2 className="section-title">Marketplace stats</h2>
         <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{error}</p>
         <button className="pill self-start" type="button" onClick={() => setNonce((n) => n + 1)}>Try again</button>
       </section>
@@ -452,7 +460,7 @@ function MarketplaceStats({ isAdmin }: { isAdmin: boolean }) {
   return (
     <section className="plate grid gap-[var(--space-4)] p-[var(--space-3)]" aria-labelledby="marketplace-stats-heading">
       <header className="grid gap-1">
-        <h2 id="marketplace-stats-heading" className="text-xl font-semibold">Marketplace stats</h2>
+        <h2 id="marketplace-stats-heading" className="section-title">Marketplace stats</h2>
         <p className="text-sm text-muted-foreground">
           Counted {new Date(stats.generatedAt).toLocaleString()}. Refresh the page for newer numbers.
         </p>

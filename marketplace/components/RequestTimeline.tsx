@@ -73,7 +73,7 @@ export function RequestTimeline({ request, actorId, names = {} }: {
   return (
     <section className="plate p-[var(--space-3)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Collaboration status</h2>
+        <h2 className="section-title">Collaboration status</h2>
         <StatusPill status={request.status} />
       </div>
       <dl className="mt-2 grid gap-[var(--space-2)] text-sm sm:grid-cols-2">

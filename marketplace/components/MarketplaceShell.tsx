@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@/lib/router";
+import { CurtainBand } from "@/marketplace/components/Illustrations";
 import { useAuth } from "@/marketplace/lib/auth";
 
 const NAV = [
@@ -33,8 +34,10 @@ export function MarketplaceShell({ children, route }: { children: ReactNode; rou
           {user ? <button type="button" className="pill order-2" onClick={signOut}>Sign out</button> : <Link to="/talent/auth" className="pill order-2">Sign in</Link>}
         </div>
       </header>
+      <CurtainBand />
       <main className="mx-auto w-full max-w-7xl flex-1 px-[var(--space-3)] py-[var(--space-4)] sm:px-[var(--space-4)]">{children}</main>
-      <footer className="border-t border-hairline px-[var(--space-3)] py-[var(--space-4)] text-xs text-muted-foreground">
+      <CurtainBand />
+      <footer className="border-t-0 px-[var(--space-3)] py-[var(--space-4)] text-xs text-muted-foreground">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2">
           <span>Adults only · India-first · verified professionals</span>
           <Link to="/" className="inline-flex min-h-6 items-center hover:text-[color:var(--site-accent-text)]">Back to Takeok Entertainments</Link>

@@ -57,10 +57,11 @@ export function UploadField({ bucket, onUploaded }: { bucket: UploadBucket; onUp
   };
 
   return (
-    <label className="flex flex-col gap-2 text-sm">
-      <span>{busy ? "Uploading a file…" : "Choose a file"}</span>
+    <label className="field-row text-sm">
+      <span className="field-label">{busy ? "Uploading a file…" : "Choose a file"}</span>
       <input
         type="file"
+        className="field-input"
         disabled={busy}
         accept={accept[bucket]}
         onChange={(event) => {

@@ -17,7 +17,7 @@ export function ProfileCard({ profile, labels = {} }: { profile: TalentProfile; 
     <article className="plate plate-hover flex min-w-0 flex-col overflow-hidden">
       <SlateFace name={profile.headline || profile.slug} eyebrow={credits[0] ?? "Member"} />
       <div className="flex flex-1 flex-col gap-2 p-[var(--space-3)]">
-        <h2 className="clamp-two text-xl font-semibold">{profile.headline || profile.slug}</h2>
+        <h2 className="card-title clamp-two">{profile.headline || profile.slug}</h2>
         {place ? <p className="kicker">{place}</p> : null}
         <p className="clamp-two text-sm text-muted-foreground">{profile.bio}</p>
         <p className="flex flex-wrap items-center gap-2">

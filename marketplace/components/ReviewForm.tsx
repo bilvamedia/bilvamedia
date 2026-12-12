@@ -2,7 +2,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import type { Review, ReviewCorrection } from "@/marketplace/types";
 
-const inputClass = "rounded-md border border-hairline bg-plate p-2 text-sm";
+const inputClass = "field-input";
+const selectClass = "field-input field-select";
 
 export function ReviewForm({ requestId, review, onSaved }: { requestId: string; review?: Review; onSaved: (review: Review) => void }) {
   const [rating, setRating] = useState(String(review?.rating ?? 5));
@@ -33,14 +34,15 @@ export function ReviewForm({ requestId, review, onSaved }: { requestId: string; 
   };
   return (
     <form onSubmit={submit} className="plate grid gap-[var(--space-3)] p-[var(--space-3)]">
-      <h2 className="text-xl font-semibold">{review ? "Request a moderated correction" : "Leave a review"}</h2>
+      <h2 className="section-title">{review ? "Request a moderated correction" : "Leave a review"}</h2>
       <p className="text-sm text-muted-foreground">
         {review
           ? "Your published review stays as it is until a moderator approves a correction. Moderators see the current review and your proposed replacement."
           : "Your profile headline, the rating, and your comment appear on the other member's profile. A published review cannot be deleted, only corrected by a moderator."}
       </p>
-      <label className="flex flex-col gap-1 text-sm">Rating
-        <select className={inputClass} value={rating} onChange={(event) => { setRating(event.target.value); pendingKey.current = null; }}>
+      <label className="field-row">
+        <span className="field-label">Rating</span>
+        <select className={selectClass} value={rating} onChange={(event) => { setRating(event.target.value); pendingKey.current = null; }}>
           <option value="5">5 — Excellent</option>
           <option value="4">4 — Good</option>
           <option value="3">3 — Adequate</option>
@@ -48,8 +50,9 @@ export function ReviewForm({ requestId, review, onSaved }: { requestId: string; 
           <option value="1">1 — Very poor</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm">Comment
-        <textarea className={inputClass} required rows={4} maxLength={2000} value={comment} onChange={(event) => { setComment(event.target.value); pendingKey.current = null; }} />
+      <label className="field-row">
+        <span className="field-label">Comment</span>
+        <textarea className={`${inputClass} field-textarea`} required rows={4} maxLength={2000} value={comment} onChange={(event) => { setComment(event.target.value); pendingKey.current = null; }} />
       </label>
       {error ? <p role="alert" className="text-sm text-[color:var(--hotline-text)]">{error}</p> : null}
       {success ? <p role="status" className="text-sm text-[color:var(--cur-green)]">{success}</p> : null}

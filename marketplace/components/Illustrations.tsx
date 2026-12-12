@@ -1,3 +1,4 @@
+import { Kicker } from "@/components/bits";
 import { useId, type ReactNode } from "react";
 
 /* The illustration set for the marketing and signup surfaces. Everything here is drawn, not photographed:
@@ -264,5 +265,52 @@ export function FrameTrio({ className = "" }: Illo) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The curtain reduced to its edge: the band that opens and closes every working page. */
+export function CurtainBand({ className = "" }: Illo) {
+  return <div className={`curtain-band ${className}`} aria-hidden />;
+}
+
+/** Page chrome for the signed-in surfaces — the same eyebrow, display title and lede the marketing pages
+ *  print, at queue-page scale, with an optional action slot opposite the title. */
+export function PageHead({ kicker, title, lede, action, heading = "h1" }: {
+  kicker: string;
+  title: string;
+  lede?: string;
+  action?: ReactNode;
+  heading?: "h1" | "h2";
+}) {
+  const Tag = heading;
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-[var(--space-4)] gap-y-[var(--space-3)]">
+      <div className="min-w-0">
+        <Kicker>{kicker}</Kicker>
+        <Tag className="page-title mt-1">{title}</Tag>
+        {lede ? <p className="page-lede mt-2">{lede}</p> : null}
+      </div>
+      {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+    </header>
+  );
+}
+
+/** An empty queue drawn as the board it belongs to, so "nothing here yet" reads as a stage before the
+ *  show rather than a page that failed to load. */
+export function InkEmpty({ title, body, action, className = "", heading = "p" }: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+  className?: string;
+  heading?: "h1" | "h2" | "p";
+}) {
+  const Tag = heading;
+  return (
+    <div className={`illo-ink illo-grain flex flex-col items-start gap-2 p-[var(--space-4)] ${className}`}>
+      <SunDisc className="illo-board-sun" />
+      <Tag className="illo-ink-title relative">{title}</Tag>
+      <p className="illo-ink-body relative">{body}</p>
+      {action ? <div className="relative">{action}</div> : null}
+    </div>
   );
 }

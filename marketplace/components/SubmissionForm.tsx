@@ -16,8 +16,7 @@ const MAX_BYTES: Record<string, number> = {
 const ACCEPT = Object.keys(MAX_BYTES).join(",");
 const MAX_FILES = 20;
 const MAX_NOTES = 4000;
-const fieldClass = "mt-1 w-full rounded-md border border-hairline bg-plate p-2";
-const labelClass = "flex flex-col gap-1 text-sm";
+const fieldClass = "field-input field-textarea";
 
 export function SubmissionForm({ requestId, requestVersion, mode, replace, onSubmit }: {
   requestId: string;
@@ -92,15 +91,17 @@ export function SubmissionForm({ requestId, requestVersion, mode, replace, onSub
   };
 
   return (
-    <form onSubmit={submit} className="plate grid gap-[var(--space-3)] p-[var(--space-3)]">
-      <h2 className="text-lg font-semibold">{replace ? "Replace submission" : "Submit work"}</h2>
-      <label className={labelClass}>Submission notes
+    <form onSubmit={submit} className="plate ticket grid gap-[var(--space-3)] p-[var(--space-3)]">
+      <h2 className="card-title">{replace ? "Replace submission" : "Submit work"}</h2>
+      <label className="field-row">
+        <span className="field-label">Submission notes</span>
         <textarea className={fieldClass} rows={3} maxLength={MAX_NOTES} value={notes} onChange={(event) => { changed(); setNotes(event.target.value); }} required />
       </label>
       {acceptsFiles ? (
-        <label className={labelClass}>Deliverable files (private to this collaboration)
+        <label className="field-row min-w-0">
+          <span className="field-label">Deliverable files (private to this collaboration)</span>
           <input
-            className="text-sm"
+            className="field-input"
             type="file"
             multiple
             accept={ACCEPT}

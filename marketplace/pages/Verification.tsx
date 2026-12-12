@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@/lib/router";
 import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { UploadField, type UploadedFile } from "@/marketplace/components/UploadField";
-import { Kicker } from "@/components/bits";
+import { PageHead } from "@/marketplace/components/Illustrations";
 import type { VerificationCase } from "@/marketplace/types";
 
 // Marketplace failures reach the client as "code: human sentence"; only the sentence is shown.
@@ -59,9 +59,7 @@ export default function Verification() {
 
   return (
     <section className="plate mx-auto max-w-xl p-[var(--space-4)]">
-      <Kicker>adult verification</Kicker>
-      <h1 className="mt-1 text-3xl font-bold">Adult verification</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Verification is a one-time identity check by the pilot team. Real identity documents are not collected in this pilot.</p>
+      <PageHead kicker="adult verification" title="Adult verification" lede="Verification is a one-time identity check by the pilot team. Real identity documents are not collected in this pilot." />
       {!verification ? (
         <div className="mt-[var(--space-3)]">
           <p className="text-sm">Create your professional profile, then submit it for review.</p>
@@ -78,7 +76,7 @@ export default function Verification() {
             <p className="mt-1 text-sm text-muted-foreground">Your evidence is on file with the pilot team.</p>
           ) : null}
           {evidenceOpen ? (
-            <div className="mt-[var(--space-2)] rounded-md border border-hairline p-[var(--space-2)]">
+            <div className="plate ticket mt-[var(--space-2)] p-[var(--space-2)]">
               <UploadField bucket="verification-private" onUploaded={attach} />
             </div>
           ) : (

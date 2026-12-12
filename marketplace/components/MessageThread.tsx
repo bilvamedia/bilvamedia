@@ -90,13 +90,18 @@ export function MessageThread({ requestId, userId, closed = false, blocked = fal
 
   return (
     <section className="plate p-[var(--space-3)]">
-      <h2 className="text-lg font-semibold">Messages</h2>
+      <h2 className="section-title">Messages</h2>
       <div ref={listRef} className="my-[var(--space-2)] flex max-h-96 flex-col gap-2 overflow-y-auto" aria-live="polite">
-        {messages.length === 0 ? <p className="text-sm text-muted-foreground">No messages yet.</p> : null}
+        {messages.length === 0 ? (
+          <div className="flex flex-col gap-1 rounded-md border border-dashed border-hairline p-[var(--space-2)]">
+            <p className="field-label">Nothing said yet</p>
+            <p className="text-sm">The first note on this request lands here.</p>
+          </div>
+        ) : null}
         {messages.map((message) => (
-          <div key={message.id} className={`rounded-md border border-hairline p-2 text-sm ${message.senderId === userId ? "bg-plate" : ""}`}>
+          <div key={message.id} className={`rounded-md p-2 text-sm ${message.senderId === userId ? "plate ticket" : "border border-hairline"}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-xs text-muted-foreground">{resolveParticipantName(message.senderId, userId, names)}</span>
+              <span className="field-label min-w-0 break-words">{resolveParticipantName(message.senderId, userId, names)}</span>
               <span className="text-xs text-muted-foreground">{formatRequestDate(message.createdAt)}</span>
             </div>
             <p className="mt-1 whitespace-pre-wrap break-words">{message.body}</p>
@@ -110,10 +115,10 @@ export function MessageThread({ requestId, userId, closed = false, blocked = fal
         <p role="status" className="text-sm text-muted-foreground">Messaging is paused because one of you blocked the other. You can ask support to remove a block.</p>
       ) : (
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-            Message
+          <label className="field-row min-w-0 flex-1">
+            <span className="field-label">Message</span>
             <textarea
-              className="rounded-md border border-hairline bg-plate p-2"
+              className="field-input field-textarea"
               rows={2}
               maxLength={MAX_BODY}
               value={body}

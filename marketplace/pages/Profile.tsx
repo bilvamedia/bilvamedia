@@ -8,6 +8,7 @@ import { modeLabels } from "@/marketplace/lib/format";
 import { billingBlock } from "@/marketplace/lib/showcase";
 import { BillingBlock, PosterFace, WorkRail } from "@/marketplace/components/Showcase";
 import { ReportDialog } from "@/marketplace/components/ReportDialog";
+import { InkEmpty } from "@/marketplace/components/Illustrations";
 import type { PortfolioItem, PublicReview, TalentProfile } from "@/marketplace/types";
 
 type Taxonomy = { roles: Array<{ id: string; label: string }>; skills: Array<{ id: string; label: string; roleId: string }> };
@@ -29,6 +30,9 @@ export function Profile({ id }: { id: string }) {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [labels, setLabels] = useState<Record<string, string>>({});
+  // A credit strip built before the taxonomy lands reads "Mumbai · English" and then grows the roles it
+  // was always meant to carry, so the one-sheet publishes a half-name for a beat.
+  const [labelsSettled, setLabelsSettled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
@@ -61,10 +65,14 @@ export function Profile({ id }: { id: string }) {
     });
     marketplaceApi<Taxonomy>("taxonomy.list")
       .then((taxonomy) => {
-        if (active) setLabels(Object.fromEntries([...taxonomy.roles, ...taxonomy.skills].map((entry) => [entry.id, entry.label])));
+        if (!active) return;
+        setLabels(Object.fromEntries([...taxonomy.roles, ...taxonomy.skills].map((entry) => [entry.id, entry.label])));
+        setLabelsSettled(true);
       })
       .catch(() => {
-        if (active) setLabels({});
+        if (!active) return;
+        setLabels({});
+        setLabelsSettled(true);
       });
     return () => { active = false; };
   }, [id, revision]);
@@ -97,20 +105,22 @@ export function Profile({ id }: { id: string }) {
   }
   if (!id) {
     return (
-      <div className="plate flex flex-col gap-[var(--space-3)] p-[var(--space-4)]">
-        <h1 className="text-2xl font-bold">Choose a professional</h1>
-        <p className="text-sm text-muted-foreground">Open a member from discovery to see their profile and approved work.</p>
-        <Link to="/talent/discover" className="pill self-start">Browse profiles</Link>
-      </div>
+      <InkEmpty
+        heading="h1"
+        title="Choose a professional"
+        body="Open a member from discovery to see their one-sheet, their approved work and the reviews left by people they have worked with."
+        action={<Link to="/talent/discover" className="pill">Browse profiles</Link>}
+      />
     );
   }
   if (!profile) {
     return (
-      <div className="plate flex flex-col gap-[var(--space-3)] p-[var(--space-4)]">
-        <h1 className="text-2xl font-bold">Profile not available</h1>
-        <p className="text-sm text-muted-foreground">This profile could not be read. It may have been unpublished or removed.</p>
-        <Link to="/talent/discover" className="pill self-start">Back to discovery</Link>
-      </div>
+      <InkEmpty
+        heading="h1"
+        title="This profile is not on the board"
+        body="The page could not be read — it may have been unpublished or removed. Discovery lists the members whose work is live right now."
+        action={<Link to="/talent/discover" className="pill">Back to discovery</Link>}
+      />
     );
   }
 
@@ -125,12 +135,12 @@ export function Profile({ id }: { id: string }) {
 
   if (!isPublic && !isOwner) {
     return (
-      <div className="plate flex flex-col gap-[var(--space-3)] p-[var(--space-4)]">
-        <Kicker>profile</Kicker>
-        <h1 className="text-2xl font-bold">This profile is not published</h1>
-        <p className="text-sm text-muted-foreground">The member has not made this profile public. Try another result from discovery.</p>
-        <Link to="/talent/discover" className="pill self-start">Back to discovery</Link>
-      </div>
+      <InkEmpty
+        heading="h1"
+        title="This profile is not published"
+        body="The member has kept this page private. Discovery lists the profiles that are live, along with the work a moderator has approved."
+        action={<Link to="/talent/discover" className="pill">Back to discovery</Link>}
+      />
     );
   }
 
@@ -151,14 +161,14 @@ export function Profile({ id }: { id: string }) {
       </div>
       {blockedNotice ? <p role="status" className="text-sm text-muted-foreground">{blockedNotice}</p> : null}
 
-      <header className="plate flex flex-col gap-[var(--space-3)] overflow-hidden p-[var(--space-4)] md:flex-row">
+      <header className="plate illo-grain relative flex flex-col gap-[var(--space-3)] overflow-hidden p-[var(--space-4)] md:flex-row">
         <div className="w-full max-w-[190px] shrink-0">
           <PosterFace title={profile.headline || profile.slug} eyebrow="One-sheet" frame="read" aspect="aspect-[2/3]" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Kicker>@{profile.slug}</Kicker>
-          <h1 className="text-3xl font-bold">{profile.headline || profile.slug}</h1>
-          <BillingBlock entries={credits} />
+          <h1 className="page-title break-words">{profile.headline || profile.slug}</h1>
+          {labelsSettled ? <BillingBlock entries={credits} /> : null}
           <div className="flex flex-wrap items-center gap-2">
             {/* Publishing is gated on approved verification server-side, so public implies a verified adult. */}
             {isPublic ? <span className="pill">Verified adult</span> : <span className="pill">Not published</span>}
@@ -175,7 +185,7 @@ export function Profile({ id }: { id: string }) {
       </header>
 
       <section className="flex flex-col gap-[var(--space-2)]">
-        <h2 className="text-2xl font-semibold">Approved work</h2>
+        <h2 className="section-title">Approved work</h2>
         <WorkRail
           items={approved}
           verified={verified}
@@ -187,7 +197,7 @@ export function Profile({ id }: { id: string }) {
       </section>
 
       <section className="flex flex-col gap-[var(--space-2)]">
-        <h2 className="text-2xl font-semibold">Reviews</h2>
+        <h2 className="section-title">Reviews</h2>
         {average !== null ? (
           <p className="text-sm">
             <span className="font-display text-2xl text-[color:var(--site-accent-text)]">{average.toFixed(1)}</span>
@@ -196,7 +206,10 @@ export function Profile({ id }: { id: string }) {
         ) : reviewsError ? (
           <p className="text-sm text-muted-foreground">{reviewsError}</p>
         ) : (
-          <p className="text-sm text-muted-foreground">No published reviews yet. Reviews appear after a completed collaboration and can only be changed by a moderator.</p>
+          <InkEmpty
+            title="No published reviews yet"
+            body="A review is written by both sides after a completed collaboration, and only a moderator can change one afterwards."
+          />
         )}
         {reviews.length ? (
           <ul className="flex flex-col gap-3">

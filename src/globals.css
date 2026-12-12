@@ -752,6 +752,106 @@
     color: var(--site-accent-text);
   }
 
+  /* ---- the poster system carried onto the app pages ---- */
+
+  /* The same curtain the hero and the intake ticket print, reduced to its edge. It opens and closes every
+     signed-in surface, so the working pages belong to the poster instead of looking like a second site. */
+  .curtain-band {
+    height: calc(6px * var(--site-space));
+    background-image: linear-gradient(
+      90deg,
+      var(--cur-pink) 0 20%,
+      var(--cur-amber) 20% 40%,
+      var(--cur-green) 40% 60%,
+      var(--cur-blue) 60% 80%,
+      var(--cur-flame) 80% 100%
+    );
+  }
+
+  /* Page heads print in the display face at a size below the marketing hero, so a queue page never
+     competes with the landing headline but still reads as the same hand. */
+  .page-title {
+    font-family: var(--display-font);
+    font-size: calc(clamp(1.6rem, 3vw, 2.3rem) * var(--site-type));
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+
+  .page-lede {
+    max-width: 62ch;
+    font-size: calc(0.95rem * var(--site-type));
+    color: var(--muted-foreground);
+  }
+
+  .card-title {
+    font-family: var(--display-font);
+    font-size: calc(1.02rem * var(--site-type));
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+  }
+
+  /* The tier between a page title and a card title: the heading that opens a block on a working page. */
+  .section-title {
+    font-family: var(--display-font);
+    font-size: calc(clamp(1.2rem, 2vw, 1.55rem) * var(--site-type));
+    line-height: 1.14;
+    letter-spacing: -0.008em;
+  }
+
+  /* Selects and textareas join the one field instrument, so a filter row and a signup form are the same
+     printed control rather than browser defaults standing inside a designed plate. */
+  .field-select {
+    appearance: none;
+    padding-right: calc(34px * var(--site-space));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23141416' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right calc(12px * var(--site-space)) center;
+    background-size: calc(12px * var(--site-space)) calc(8px * var(--site-space));
+  }
+
+  .field-textarea {
+    min-height: calc(88px * var(--site-space));
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .field-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  /* The marquee board's ink surface, reused for the states where there is nothing to show yet. */
+  .illo-ink {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--site-fg) 55%, var(--cur-blue));
+    border-radius: var(--radius);
+    background-color: var(--ink-field);
+    color: color-mix(in srgb, var(--site-bg) 88%, var(--ink-field));
+  }
+
+  .illo-ink-title {
+    font-family: var(--display-font);
+    font-size: calc(1.15rem * var(--site-type));
+    letter-spacing: 0.01em;
+    color: var(--site-bg);
+  }
+
+  .illo-ink-body {
+    font-size: calc(0.9rem * var(--site-type));
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--site-bg) 82%, var(--ink-field));
+  }
+
+  /* A pill on the ink field has to be drawn in cream, otherwise the hairline border and the inherited
+     foreground disappear into the board. */
+  .illo-ink .pill {
+    color: var(--site-bg);
+    border-color: color-mix(in srgb, var(--site-bg) 55%, transparent);
+    background-color: color-mix(in srgb, var(--site-bg) 12%, transparent);
+  }
+
   /* A paper grain over the illustrated panels, so a flat fill still prints like a flat fill. */
   .illo-grain::after {
     content: "";

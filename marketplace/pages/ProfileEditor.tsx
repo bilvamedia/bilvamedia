@@ -3,7 +3,7 @@ import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { modeLabels } from "@/marketplace/lib/format";
 import { WorkPanel } from "@/marketplace/components/WorkPanel";
-import { Kicker } from "@/components/bits";
+import { PageHead } from "@/marketplace/components/Illustrations";
 import type { CollaborationMode, TalentProfile } from "@/marketplace/types";
 
 type Input = {
@@ -152,83 +152,85 @@ export default function ProfileEditor() {
   const visibleSkills = skills.filter((skill) => form.roleIds.includes(skill.roleId));
 
   return (
-    <>
-    <section className="plate mx-auto max-w-3xl p-[var(--space-4)]">
-      <Kicker>your listing</Kicker>
-      <h1 className="mt-1 text-3xl font-bold">My professional profile</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Everything here is private until you publish. A moderator approves each work sample before anyone else can see it.</p>
-      <form onSubmit={save} className="mt-[var(--space-3)] flex flex-col gap-[var(--space-3)]">
-        <label className="flex flex-col gap-1 text-sm">
-          Profile URL
-          <input className="rounded-md border border-hairline bg-plate p-2" required maxLength={80} pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+    <div className="flex flex-col gap-[var(--space-4)]">
+    <PageHead
+      kicker="your listing"
+      title="My professional profile"
+      lede="Everything here is private until you publish. A moderator approves each work sample before anyone else can see it."
+    />
+    <section className="plate ticket w-full max-w-3xl p-[var(--space-4)]">
+      <form className="flex flex-col gap-[var(--space-3)]" onSubmit={save}>
+        <label className="field-row">
+          <span className="field-label">Profile URL</span>
+          <input className="field-input" required maxLength={80} pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             autoComplete="off" title="Lowercase letters, numbers and single dashes between words" placeholder="your-name"
             value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} />
           <span className="text-xs text-muted-foreground">Lowercase letters, numbers and dashes, like an @handle.</span>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Headline
-          <input className="rounded-md border border-hairline bg-plate p-2" required maxLength={120} placeholder="Character actor · Mumbai · 8 years on set"
+        <label className="field-row">
+          <span className="field-label">Headline</span>
+          <input className="field-input" required maxLength={120} placeholder="Character actor · Mumbai · 8 years on set"
             value={form.headline} onChange={(event) => setForm({ ...form, headline: event.target.value })} />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Bio
-          <textarea className="rounded-md border border-hairline bg-plate p-2" required maxLength={2000} rows={5}
+        <label className="field-row">
+          <span className="field-label">Bio</span>
+          <textarea className="field-input field-textarea" required maxLength={2000} rows={5}
             value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-sm">
-            City
-            <input className="rounded-md border border-hairline bg-plate p-2" required maxLength={100}
+          <label className="field-row">
+            <span className="field-label">City</span>
+            <input className="field-input" required maxLength={100}
               value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} />
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            Languages, comma-separated
-            <input className="rounded-md border border-hairline bg-plate p-2" required maxLength={620} placeholder="Hindi, English, Marathi"
+          <label className="field-row">
+            <span className="field-label">Languages, comma-separated</span>
+            <input className="field-input" required maxLength={620} placeholder="Hindi, English, Marathi"
               value={languagesText} onChange={(event) => setLanguagesText(event.target.value)} />
             <span className="text-xs text-muted-foreground">Up to 10 languages.</span>
           </label>
         </div>
-        <label className="flex flex-col gap-1 text-sm">
-          Availability
-          <textarea className="rounded-md border border-hairline bg-plate p-2" required maxLength={500} rows={3}
+        <label className="field-row">
+          <span className="field-label">Availability</span>
+          <textarea className="field-input field-textarea" required maxLength={500} rows={3}
             placeholder="Weekday evenings and weekends, short notice within Mumbai."
             value={form.availability} onChange={(event) => setForm({ ...form, availability: event.target.value })} />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Availability status
-          <select className="rounded-md border border-hairline bg-plate p-2" value={form.availabilityStatus}
+        <label className="field-row">
+          <span className="field-label">Availability status</span>
+          <select className="field-input field-select" value={form.availabilityStatus}
             onChange={(event) => setForm({ ...form, availabilityStatus: event.target.value as Input["availabilityStatus"] })}>
             <option value="available">Available</option>
             <option value="limited">Limited</option>
             <option value="unavailable">Unavailable</option>
           </select>
         </label>
-        <fieldset className="rounded-md border border-hairline p-[var(--space-2)]">
-          <legend className="px-1 text-sm font-semibold">Collaboration modes</legend>
+        <fieldset className="plate p-[var(--space-2)]">
+          <legend className="card-title px-1">Collaboration modes</legend>
           {(["skill_exchange", "barter", "paid"] as CollaborationMode[]).map((mode) => (
             <label key={mode} className="mr-4 inline-flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.collaborationModes.includes(mode)}
+              <input type="checkbox" className="field-check" checked={form.collaborationModes.includes(mode)}
                 onChange={() => setForm((current) => ({ ...current, collaborationModes: toggleValue(current.collaborationModes, mode) }))} />
               {modeLabels[mode]}
             </label>
           ))}
         </fieldset>
-        <fieldset className="rounded-md border border-hairline p-[var(--space-2)]">
-          <legend className="px-1 text-sm font-semibold">Roles</legend>
+        <fieldset className="plate p-[var(--space-2)]">
+          <legend className="card-title px-1">Roles</legend>
           {roles.length ? roles.map((role) => (
             <label key={role.id} className="mr-4 inline-flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.roleIds.includes(role.id)} onChange={() => selectRole(role.id)} />
+              <input type="checkbox" className="field-check" checked={form.roleIds.includes(role.id)} onChange={() => selectRole(role.id)} />
               {role.label}
             </label>
           )) : <p className="text-sm text-muted-foreground">No roles are listed yet. The pilot team publishes the role list.</p>}
         </fieldset>
-        <fieldset className="rounded-md border border-hairline p-[var(--space-2)]">
-          <legend className="px-1 text-sm font-semibold">Skills</legend>
+        <fieldset className="plate p-[var(--space-2)]">
+          <legend className="card-title px-1">Skills</legend>
           {!form.roleIds.length ? <p className="text-sm text-muted-foreground">Choose a role first to see its skills.</p> : null}
           {form.roleIds.length && !visibleSkills.length ? <p className="text-sm text-muted-foreground">No skills are listed for the chosen roles yet.</p> : null}
           {visibleSkills.map((skill) => (
             <label key={skill.id} className="mr-4 inline-flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.skillIds.includes(skill.id)}
+              <input type="checkbox" className="field-check" checked={form.skillIds.includes(skill.id)}
                 onChange={() => setForm((current) => ({ ...current, skillIds: toggleValue(current.skillIds, skill.id) }))} />
               {skill.label}
             </label>
@@ -251,6 +253,6 @@ export default function ProfileEditor() {
       ) : null}
     </section>
     {profileId ? <WorkPanel profileId={profileId} /> : null}
-    </>
+    </div>
   );
 }

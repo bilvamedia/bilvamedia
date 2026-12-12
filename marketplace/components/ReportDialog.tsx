@@ -45,12 +45,13 @@ export function ReportDialog({ subjectType, subjectId, blockedUserId, onBlocked 
   return (
     <>
       <button className="pill" type="button" onClick={() => { reset(); dialog.current?.showModal(); }}>Report or block</button>
-      <dialog ref={dialog} className="plate m-auto w-[min(92vw,32rem)] p-[var(--space-3)]" onClose={reset}>
-        <h2 className="text-xl font-semibold">Report a concern</h2>
+      <dialog ref={dialog} aria-labelledby="report-dialog-title" className="plate ticket m-auto w-[min(92vw,32rem)] p-[var(--space-3)]" onClose={reset}>
+        <h2 id="report-dialog-title" className="section-title">Report a concern</h2>
         <p className="mt-1 text-sm text-muted-foreground">A moderator reviews what you send. The member you report is not told who reported it.</p>
         <form onSubmit={submit} className="mt-3 grid gap-[var(--space-3)]">
-          <label className="flex flex-col gap-1 text-sm">Reason
-            <select name="reason" className="rounded-md border border-hairline bg-plate p-2 text-sm" required>
+          <label className="field-row">
+            <span className="field-label">Reason</span>
+            <select name="reason" className="field-input field-select" required>
               <option value="misrepresentation">Misrepresentation</option>
               <option value="unsafe_content">Unsafe content</option>
               <option value="harassment">Harassment</option>
@@ -59,8 +60,9 @@ export function ReportDialog({ subjectType, subjectId, blockedUserId, onBlocked 
               <option value="other">Other</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm">Details
-            <textarea name="details" className="rounded-md border border-hairline bg-plate p-2 text-sm" rows={4} maxLength={4000} />
+          <label className="field-row">
+            <span className="field-label">Details</span>
+            <textarea name="details" className="field-input field-textarea" rows={4} maxLength={4000} />
           </label>
           {message ? (
             <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[color:var(--hotline-text)]" : "text-muted-foreground"}`}>{message}</p>
@@ -69,7 +71,7 @@ export function ReportDialog({ subjectType, subjectId, blockedUserId, onBlocked 
         </form>
         {blockedUserId ? (
           confirmBlock ? (
-            <div className="mt-[var(--space-3)] grid gap-2 rounded-md border border-hairline p-[var(--space-2)]">
+            <div className="plate mt-[var(--space-3)] grid gap-2 p-[var(--space-2)]">
               <p className="text-sm text-muted-foreground">Blocking hides both profiles from each other and stops new messages and requests between you. You can ask support to remove a block.</p>
               <div className="flex gap-2">
                 <button className="pill" type="button" disabled={busy} onClick={() => void block()}>Confirm block</button>

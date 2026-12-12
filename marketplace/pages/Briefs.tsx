@@ -5,9 +5,10 @@ import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import type { Brief, CollaborationMode } from "@/marketplace/types";
 import { BriefCard } from "@/marketplace/components/BriefCard";
+import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
 
-const FIELD = "w-full min-w-0 rounded-md border border-hairline bg-plate p-2 text-sm";
-const LABEL = "flex min-w-0 flex-col gap-1 text-sm";
+const FIELD = "field-input";
+const LABEL = "field-row min-w-0";
 const GROUP = "m-0 border-0 p-0";
 
 type TaxonomyRole = { id: string; label: string };
@@ -154,39 +155,39 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
   };
 
   const composer: ReactNode = (
-    <form ref={composerRef} onSubmit={publish} className="plate grid gap-[var(--space-4)] p-[var(--space-3)]">
+    <form ref={composerRef} onSubmit={publish} className="plate ticket grid gap-[var(--space-4)] p-[var(--space-3)]">
       <div>
         <Kicker>new opportunity</Kicker>
-        <h2 className="text-2xl font-semibold">Write a brief</h2>
+        <h2 className="section-title">Write a brief</h2>
       </div>
 
       <fieldset className={GROUP}>
         <legend className="kicker mb-2">The work</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={`${LABEL} sm:col-span-2`}>
-            Title
+            <span className="field-label">Title</span>
             <input required name="title" maxLength={140} className={FIELD} placeholder="Actor for a 3-minute short film" />
           </label>
           <label className={`${LABEL} sm:col-span-2`}>
-            Description
-            <textarea required name="description" maxLength={3000} rows={4} className={FIELD} />
+            <span className="field-label">Description</span>
+            <textarea required name="description" maxLength={3000} rows={4} className={`${FIELD} field-textarea`} />
           </label>
           <label className={LABEL}>
-            Deliverables
-            <textarea required name="deliverables" maxLength={2000} rows={3} className={FIELD} />
+            <span className="field-label">Deliverables</span>
+            <textarea required name="deliverables" maxLength={2000} rows={3} className={`${FIELD} field-textarea`} />
           </label>
           <label className={LABEL}>
-            Acceptance criteria
-            <textarea required name="acceptanceCriteria" maxLength={2000} rows={3} className={FIELD} />
+            <span className="field-label">Acceptance criteria</span>
+            <textarea required name="acceptanceCriteria" maxLength={2000} rows={3} className={`${FIELD} field-textarea`} />
           </label>
           <label className={`${LABEL} sm:col-span-2`}>
-            Roles needed (select at least one, up to 8)
+            <span className="field-label">Roles needed (select at least one, up to 8)</span>
             <select required multiple size={5} name="roleIds" className={FIELD}>
               {roles.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
             </select>
           </label>
           <label className={`${LABEL} sm:col-span-2`}>
-            Skills needed (select at least one, up to 30)
+            <span className="field-label">Skills needed (select at least one, up to 30)</span>
             <select required multiple size={6} name="skillIds" className={FIELD}>
               {roles.map((role) => {
                 const scoped = skills.filter((skill) => skill.roleId === role.id);
@@ -206,19 +207,19 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
         <legend className="kicker mb-2">When and where</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={LABEL}>
-            Deadline
+            <span className="field-label">Deadline</span>
             <input required type="date" name="deadline" min={new Date().toISOString().slice(0, 10)} className={FIELD} />
           </label>
           <label className={LABEL}>
-            City
+            <span className="field-label">City</span>
             <input required name="city" maxLength={100} className={FIELD} placeholder="Hyderabad" />
           </label>
           <label className={`${LABEL} sm:col-span-2`}>
-            Languages (comma separated)
+            <span className="field-label">Languages (comma separated)</span>
             <input required name="languages" maxLength={600} className={FIELD} placeholder="English, Hindi" />
           </label>
           <label className="flex min-w-0 items-center gap-2 text-sm">
-            <input type="checkbox" name="remote" className="size-4" />
+            <input type="checkbox" name="remote" className="field-check" />
             Work can be remote
           </label>
         </div>
@@ -228,12 +229,12 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
         <legend className="kicker mb-2">How you will collaborate</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={LABEL}>
-            Collaboration mode
+            <span className="field-label">Collaboration mode</span>
             <select
               name="collaborationMode"
               value={mode}
               onChange={(event) => setMode(event.target.value as CollaborationMode)}
-              className={FIELD}
+              className={`${FIELD} field-select`}
             >
               <option value="paid">Paid</option>
               <option value="barter">Barter</option>
@@ -241,8 +242,8 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
             </select>
           </label>
           <label className={LABEL}>
-            Visibility
-            <select name="visibility" className={FIELD}>
+            <span className="field-label">Visibility</span>
+            <select name="visibility" className={`${FIELD} field-select`}>
               <option value="verified">All verified adults</option>
               <option value="invite_only">Invited adults only</option>
             </select>
@@ -250,16 +251,16 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
           {mode === "paid" ? (
             <>
               <label className={LABEL}>
-                Minimum budget (INR, optional)
+                <span className="field-label">Minimum budget (INR, optional)</span>
                 <input name="budgetMin" type="number" min="0" step="0.01" className={FIELD} />
               </label>
               <label className={LABEL}>
-                Maximum budget (INR, optional)
+                <span className="field-label">Maximum budget (INR, optional)</span>
                 <input name="budgetMax" type="number" min="0" step="0.01" className={FIELD} />
               </label>
               <p className="text-xs text-muted-foreground sm:col-span-2">Budgets are indicative. Give both or neither. Payment settles outside Takeok.</p>
               <label className={`${LABEL} sm:col-span-2`}>
-                External payment channel
+                <span className="field-label">External payment channel</span>
                 <input required name="paymentChannel" maxLength={120} className={FIELD} placeholder="Bank transfer outside Takeok" />
               </label>
             </>
@@ -267,8 +268,8 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
           {mode === "barter" ? (
             <>
               <label className={`${LABEL} sm:col-span-2`}>
-                Reciprocal deliverable
-                <textarea required name="reciprocalDeliverable" maxLength={1000} rows={3} className={FIELD} />
+                <span className="field-label">Reciprocal deliverable</span>
+                <textarea required name="reciprocalDeliverable" maxLength={1000} rows={3} className={`${FIELD} field-textarea`} />
               </label>
               <p className="text-xs text-muted-foreground sm:col-span-2">This is a direct exchange of work, not transferable Takeok credit.</p>
             </>
@@ -283,19 +284,19 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
         <legend className="kicker mb-2">Terms</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={LABEL}>
-            Usage rights
+            <span className="field-label">Usage rights</span>
             <input required name="usageRights" maxLength={1000} className={FIELD} />
           </label>
           <label className={LABEL}>
-            Attribution
+            <span className="field-label">Attribution</span>
             <input required name="attribution" maxLength={500} className={FIELD} />
           </label>
           <label className={LABEL}>
-            Revision limit
+            <span className="field-label">Revision limit</span>
             <input required name="revisionLimit" type="number" min="0" max="20" defaultValue="1" className={FIELD} />
           </label>
           <label className={LABEL}>
-            Cancellation terms
+            <span className="field-label">Cancellation terms</span>
             <input required name="cancellationTerms" maxLength={1000} className={FIELD} />
           </label>
         </div>
@@ -311,14 +312,12 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
 
   return (
     <section className="grid min-w-0 gap-[var(--space-4)]">
-      <header className="flex flex-wrap items-end justify-between gap-[var(--space-3)]">
-        <div className="min-w-0">
-          <Kicker>brief-first collaboration</Kicker>
-          <h1 className="mt-1 text-3xl font-bold">Opportunities</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Published briefs from verified adults. Open one to review the terms and, as its owner, send a request to an eligible collaborator.</p>
-        </div>
-        <Link to="/talent/briefs/new" className="pill" style={{ background: "var(--site-accent)", color: "var(--site-on-accent)" }}>Write a brief</Link>
-      </header>
+      <PageHead
+        kicker="brief-first collaboration"
+        title="Opportunities"
+        lede="Published briefs from verified adults. Open one to review the terms and, as its owner, send a request to an eligible collaborator."
+        action={<Link to="/talent/briefs/new" className="pill" style={{ background: "var(--site-accent)", color: "var(--site-on-accent)" }}>Write a brief</Link>}
+      />
 
       {showComposer ? composer : null}
 
@@ -326,7 +325,11 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
         {loading ? <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">Loading briefs…</p> : null}
         {!loading && listError ? <p role="alert" className="plate p-[var(--space-3)] text-sm text-[color:var(--hotline-text)]">{listError}</p> : null}
         {!loading && !listError && !briefs.length ? (
-          <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">No visible briefs yet. Publish the first one from the brief composer.</p>
+          <InkEmpty
+            title="Nothing on the board yet"
+            body="Published briefs from verified adults appear here. Write one and it goes out to everyone you allow once it is published."
+            action={<Link to="/talent/briefs/new" className="pill">Write a brief</Link>}
+          />
         ) : null}
         <div className="grid gap-3 md:grid-cols-2">
           {briefs.map((brief) => <BriefCard key={brief.id} brief={brief} />)}
@@ -336,20 +339,20 @@ export function Briefs({ compose }: { compose?: boolean } = {}) {
       {!showComposer ? composer : null}
 
       {ownedInviteOnly.length ? (
-        <form onSubmit={invite} className="plate grid gap-3 p-[var(--space-3)]">
+        <form onSubmit={invite} className="plate ticket grid gap-3 p-[var(--space-3)]">
           <div>
             <Kicker>invite-only</Kicker>
-            <h2 className="text-xl font-semibold">Invite a verified adult to one of your briefs</h2>
+            <h2 className="card-title">Invite a verified adult to one of your briefs</h2>
           </div>
           <label className={LABEL}>
-            Your brief
-            <select required name="briefId" value={inviteBriefId} onChange={(event) => setInviteBriefId(event.target.value)} className={FIELD}>
+            <span className="field-label">Your brief</span>
+            <select required name="briefId" value={inviteBriefId} onChange={(event) => setInviteBriefId(event.target.value)} className={`${FIELD} field-select`}>
               <option value="">Select a brief</option>
               {ownedInviteOnly.map((brief) => <option key={brief.id} value={brief.id}>{brief.title}</option>)}
             </select>
           </label>
           <label className={LABEL}>
-            Verified member ID
+            <span className="field-label">Verified member ID</span>
             <input
               required
               name="userId"

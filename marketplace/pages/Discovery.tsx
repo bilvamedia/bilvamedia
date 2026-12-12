@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { Link } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import type { Brief, TalentProfile } from "@/marketplace/types";
 import { ProfileCard } from "@/marketplace/components/ProfileCard";
 import { BriefCard } from "@/marketplace/components/BriefCard";
 import { modeLabels } from "@/marketplace/lib/format";
-import { Kicker } from "@/components/bits";
+import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
 
 type Taxonomy = { roles: Array<{ id: string; label: string }>; skills: Array<{ id: string; label: string; roleId: string }> };
 
@@ -14,7 +15,8 @@ const availabilityOptions = [
   { value: "limited", label: "Limited availability" },
   { value: "unavailable", label: "Not taking work" },
 ];
-const fieldClass = "w-full rounded-md border border-hairline bg-plate p-2";
+const fieldClass = "field-input";
+const selectClass = "field-input field-select";
 
 export function Discovery() {
   const [taxonomy, setTaxonomy] = useState<Taxonomy>({ roles: [], skills: [] });
@@ -86,41 +88,39 @@ export function Discovery() {
 
   return (
     <div className="flex flex-col gap-[var(--space-4)]">
-      <header>
-        <Kicker>curated discovery</Kicker>
-        <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Find the next collaborator</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
-          Published profiles and open briefs from verified adult professionals. Filter by city, language, role, skill, and how you want to work together.
-        </p>
-      </header>
+      <PageHead
+        kicker="curated discovery"
+        title="Find the next collaborator"
+        lede="Published profiles and open briefs from verified adult professionals. Filter by city, language, role, skill, and how you want to work together."
+      />
 
-      <form onSubmit={submit} className="plate grid gap-3 p-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
-        <label className="flex flex-col gap-1 text-sm">City<input name="city" className={fieldClass} placeholder="Hyderabad" maxLength={100} /></label>
-        <label className="flex flex-col gap-1 text-sm">Language<input name="language" className={fieldClass} placeholder="English" maxLength={60} /></label>
-        <label className="flex flex-col gap-1 text-sm">
-          Role
-          <select name="role" className={fieldClass} defaultValue="">
+      <form onSubmit={submit} className="plate ticket grid gap-3 p-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
+        <label className="field-row"><span className="field-label">City</span><input name="city" className={fieldClass} placeholder="Hyderabad" maxLength={100} /></label>
+        <label className="field-row"><span className="field-label">Language</span><input name="language" className={fieldClass} placeholder="English" maxLength={60} /></label>
+        <label className="field-row">
+          <span className="field-label">Role</span>
+          <select name="role" className={selectClass} defaultValue="">
             <option value="">Any role</option>
             {taxonomy.roles.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Skill
-          <select name="skill" className={fieldClass} defaultValue="">
+        <label className="field-row">
+          <span className="field-label">Skill</span>
+          <select name="skill" className={selectClass} defaultValue="">
             <option value="">Any skill</option>
             {taxonomy.skills.map((skill) => <option key={skill.id} value={skill.id}>{skill.label}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Availability
-          <select name="availability" className={fieldClass} defaultValue="">
+        <label className="field-row">
+          <span className="field-label">Availability</span>
+          <select name="availability" className={selectClass} defaultValue="">
             <option value="">Any availability</option>
             {availabilityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Collaboration
-          <select name="mode" className={fieldClass} defaultValue="">
+        <label className="field-row">
+          <span className="field-label">Collaboration</span>
+          <select name="mode" className={selectClass} defaultValue="">
             <option value="">Any mode</option>
             {Object.entries(modeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -148,24 +148,31 @@ export function Discovery() {
       ) : null}
 
       <section className="flex flex-col gap-[var(--space-3)]">
-        <h2 className="text-2xl font-semibold">People</h2>
+        <h2 className="section-title">People</h2>
         {profiles.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} labels={labels} />)}
           </div>
         ) : loading ? null : (
-          <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">No public profiles match these filters yet. Try a wider city or language.</p>
+          <InkEmpty
+            title="No one in this frame yet"
+            body="Widen the city or the language and the board fills up. A profile appears here once its owner publishes it and a moderator has approved the samples."
+          />
         )}
       </section>
 
       <section className="flex flex-col gap-[var(--space-3)]">
-        <h2 className="text-2xl font-semibold">Briefs</h2>
+        <h2 className="section-title">Briefs</h2>
         {briefs.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {briefs.map((brief) => <BriefCard key={brief.id} brief={brief} />)}
           </div>
         ) : loading ? null : (
-          <p className="plate p-[var(--space-3)] text-sm text-muted-foreground">No visible briefs match these filters yet. Members see published briefs they are allowed to open.</p>
+          <InkEmpty
+            title="No briefs on the board"
+            body="You see published briefs you are allowed to open. Post one of your own and it goes to a moderator before it reaches the board."
+            action={<Link to="/talent/briefs" className="pill">Write a brief</Link>}
+          />
         )}
       </section>
     </div>

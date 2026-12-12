@@ -16,7 +16,7 @@ export function BriefCard({ brief }: { brief: Brief }) {
           </>
         ) : null}
       </p>
-      <h2 className="clamp-two text-xl font-semibold">{brief.title}</h2>
+      <h2 className="card-title clamp-two">{brief.title}</h2>
       <p className="clamp-two text-sm text-muted-foreground">{brief.description}</p>
       {brief.collaborationMode === "paid" && brief.budgetMin !== null && brief.budgetMax !== null ? (
         <p className="text-sm font-semibold">{formatInr(brief.budgetMin)}–{formatInr(brief.budgetMax)}</p>

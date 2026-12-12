@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { navigate, useRoute } from "@/lib/router";
 import { Kicker } from "@/components/bits";
+import { InkEmpty } from "@/marketplace/components/Illustrations";
 import { AgreementForm } from "@/marketplace/components/AgreementForm";
 import { MessageThread } from "@/marketplace/components/MessageThread";
 import { RequestTimeline, resolveParticipantName, type ParticipantNames } from "@/marketplace/components/RequestTimeline";
@@ -54,7 +55,7 @@ function AgreementSummary({ agreement }: { agreement: Agreement }) {
   const { terms } = agreement;
   return (
     <section className="plate p-[var(--space-3)] text-sm">
-      <h2 className="text-lg font-semibold">Agreement version {agreement.version}</h2>
+      <h2 className="card-title">Agreement version {agreement.version}</h2>
       <p className="mt-1 text-muted-foreground">
         {agreement.status === "signed" ? "Signed by both participants." : agreement.status === "superseded" ? "Superseded by newer terms." : "Awaiting both signatures."}
       </p>
@@ -306,7 +307,7 @@ export default function Requests() {
     <div className="grid gap-[var(--space-4)] lg:grid-cols-[0.85fr_1.15fr]">
       <section className="plate p-[var(--space-3)]">
         <Kicker>collaborations</Kicker>
-        <h1 className="mt-1 text-2xl font-bold">Requests</h1>
+        <h1 className="mt-1 page-title">Requests</h1>
         <div className="mt-[var(--space-2)] flex gap-2" role="tablist" aria-label="Request inbox">
           <button type="button" role="tab" aria-selected={tab === "received"} className={buttonClass} onClick={() => setTab("received")}>Received</button>
           <button type="button" role="tab" aria-selected={tab === "sent"} className={buttonClass} onClick={() => setTab("sent")}>Sent</button>
@@ -341,15 +342,15 @@ export default function Requests() {
 
       <div className="grid gap-[var(--space-3)]">
         {!activeId ? (
-          <section className="plate p-[var(--space-3)]">
-            <h2 className="text-lg font-semibold">Select a request</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Open a request to read the messages, sign the agreement, and move the work forward.</p>
-          </section>
+          <InkEmpty
+            title="Select a request"
+            body="Nothing is open on the right yet. Pick one from your inbox to read the messages, sign the agreement, and move the work forward."
+          />
         ) : null}
         {activeId && detailLoading ? <section className="plate p-[var(--space-3)] text-sm text-muted-foreground">Loading this request…</section> : null}
         {activeId && !detailLoading && !detail ? (
           <section className="plate p-[var(--space-3)]">
-            <h2 className="text-lg font-semibold">Request unavailable</h2>
+            <h2 className="card-title">Request unavailable</h2>
             {detailError ? <p role="alert" className="mt-1 text-sm text-muted-foreground">{detailError}</p> : null}
           </section>
         ) : null}
@@ -357,7 +358,7 @@ export default function Requests() {
           <>
             <section className="plate p-[var(--space-3)]">
               <Kicker>{brief ? modeLabels[brief.collaborationMode] : mode ? modeLabels[mode] : "collaboration"}</Kicker>
-              <h2 className="mt-1 text-xl font-semibold">{brief ? brief.title : "Collaboration"}</h2>
+              <h2 className="mt-1 section-title break-words">{brief ? brief.title : "Collaboration"}</h2>
               {brief && brief.budgetMin !== null ? (
                 <p className="mt-1 text-sm">
                   {formatInr(brief.budgetMin)}
@@ -471,10 +472,10 @@ export default function Requests() {
             ) : null}
             {submissions.length > 0 ? (
               <section className="plate p-[var(--space-3)] text-sm">
-                <h2 className="text-lg font-semibold">Submissions</h2>
+                <h2 className="section-title">Submissions</h2>
                 <ul className="mt-2 grid gap-2">
                   {submissions.map((item) => (
-                    <li key={item.id} className="rounded-md border border-hairline p-2">
+                    <li key={item.id} className="plate p-2">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-semibold">Version {item.version}{item.replacedAt ? " · replaced" : " · current"}</span>
                         <span className="text-xs text-muted-foreground">Agreement v{item.agreementVersion}</span>
@@ -525,7 +526,14 @@ export default function Requests() {
               <ReviewForm
                 requestId={detail.id}
                 review={myReview ?? undefined}
-                onSaved={(review) => { setMyReview(review); setNotice("Review published."); }}
+                onSaved={(review) => {
+                  setMyReview(review);
+                  setNotice("Review published.");
+                  // Completing the collaboration starts a detail load whose review snapshot predates this
+                  // one; if it lands last it clears the form back to "Leave a review". Re-reading the
+                  // request retires that load and asks the server, which now has the review.
+                  setRevision((value) => value + 1);
+                }}
               />
             ) : null}
             <MessageThread requestId={detail.id} userId={user.id} closed={CLOSED_STATUSES.has(detail.status)} blocked={detail.messagingBlocked ?? false} names={names} />

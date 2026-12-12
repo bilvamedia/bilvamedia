@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
-import { Kicker } from "@/components/bits";
+import { PageHead } from "@/marketplace/components/Illustrations";
 import type { PrivacyExport, SessionUser } from "@/marketplace/types";
 
-const inputClass = "rounded-md border border-hairline bg-plate p-2 text-sm";
+const inputClass = "field-input";
 
 const exportLabels: Record<PrivacyExport["status"], string> = {
   pending: "Preparing",
@@ -71,13 +71,13 @@ export function PrivacyCenter() {
   };
   return (
     <div className="grid gap-[var(--space-4)]">
-      <header>
-        <Kicker>your account</Kicker>
-        <h1 className="mt-1 text-3xl font-bold">Privacy and data</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Export your marketplace data or request account deletion. Open collaborations must be closed first.</p>
-      </header>
+      <PageHead
+        kicker="your account"
+        title="Privacy and data"
+        lede="Export your marketplace data or request account deletion. Open collaborations must be closed first."
+      />
       <section className="plate grid gap-[var(--space-2)] p-[var(--space-3)]">
-        <h2 className="text-xl font-semibold">Account status</h2>
+        <h2 className="section-title">Account status</h2>
         {account.deletionCompletedAt ? (
           <p className="text-sm text-muted-foreground">This account is closed. Privacy controls remain available until the final data removal.</p>
         ) : account.deletionRequestedAt ? (
@@ -91,7 +91,7 @@ export function PrivacyCenter() {
         )}
       </section>
       <section className="plate grid gap-[var(--space-2)] p-[var(--space-3)]">
-        <h2 className="text-xl font-semibold">Export data</h2>
+        <h2 className="section-title">Export data</h2>
         <p className="text-sm text-muted-foreground">The export is a JSON file with the marketplace records kept about you. Only you can download it, and the download link stops working after five minutes.</p>
         {account.deletionRequestedAt ? (
           <p className="text-sm text-muted-foreground">New exports are unavailable after deletion starts. Existing exports were expired and scheduled for removal.</p>
@@ -109,8 +109,8 @@ export function PrivacyCenter() {
         {!exports.length ? <p className="text-sm text-muted-foreground">No exports yet.</p> : null}
         <button className="pill self-start" type="button" onClick={() => void refreshExports()}>Refresh export status</button>
       </section>
-      <section className="plate grid gap-[var(--space-2)] p-[var(--space-3)]">
-        <h2 className="text-xl font-semibold">Delete account</h2>
+      <section className="plate ticket grid gap-[var(--space-2)] p-[var(--space-3)]">
+        <h2 className="section-title">Delete account</h2>
         {account.deletionRequestedAt ? (
           <>
             <p className="text-sm text-muted-foreground">
@@ -123,7 +123,7 @@ export function PrivacyCenter() {
             <p className="text-sm text-muted-foreground">
               Deletion starts a seven-day cancellation window. Your profile and briefs are hidden right away, private media and exports are removed, and minimal collaboration records are kept. After the window, this cannot be undone.
             </p>
-            <label className="flex flex-col gap-1 text-sm">Enter your account email to confirm
+            <label className="field-row"><span className="field-label">Enter your account email to confirm</span>
               <input className={inputClass} type="email" autoComplete="email" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
             </label>
             <button className="pill self-start" type="button" disabled={busy || confirmation.trim().toLowerCase() !== account.email.trim().toLowerCase()} onClick={() => void run("privacy.deletionRequest")}>Request deletion</button>

@@ -153,7 +153,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
 
       <header className="plate p-[var(--space-4)]">
         <Kicker>{modeLabels[brief.collaborationMode]} · {brief.city}</Kicker>
-        <h1 className="mt-1 text-3xl font-bold break-words">{brief.title}</h1>
+        <h1 className="page-title mt-1 break-words">{brief.title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {brief.status === "published" ? "Open for collaboration" : brief.status === "closed" ? "Closed for new requests" : "Draft — not visible to collaborators"}
         </p>
@@ -180,7 +180,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
 
       <section className="plate p-[var(--space-4)]">
         <Kicker>brief terms</Kicker>
-        <h2 className="mt-1 text-2xl font-semibold">What the work involves</h2>
+        <h2 className="mt-1 section-title">What the work involves</h2>
         <dl className="mt-[var(--space-3)] grid gap-[var(--space-2)] text-sm">
           <div className="flex flex-wrap gap-x-2">
             <dt className="kicker w-full sm:w-44">Roles</dt>
@@ -203,7 +203,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
         <section className="plate grid gap-[var(--space-3)] p-[var(--space-4)]">
           <div>
             <Kicker>as the brief owner</Kicker>
-            <h2 className="mt-1 text-2xl font-semibold">Send a request</h2>
+            <h2 className="mt-1 section-title">Send a request</h2>
           </div>
 
           {brief.status !== "published" ? (
@@ -238,7 +238,7 @@ export function BriefDetail({ briefId }: { briefId: string }) {
                               checked={checked}
                               disabled={alreadySent}
                               onChange={() => { setSelected(profile.userId); setSendState("idle"); setSendMessage(""); }}
-                              className="mt-1 size-4 shrink-0"
+                              className="field-check shrink-0"
                             />
                             <label htmlFor={`provider-${profile.userId}`} className="min-w-0 flex-1 text-sm">
                               <span className="block font-semibold break-words">{profile.headline}</span>
