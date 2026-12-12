@@ -4,7 +4,7 @@ import { marketplaceApi } from "@/marketplace/lib/api";
 import { canOpenMedia, faceFor, faceState, frameFor, keyArtFor, monogramFrom, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL, type FrameKind, type Framed } from "@/marketplace/lib/showcase";
 import type { PortfolioItem, TalentProfile } from "@/marketplace/types";
 
-type SignedMedia = { url: string; mimeType: string; mediaKind: "image" | "video" | "pdf" | "file" };
+export type SignedMedia = { url: string; mimeType: string; mediaKind: "image" | "video" | "pdf" | "file" };
 
 const edgeFor: Record<FrameKind, string> = {
   reel: "var(--cur-blue)",
@@ -101,6 +101,47 @@ function useSignedMedia(path: string | null, enabled: boolean) {
     return () => { active = false; };
   }, [path, enabled]);
   return { media, failed };
+}
+
+/** The key art for a whole board page, signed in one request. media.signDownload is capped at 30 a minute,
+    so a card signing for itself would spend the viewer's allowance before they finished scrolling and leave
+    the rest of the tiles on slate; a path the batch could not sign keeps its slate face rather than showing
+    a broken image. The signature lives minutes, so this refetches when the board reloads. */
+export function usePreviewMap(paths: string[]): Record<string, SignedMedia> {
+  const [media, setMedia] = useState<Record<string, SignedMedia>>({});
+  const key = paths.join("\n");
+  useEffect(() => {
+    if (!key) {
+      setMedia({});
+      return;
+    }
+    let active = true;
+    setMedia({});
+    marketplaceApi<{ previews: Array<{ path: string; media: SignedMedia | null }> }>("media.signPreviews", {
+      method: "POST", body: { paths: key.split("\n") },
+    }).then((result) => {
+      if (!active) return;
+      setMedia(Object.fromEntries(result.previews
+        .filter((entry): entry is { path: string; media: SignedMedia } => entry.media?.mediaKind === "image")
+        .map((entry) => [entry.path, entry.media])));
+    }).catch(() => { if (active) setMedia({}); });
+    return () => { active = false; };
+  }, [key]);
+  return media;
+}
+
+/** A discovery tile's face: the member's own approved still in the 16:9 slot, or the slate when there is
+    nothing cleared to show. */
+export function TileFace({ media, name, eyebrow }: { media: SignedMedia | null | undefined; name: string; eyebrow: string }) {
+  if (media) {
+    return (
+      <div className="frame w-full aspect-[16/9]">
+        <img src={media.url} alt={`Key art from ${name}`} loading="lazy" className="h-full w-full object-cover" />
+        <span className="frame-edge" style={{ background: edgeFor.still }} aria-hidden />
+      </div>
+    );
+  }
+  return <SlateFace name={name} eyebrow={eyebrow} />;
 }
 
 function Face({ item, layout, canOpen, media, failed }: { item: PortfolioItem; layout: Framed; canOpen: boolean; media: SignedMedia | null; failed: boolean }) {

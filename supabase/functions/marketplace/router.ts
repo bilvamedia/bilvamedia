@@ -13,7 +13,7 @@ import {
   verificationCreate, verificationStatus,
 } from "./profiles.ts";
 import {
-  portfolioAdd, portfolioModerate, portfolioRemove, portfolioReorder, signDownload, signUpload, verificationAttach,
+  portfolioAdd, portfolioModerate, portfolioRemove, portfolioReorder, signDownload, signPreviews, signUpload, verificationAttach,
 } from "./media.ts";
 import {
   briefCreate, briefGet, briefInvite, briefList, briefProviders, portfolioList, profileList,
@@ -71,6 +71,7 @@ export async function handleMarketplace(request: Request): Promise<Response> {
       if (action === "verification.status") return await verificationStatus(request);
       if (action === "media.signUpload") return await signUpload(request);
       if (action === "media.signDownload") return await signDownload(request);
+      if (action === "media.signPreviews") return await signPreviews(request);
       if (action === "portfolio.add") return await portfolioAdd(request);
       if (action === "portfolio.remove") return await portfolioRemove(request);
       if (action === "portfolio.reorder") return await portfolioReorder(request);

@@ -83,6 +83,9 @@ export type TalentProfile = {
   visibility: "private" | "pending" | "public" | "suspended";
   roles: string[];
   skills: string[];
+  /** The storage path behind the still this profile's one-sheet opens with, so a board tile can show the
+      member's own key art instead of a slate face. Null when nothing approved qualifies. */
+  previewPath?: string | null;
   createdAt: string;
   updatedAt: string;
 };

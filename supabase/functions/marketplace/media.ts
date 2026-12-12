@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "npm:zod@3.25.76";
 import { MarketplaceError } from "../../../marketplace/domain/errors.ts";
 import { toPortfolioItem, toVerificationCase } from "../../../marketplace/domain/mappers.ts";
@@ -134,14 +135,17 @@ async function viewerEligibility(db: ReturnType<typeof serviceDb>, actorId: stri
   };
 }
 
+type Viewer = Awaited<ReturnType<typeof viewerEligibility>>;
+
 function activeVerified(row: Record<string, unknown> | null | undefined): boolean {
   return Boolean(row && row.verification_status === "approved" && row.adult_attested_at
     && !row.suspended_at && !row.deletion_requested_at && !row.deletion_completed_at);
 }
 
-async function authorizeDownload(actorId: string, bucket: PrivateBucket, path: string): Promise<void> {
-  const db = serviceDb();
-  const viewer = await viewerEligibility(db, actorId);
+/** The caller's eligibility is resolved once by the caller of this function, because a batch asks the same
+    question for every path it signs. The decision itself stays here so a preview and a download can never
+    drift apart. */
+async function authorizeDownload(db: ReturnType<typeof serviceDb>, viewer: Viewer, actorId: string, bucket: PrivateBucket, path: string): Promise<void> {
   const { data: grant, error } = await db.from("media_upload_grants").select("user_id,purpose,request_id,attached_at,mime_type,size_bytes")
     .eq("bucket", bucket).eq("path", path).maybeSingle();
   if (error || !grant?.attached_at || grant.purpose !== purposes[bucket]) {
@@ -182,33 +186,80 @@ async function authorizeDownload(actorId: string, bucket: PrivateBucket, path: s
   throw new MarketplaceError(404, "media_not_found", "Media not found");
 }
 
+/** The signature a private object is allowed to carry: the stored bytes must agree with the grant to the
+    byte, and the media type must be one this bucket was built to hold. Anything else is answered as "no
+    such media", because the difference between a missing object and a mismatched grant is not the caller's
+    to learn. */
+async function signVerifiedObject(db: ReturnType<typeof serviceDb>, bucket: PrivateBucket, path: string) {
+  const { data: object, error: objectError } = await db.rpc("marketplace_storage_object_metadata", {
+    p_bucket: bucket, p_path: path,
+  });
+  const { data: grant } = await db.from("media_upload_grants").select("mime_type,size_bytes")
+    .eq("bucket", bucket).eq("path", path).maybeSingle();
+  const mimeType = typeof object?.mimeType === "string" ? object.mimeType.toLowerCase() : "";
+  const allowed = bucket === "portfolio-private"
+    ? ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]
+    : bucket === "verification-private"
+      ? ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+      : ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "application/pdf"];
+  if (objectError || !object || !grant || !allowed.includes(mimeType) || mimeType !== grant.mime_type || String(object.size) !== String(grant.size_bytes)) {
+    return null;
+  }
+  const { data, error } = await db.storage.from(bucket).createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) return null;
+  const mediaKind = mimeType.startsWith("image/") ? "image" : mimeType.startsWith("video/") ? "video" : mimeType === "application/pdf" ? "pdf" : "file";
+  return { url: data.signedUrl, mimeType, mediaKind, expiresIn: 300 };
+}
+
 export async function signDownload(request: Request): Promise<Response> {
   if (request.method !== "POST") throw new MarketplaceError(405, "method_not_allowed", "Use POST to sign a private media download");
   const actor = await getActor(request);
   const input = await readJson(request, z.object({ bucket: bucketSchema, path: pathSchema }).strict());
   if (!safePathSchema.safeParse(input.path).success) throw new MarketplaceError(404, "media_not_found", "Media not found");
   await enforceRateLimit(request, actor.id, "media.signDownload", 30);
-  await authorizeDownload(actor.id, input.bucket, input.path);
   const db = serviceDb();
-  const { data: object, error: objectError } = await db.rpc("marketplace_storage_object_metadata", {
-    p_bucket: input.bucket, p_path: input.path,
-  });
-  const { data: grant } = await db.from("media_upload_grants").select("mime_type,size_bytes")
-    .eq("bucket", input.bucket).eq("path", input.path).maybeSingle();
-  const mimeType = typeof object?.mimeType === "string" ? object.mimeType.toLowerCase() : "";
-  const allowed = input.bucket === "portfolio-private"
-    ? ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]
-    : input.bucket === "verification-private"
-      ? ["image/jpeg", "image/png", "image/webp", "application/pdf"]
-      : ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "application/pdf"];
-  if (objectError || !object || !grant || !allowed.includes(mimeType) || mimeType !== grant.mime_type || String(object.size) !== String(grant.size_bytes)) {
-    throw new MarketplaceError(404, "media_not_found", "Media not found");
-  }
-  const { data, error } = await db.storage.from(input.bucket).createSignedUrl(input.path, 300);
-  if (error || !data?.signedUrl) throw new MarketplaceError(404, "media_not_found", "Media not found");
+  await authorizeDownload(db, await viewerEligibility(db, actor.id), actor.id, input.bucket, input.path);
+  const media = await signVerifiedObject(db, input.bucket, input.path);
+  if (!media) throw new MarketplaceError(404, "media_not_found", "Media not found");
   await audit(db, actor.id, "media.download", "storage_object", `${input.bucket}:${input.path}`);
-  const mediaKind = mimeType.startsWith("image/") ? "image" : mimeType.startsWith("video/") ? "video" : mimeType === "application/pdf" ? "pdf" : "file";
-  return json({ ok: true, url: data.signedUrl, mimeType, mediaKind, expiresIn: 300 }, 200, request);
+  return json({ ok: true, ...media }, 200, request);
+}
+
+// One board page lists up to 50 profiles and each tile wants its own still. media.signDownload is capped at
+// 30 signatures a minute per member, so a card-per-request board runs out halfway down the page; this signs
+// a page of key art in one call. Every path still passes the same authorizeDownload the one-sheet hero
+// passes — a path the viewer may not open answers null rather than failing the batch, so one sample a
+// moderator has not cleared cannot blank the board or leak that the file exists.
+const previewBatchSchema = z.object({ paths: z.array(safePathSchema).min(1).max(25) }).strict();
+
+export async function signPreviews(request: Request): Promise<Response> {
+  if (request.method !== "POST") throw new MarketplaceError(405, "method_not_allowed", "Use POST to sign private media previews");
+  const actor = await getActor(request);
+  const input = await readJson(request, previewBatchSchema);
+  await enforceRateLimit(request, actor.id, "media.signPreviews", 20);
+  const paths = [...new Set(input.paths)];
+  const db = serviceDb();
+  const viewer = await viewerEligibility(db, actor.id);
+  const previews: Array<{ path: string; media: Awaited<ReturnType<typeof signVerifiedObject>> }> = [];
+  for (let index = 0; index < paths.length; index += 6) {
+    const chunk = paths.slice(index, index + 6);
+    const settled = await Promise.all(chunk.map(async (path) => {
+      try {
+        await authorizeDownload(db, viewer, actor.id, "portfolio-private", path);
+        return { path, media: await signVerifiedObject(db, "portfolio-private", path) };
+      } catch (cause) {
+        if (!(cause instanceof MarketplaceError)) throw cause;
+        return { path, media: null };
+      }
+    }));
+    previews.push(...settled);
+  }
+  const signed = previews.filter((entry) => entry.media).length;
+  if (signed) {
+    await audit(db, actor.id, "media.preview", "media_batch",
+      createHash("sha256").update(paths.join("\n")).digest("hex"), { count: signed });
+  }
+  return json({ ok: true, previews }, 200, request);
 }
 
 export async function portfolioAdd(request: Request): Promise<Response> {

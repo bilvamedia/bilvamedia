@@ -130,3 +130,22 @@ export function keyArtFor<T extends Pick<PortfolioItem, "kind" | "storagePath" |
   return items.find((item) => item.kind === "image" && Boolean(item.storagePath) && item.moderationStatus === "approved") ?? null;
 }
 
+/** How many key art a board asks the server to sign in one go. media.signDownload allows 30 signatures a
+    minute per member, so a card-per-request board would exhaust that on the first scroll and leave the rest
+    of the page on slate; the batch action caps at the same number the board itself lists. */
+export const PREVIEW_BATCH_LIMIT = 25;
+
+/** The distinct paths behind one board page, in the order the cards are read. A profile whose key art is a
+    link or is still with a moderator has no path, and its card keeps the slate face rather than asking for
+    something that cannot arrive. */
+export function previewPathsFor(profiles: Array<{ previewPath?: string | null }>, limit = PREVIEW_BATCH_LIMIT): string[] {
+  const seen = new Set<string>();
+  for (const profile of profiles) {
+    const path = profile.previewPath?.trim();
+    if (!path) continue;
+    seen.add(path);
+    if (seen.size >= limit) break;
+  }
+  return [...seen];
+}
+

@@ -7,7 +7,7 @@ import { createServer } from "vite";
 // actually sign the file. That last predicate mirrors media.ts authorizeDownload; if the two ever disagree
 // the page would promise a clip it then fails to open.
 const vite = await createServer({ logLevel: "silent", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true }, appType: "custom" });
-const { frameFor, faceFor, monogramFrom, billingBlock, canOpenMedia, faceState, keyArtFor, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
+const { frameFor, faceFor, monogramFrom, billingBlock, canOpenMedia, faceState, keyArtFor, previewPathsFor, SAMPLE_FRAMES, SAMPLE_SHEET_LABEL } = await vite.ssrLoadModule("/marketplace/lib/showcase.ts");
 
 after(() => vite.close());
 
@@ -139,5 +139,27 @@ test("the one-sheet falls back to the poster face when no approved still exists"
   assert.equal(keyArtFor([item({ kind: "image", storagePath: null })]), null);
   assert.equal(keyArtFor([item({ kind: "image", storagePath: "u/x.jpg", moderationStatus: "pending" })]), null);
   assert.equal(keyArtFor([item({ kind: "image", storagePath: "u/x.jpg", moderationStatus: "hidden" })]), null);
+});
+
+// The board signs one batch rather than one request per card: media.signDownload is capped at 30 a minute,
+// so 50 cards would spend the viewer's whole allowance and then show black slabs.
+test("the board asks for one preview per distinct key art, in board order", () => {
+  const profiles = [
+    { id: "a", previewPath: "u/1.png" },
+    { id: "b", previewPath: "u/2.png" },
+    { id: "c", previewPath: "u/1.png" },
+    { id: "d", previewPath: null },
+    { id: "e" },
+    { id: "f", previewPath: "  " },
+  ];
+  assert.deepEqual(previewPathsFor(profiles), ["u/1.png", "u/2.png"]);
+});
+
+test("the batch stays inside the size the signing action accepts", () => {
+  const profiles = Array.from({ length: 60 }, (_, index) => ({ id: `p${index}`, previewPath: `u/${index}.png` }));
+  const paths = previewPathsFor(profiles);
+  assert.equal(paths.length, 25);
+  assert.equal(paths[0], "u/0.png");
+  assert.equal(paths[24], "u/24.png");
 });
 

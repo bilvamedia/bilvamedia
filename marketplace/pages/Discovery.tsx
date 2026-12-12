@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Link } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import type { Brief, TalentProfile } from "@/marketplace/types";
 import { ProfileCard } from "@/marketplace/components/ProfileCard";
 import { BriefCard } from "@/marketplace/components/BriefCard";
+import { usePreviewMap } from "@/marketplace/components/Showcase";
+import { previewPathsFor } from "@/marketplace/lib/showcase";
 import { modeLabels } from "@/marketplace/lib/format";
 import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
 
@@ -85,6 +87,9 @@ export function Discovery() {
 
   const activeFilters = [...filters.keys()].length;
   const labels = Object.fromEntries([...taxonomy.roles, ...taxonomy.skills].map((entry) => [entry.id, entry.label]));
+  // One batch for the whole board rather than a signature request per tile.
+  const previewPaths = useMemo(() => previewPathsFor(profiles), [profiles]);
+  const previews = usePreviewMap(previewPaths);
 
   return (
     <div className="flex flex-col gap-[var(--space-4)]">
@@ -151,7 +156,14 @@ export function Discovery() {
         <h2 className="section-title">People</h2>
         {profiles.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} labels={labels} />)}
+            {profiles.map((profile) => (
+              <ProfileCard
+                key={profile.id}
+                profile={profile}
+                labels={labels}
+                media={(profile.previewPath && previews[profile.previewPath]) || null}
+              />
+            ))}
           </div>
         ) : loading ? null : (
           <InkEmpty

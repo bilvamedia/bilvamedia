@@ -162,6 +162,20 @@ export async function profileList(request: Request): Promise<Response> {
       skills: (links.profile_skills ?? []).map((link) => link.skill_id).sort(),
     });
   });
+  // The tile shows the same still the one-sheet opens with. One RPC for the page rather than a read per
+  // card, and it runs on the caller's own connection so RLS decides: a profile the viewer cannot read
+  // simply comes back with no art.
+  const keyArt = new Map<string, string>();
+  if (profiles.length) {
+    const { data: art, error: artError } = await userDb(request)
+      .rpc("marketplace_profile_key_art", { p_profile_ids: profiles.map((profile) => profile.id) });
+    if (!artError) {
+      for (const row of (art ?? []) as Array<{ profile_id: string; storage_path: string }>) {
+        keyArt.set(String(row.profile_id), row.storage_path);
+      }
+      for (const profile of profiles) profile.previewPath = keyArt.get(String(profile.id)) ?? null;
+    }
+  }
   return json({ ok: true, profiles }, 200, request);
 }
 
