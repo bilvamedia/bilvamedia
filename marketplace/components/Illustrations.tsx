@@ -238,55 +238,6 @@ export function StepMark({ kind, className = "" }: Illo & { kind: StepKind }) {
   );
 }
 
-/** The three shapes work is watched in, drawn the way the frames render them: letterbox, print, page. The
-    curtain edge matches the one used in the real rail, so the promise and the product agree. */
-export function FrameTrio({ className = "" }: Illo) {
-  const shapes = [
-    { key: "reel", edge: "var(--cur-blue)", label: "A clip", body: "plays letterboxed, right here." },
-    { key: "still", edge: "var(--cur-amber)", label: "A still", body: "keeps its 3:2 shape." },
-    { key: "read", edge: "var(--cur-pink)", label: "A link", body: "opens the piece where it lives." },
-  ] as const;
-  return (
-    <ul className={`illo-trio flex flex-wrap items-end gap-[var(--space-3)] ${className}`}>
-      {shapes.map((shape) => (
-        <li key={shape.key} className="illo-trio-item flex min-w-0 flex-col gap-2">
-          <svg viewBox="0 0 120 84" aria-hidden focusable="false" className={`illo-frame illo-frame-${shape.key}`}>
-            <rect x="0" y="0" width="120" height="84" rx="8" fill="var(--ink-field)" />
-            <rect x="0" y="0" width="5" height="84" rx="2.5" fill={shape.edge} />
-            {shape.key === "reel" ? (
-              <>
-                <rect x="10" y="4" width="106" height="7" rx="3.5" fill="var(--site-fg)" opacity="0.55" />
-                <rect x="10" y="73" width="106" height="7" rx="3.5" fill="var(--site-fg)" opacity="0.55" />
-                <circle cx="62" cy="42" r="15" fill="var(--cur-amber)" />
-                <path d="M57,35 l12,7 -12,7 Z" fill="var(--site-fg)" />
-              </>
-            ) : null}
-            {shape.key === "still" ? (
-              <>
-                <circle cx="88" cy="26" r="10" fill="var(--sun)" />
-                <path d="M10,70 L42,40 L64,58 L84,42 L112,70 Z" fill="var(--cur-green)" opacity="0.9" />
-                <path d="M10,70 L36,52 L60,70 Z" fill="var(--cur-blue)" opacity="0.85" />
-              </>
-            ) : null}
-            {shape.key === "read" ? (
-              <>
-                <rect x="14" y="14" width="70" height="7" rx="3.5" fill="var(--site-bg)" opacity="0.92" />
-                <rect x="14" y="28" width="92" height="5" rx="2.5" fill="var(--site-bg)" opacity="0.5" />
-                <rect x="14" y="38" width="84" height="5" rx="2.5" fill="var(--site-bg)" opacity="0.5" />
-                <rect x="14" y="48" width="92" height="5" rx="2.5" fill="var(--site-bg)" opacity="0.5" />
-                <rect x="14" y="62" width="40" height="10" rx="5" fill="var(--cur-pink)" />
-              </>
-            ) : null}
-          </svg>
-          <p className="illo-trio-caption text-sm">
-            <strong className="font-display">{shape.label}</strong> {shape.body}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** The curtain reduced to its edge: the band that opens and closes every working page. */
 export function CurtainBand({ className = "" }: Illo) {
   return <div className={`curtain-band ${className}`} aria-hidden />;

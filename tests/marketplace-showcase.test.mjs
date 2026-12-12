@@ -222,3 +222,16 @@ test("the marquee board carries the demo members' work, not an empty ink field",
   assert.match(html, /Sample members/u, "demo work on the marketing page has to say it is demo work");
 });
 
+// The page a visitor judges the house by cannot itself be full of empty frames. This is the whole marketing
+// route rendered, so a drawn slab standing in for work anywhere on it fails the page, not just one component.
+test("no drawn slab is left standing in for work anywhere on the marketing page", async () => {
+  const { default: Landing } = await vite.ssrLoadModule("/marketplace/pages/Landing.tsx");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const html = renderToStaticMarkup(React.createElement(Landing));
+  assert.ok(!/poster-mono/.test(html), "a monogram slab is still standing in for a member's work");
+  assert.ok(!/illo-frame/.test(html), "the frame-shape legend is still drawn instead of shown");
+  const srcs = [...html.matchAll(/src="(\/demo\/[^"]+)"/g)].map((match) => match[1]);
+  assert.ok(srcs.length >= 7, `only ${srcs.length} pictures on the page a visitor judges by`);
+  assert.match(html, /blue for a clip, amber for a still, pink for a page/u, "the edge legend has to stay with the frames");
+});
+

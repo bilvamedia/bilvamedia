@@ -778,28 +778,6 @@
     height: auto;
   }
 
-  .illo-frame {
-    width: 100%;
-    height: auto;
-    border-radius: calc(8px * var(--site-space));
-  }
-
-  .illo-frame-reel {
-    max-width: calc(172px * var(--site-space));
-  }
-
-  .illo-frame-still {
-    max-width: calc(136px * var(--site-space));
-  }
-
-  .illo-frame-read {
-    max-width: calc(104px * var(--site-space));
-  }
-
-  .illo-trio-caption {
-    color: var(--site-muted);
-  }
-
   /* The intake block is the one place the page asks something of the visitor, so it takes the same printed
      objects as the poster above it: a valance, a heavier ink edge, a perforated stub line. */
   .ticket {

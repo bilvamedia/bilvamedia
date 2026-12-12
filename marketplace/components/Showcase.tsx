@@ -340,6 +340,10 @@ export function SampleOneSheet() {
           );
         })}
       </ul>
+      <p className="text-xs text-muted-foreground">
+        The coloured edge tells you what kind of sample it is — blue for a clip, amber for a still, pink for a
+        page.
+      </p>
     </section>
   );
 }

@@ -2,7 +2,7 @@ import { Link } from "@/lib/router";
 import { Kicker } from "@/components/bits";
 import { AccessRequestForm } from "@/marketplace/components/AccessRequestForm";
 import { SampleOneSheet } from "@/marketplace/components/Showcase";
-import { CurtainArc, FrameTrio, MarqueeBoard, StarBurst, StepMark } from "@/marketplace/components/Illustrations";
+import { CurtainArc, MarqueeBoard, StarBurst, StepMark } from "@/marketplace/components/Illustrations";
 
 // The nine roles the exchange is seeded with (supabase/seed.sql), so the strip names real disciplines
 // rather than invented categories.
@@ -134,13 +134,6 @@ export default function Landing() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 className="text-3xl font-bold">What your profile page shows</h2>
           <p className="max-w-xl text-sm text-muted-foreground">Credits along the top, then the work itself — a clip, a still, or a link to the piece.</p>
-        </div>
-        <div className="plate flex flex-wrap items-end justify-between gap-[var(--space-4)] p-[var(--space-4)]">
-          <FrameTrio />
-          <p className="max-w-xs text-sm text-muted-foreground">
-            The coloured edge tells you what kind of sample it is — blue for a clip, amber for a still, pink
-            for a page.
-          </p>
         </div>
         <SampleOneSheet />
       </section>
