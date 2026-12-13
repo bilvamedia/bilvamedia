@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, Play, RefreshCw, Search, X } from "lucide-react";
 import { InkEmpty, CurtainBand } from "@/components/illustrations";
 import { Input } from "@/components/ui/input";
@@ -363,7 +363,7 @@ export function VideoEmbed({ video }: { video: Video }) {
   if (!/^[A-Za-z0-9_-]{11}$/.test(video.videoId)) return null;
   return (
     <iframe
-      src={`https://www.youtube-nocookie.com/embed/${video.videoId}?rel=0`}
+      src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&playsinline=1&rel=0`}
       title={video.title}
       loading="lazy"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -375,9 +375,21 @@ export function VideoEmbed({ video }: { video: Video }) {
 }
 
 export function VideoPlayer({ video, onClose }: { video: Video; onClose: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+
+  /* The player is printed above the list, so a click on a row low on the board would otherwise look like nothing
+     happened. Bring it to the reader, and hand it focus so keyboard and screen-reader users land on the clip. */
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [video.videoId]);
+
   return (
-    <section className="plate p-[var(--space-3)]" aria-label="Inline video player">
-      <header className="mb-[var(--space-2)] flex items-start justify-between gap-[var(--space-3)]">
+    <section ref={ref} tabIndex={-1} className="plate p-[var(--space-3)]" aria-label="Inline video player">
+      <header className="mb-[var(--space-2)] flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-start sm:justify-between sm:gap-[var(--space-3)]">
         <div className="min-w-0">
           <Kicker>now playing · {video.channelName}</Kicker>
           <h2 className="text-lg font-semibold">{video.title}</h2>

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
 import { Children, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -24,10 +25,21 @@ const video = {
 
 test("inline player uses a titled privacy-enhanced YouTube embed", () => {
   const html = renderToStaticMarkup(createElement(VideoEmbed, { video }));
-  assert.match(html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/abcDEF12345\?rel=0"/);
+  assert.match(html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/abcDEF12345\?autoplay=1&amp;playsinline=1&amp;rel=0"/);
   assert.match(html, /title="Project Alpha \| Official Trailer"/);
   assert.match(html, /allowFullScreen=""/i);
   assert.match(html, /loading="lazy"/);
+});
+
+test("the play click starts the clip instead of asking for a second play button", () => {
+  const src = /src="([^"]+)"/.exec(renderToStaticMarkup(createElement(VideoEmbed, { video })))?.[1] ?? "";
+  assert.match(src, /autoplay=1/, "the reader already pressed play, so the clip has to begin");
+  assert.match(src, /playsinline=1/, "iOS keeps the clip inside the page rather than hijacking fullscreen");
+});
+
+test("the opened player is a focus target so the page can bring it into view", () => {
+  const html = renderToStaticMarkup(createElement(VideoPlayer, { video, onClose: () => {} }));
+  assert.match(html, /<section[^>]*tabindex="-1"/, "the player must be reachable for keyboard and scroll handoff");
 });
 
 test("inline player rejects malformed video IDs", () => {
@@ -77,14 +89,25 @@ test("video cards keep the publisher link and offer separate inline playback", (
 
 test("selected player presents one titled embed with a close action", () => {
   assert.equal(typeof VideoPlayer, "function");
-  let closed = false;
-  const tree = VideoPlayer({ video, onClose: () => { closed = true; } });
-  const html = renderToStaticMarkup(tree);
+  const html = renderToStaticMarkup(createElement(VideoPlayer, { video, onClose: () => {} }));
   assert.match(html, /<iframe/);
   assert.match(html, /title="Project Alpha \| Official Trailer"/);
   assert.match(html, /href="https:\/\/www\.youtube\.com\/watch\?v=abcDEF12345"/);
-  const close = findElement(tree, (node) => node.type === "button" && node.props["aria-label"] === "Close inline player");
-  assert.ok(close, "a close-player button is present");
-  close.props.onClick();
-  assert.equal(closed, true);
+  assert.match(html, /<button type="button"[^>]*aria-label="Close inline player"/, "a close control is offered");
+  assert.equal((html.match(/<iframe/g) ?? []).length, 1, "exactly one player is mounted");
+});
+
+/* A phone shows the clip only if the title block above it stays short. These guard the layout contract; the
+   real proof that the clip lands on screen is the browser evidence in the task folder. */
+test("a long title keeps the full width instead of squeezing beside the actions", () => {
+  const long = { ...video, title: "Best Of Superstar Rajinikanth | Jailer 2, Sivaji, Kaala, 2.0, Mullum Malarum | Prime Video India" };
+  const html = renderToStaticMarkup(createElement(VideoPlayer, { video: long, onClose: () => {} }));
+  const headerClass = /<header[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
+  assert.match(headerClass, /\bflex-col\b/, "stacked at phone width so the title wraps over 4 lines, not 13");
+  assert.match(headerClass, /\bsm:flex-row\b/, "wide screens still print the actions beside the title");
+});
+
+test("scrolled-to content is given the sticky masthead clearance", () => {
+  const css = readFileSync(new URL("../src/globals.css", import.meta.url), "utf8");
+  assert.match(css, /scroll-padding-top:\s*var\(--site-header-h/, "scrollIntoView has to stop below the pinned header");
 });

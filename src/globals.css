@@ -186,6 +186,8 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* The masthead is pinned, so scrolled-to content has to stop below it rather than under the glass. */
+    scroll-padding-top: var(--site-header-h, 0px);
   }
 
   body {

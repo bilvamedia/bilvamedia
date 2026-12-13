@@ -60,6 +60,20 @@ export function Ticker({ items }: { items: Story[] }) {
 
 export function SiteHeader({ route }: { route: string }) {
   const nav = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLElement>(null);
+
+  /* The masthead height is content-driven — the section strip wraps onto its own row on a phone — so publish
+     the real number and let scroll-padding-top keep scrolled-to content clear of the pinned glass. */
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--site-header-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   /* A phone shows four of the eight sections. Bring the one you are on into the
      strip so the nav still tells you where you are. */
@@ -76,7 +90,7 @@ export function SiteHeader({ route }: { route: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-hairline backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--site-bg) 88%, transparent)" }}>
+      <header ref={bar} className="sticky top-0 z-30 border-b border-hairline backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--site-bg) 88%, transparent)" }}>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-[var(--space-4)] gap-y-2 px-[var(--space-3)] py-[var(--space-2)] sm:px-[var(--space-4)]">
           <Link to="/" className="flex items-center gap-[var(--space-2)]">
             <BrandMark className="h-10 w-10 sm:h-12 sm:w-12" />
