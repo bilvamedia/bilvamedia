@@ -46,7 +46,7 @@ export default function Ott() {
       <PageHeader
         kicker="ott desk"
         title="What's moving to a screen near you"
-        blurb="Twelve film wires plus three desks that cover streaming for a living, scanned for release language — a named service with a date, a drop, a season. Each hit is filed under the platform it mentions. It is a movement board, not a catalogue, so the links go to the article that broke it."
+        blurb="Twelve film wires plus three desks that cover streaming for a living, scanned for release language — a named service with a date, a drop, a season. Indian releases are printed first even when a foreign story is fresher, then the rest of the world. Each hit is filed under the platform it mentions. It is a movement board, not a catalogue, so the links go to the article that broke it."
         meta={data?.meta}
         onRefresh={refresh}
       />

@@ -312,6 +312,34 @@ function byNewest(a: { publishedAt: string }, b: { publishedAt: string }): numbe
   return Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0);
 }
 
+/* This is an Indian entertainment board: a Mumbai release story outranks a fresher foreign one, and the rest of
+   the world follows behind it, newest first. */
+const INDIAN_DESKS = new Set(["bollywood", "telugu", "tamil", "malayalam", "kannada", "hindi", "punjabi", "marathi", "bengali"]);
+
+function fromIndia(row: Record<string, unknown>): boolean {
+  return String(row.region ?? "").toLowerCase() === "india" || INDIAN_DESKS.has(String(row.industry ?? "").toLowerCase());
+}
+
+function byIndiaFirst(a: Record<string, unknown>, b: Record<string, unknown>): number {
+  return Number(fromIndia(b)) - Number(fromIndia(a)) || byNewest(a, b);
+}
+
+/* Putting every Indian row ahead of every foreign one buries the world desk below anything a reader scrolls to, so
+   the pool leads with Indian copy, prints the world block inside the same screen, then returns to Indian depth. */
+const INDIA_LEAD_ROWS = 16;
+const WORLD_BLOCK_ROWS = 8;
+
+function indiaFirstPool(rows: Record<string, unknown>[], limit: number): Record<string, unknown>[] {
+  const indian = rows.filter(fromIndia).sort(byNewest);
+  const world = rows.filter((row) => !fromIndia(row)).sort(byNewest);
+  return [
+    ...indian.slice(0, INDIA_LEAD_ROWS),
+    ...world.slice(0, WORLD_BLOCK_ROWS),
+    ...indian.slice(INDIA_LEAD_ROWS),
+    ...world.slice(WORLD_BLOCK_ROWS),
+  ].slice(0, limit);
+}
+
 async function buildNews(industry: string, poolSize = 150): Promise<Record<string, unknown>> {
   const feeds = industry && industry !== "all" ? NEWS_FEEDS.filter((f) => f.industry === industry) : NEWS_FEEDS;
   const settled = await Promise.allSettled(
@@ -332,7 +360,7 @@ async function buildNews(industry: string, poolSize = 150): Promise<Record<strin
     sources.push({ name: feed.name, industry: feed.industry, region: feed.region, status: "ok", count: parsed.length });
   });
   if (!live) throw new Error("all_feeds_failed");
-  const unique = dedupe(items).sort(byNewest).slice(0, poolSize);
+  const unique = indiaFirstPool(dedupe(items), poolSize);
   return {
     ok: true,
     action: "news",
@@ -469,7 +497,7 @@ async function buildWire(kind: "ott" | "reviews"): Promise<Record<string, unknow
     ? capPerSource(
         dedupe([...newsItems, ...stream.rows])
           .filter((item) => isOttMovement(wireValue(item), RELEASE_DESK_NAMES.has(String(item.source))))
-          .sort(byNewest),
+          .sort(byIndiaFirst),
         PER_SOURCE_ROWS,
       ).slice(0, 70)
     : newsItems.filter((item) => /\breview\b|\brevenue\b|box office|verdict|rating/i.test(String(item.title)));
