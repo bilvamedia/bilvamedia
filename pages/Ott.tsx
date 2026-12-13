@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { EmptyState, FilterChips, SearchField, SkeletonRows, StoryRow } from "@/components/bits";
 import { PageHeader } from "@/components/shell";
 import { loadWire } from "@/lib/api";
+import { PER_SOURCE_ROWS } from "@/lib/ott";
 import { useResource } from "@/lib/hooks";
 import { INDUSTRIES, INDUSTRY_LABEL, type IndustryFilter } from "@/pages/filters";
 
@@ -34,7 +35,7 @@ export default function Ott() {
   const grouped = useMemo(() => {
     const map = new Map<string, typeof rows>();
     for (const item of rows) {
-      const key = item.platform && item.platform !== "Unlisted" ? String(item.platform) : "Mentioned, platform unconfirmed";
+      const key = item.platform && item.platform !== "Unlisted" ? String(item.platform) : "Platform not named in the story";
       map.set(key, [...(map.get(key) ?? []), item]);
     }
     return [...map.entries()].sort((a, b) => b[1].length - a[1].length);
@@ -45,7 +46,7 @@ export default function Ott() {
       <PageHeader
         kicker="ott desk"
         title="What's moving to a screen near you"
-        blurb="The wire is scanned for release language — “OTT”, “now streaming”, a named platform — and each hit is filed under the service it mentions. It is a movement board, not a catalogue, so the links go to the article that broke it."
+        blurb="Twelve film wires plus three desks that cover streaming for a living, scanned for release language — a named service with a date, a drop, a season. Each hit is filed under the platform it mentions. It is a movement board, not a catalogue, so the links go to the article that broke it."
         meta={data?.meta}
         onRefresh={refresh}
       />
@@ -81,7 +82,26 @@ export default function Ott() {
       )}
 
       <div className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
-        <p className="kicker mb-[var(--space-2)]">platform tally this pass</p>
+        <p className="kicker mb-[var(--space-2)]">release desks this pass</p>
+        {data?.desks?.length ? (
+          <ul className="mb-[var(--space-2)] flex flex-wrap gap-[var(--space-2)]">
+            {data.desks.map((desk) => (
+              <li key={desk.name} className="pill">
+                {desk.name}
+                <span className="text-muted-foreground">{desk.status === "ok" ? `${desk.count} items` : desk.status}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="text-sm text-muted-foreground">
+          A story joins the board when the copy is about something reaching a screen — the word “OTT” or “web series”,
+          a named service next to a drop, premiere or release date, or a season number carried by release language.
+          A bare season number only counts when one of the release desks files it, because on a general film wire the
+          same phrase covers episode recaps and casting notes. Naming a service inside a policy spat or a casting
+          rumour is not movement, so those stories stay on the news desk. No single wire contributes more than{" "}
+          {PER_SOURCE_ROWS} rows to a pass, which is why the groups below read across platforms.
+        </p>
+        <p className="kicker mt-[var(--space-3)] mb-[var(--space-2)]">platform tally this pass</p>
         <ul className="flex flex-wrap gap-[var(--space-2)]">
           {platforms.map(([name, count]) => (
             <li key={name}>

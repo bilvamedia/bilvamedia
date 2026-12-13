@@ -55,5 +55,6 @@ export type Source = {
 };
 
 export type NewsResult = { meta: Meta; sources: Source[]; items: Story[] };
-export type WireResult = { meta: Meta; items: Story[] };
+export type WireDesk = { name: string; status: string; count: number };
+export type WireResult = { meta: Meta; items: Story[]; desks: WireDesk[] };
 export type YouTubeResult = { meta: Meta; channels: Channel[]; videos: Video[] };

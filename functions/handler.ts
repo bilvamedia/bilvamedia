@@ -1,4 +1,5 @@
 import { isRelevantVideo, isUnsafeEditorial, isUnsafeVideo, safeStoryImage } from "../lib/editorial.ts";
+import { PER_SOURCE_ROWS, RELEASE_DESK_NAMES, detectPlatform, isOttMovement, OTT_FEEDS } from "../lib/ott.ts";
 import { reviewScoreFromHtml } from "../lib/review-score.ts";
 
 type Feed = {
@@ -148,7 +149,7 @@ function cleanSummary(input: string): string {
 }
 
 const POLITICAL_CORE =
-  /\b(?:ruling party|opposition party|party president|chief minister|deputy chief|minister (?:of|for) (?:home|defence|defense|finance|information|external affairs)|cabinet (?:minister|meeting|reshuffle)|bjp|ysrcp|ysr cp|tdp|trs|brs|aimim|shiv sena|ncp|jdp|dmk|aiadmk|congress|rajya sabha|lok sabha|vidhan sabha|state assembly|assembly constituency|parishad|panchayat|zptc|mptc|sptc|bypoll|by-election|ballot|vote bank|exit poll|opinion poll|election commission|delimitation|no-confidence|nasha mukt bharat|anti[-\s]drug (?:campaign|walk|awareness)|donald trump|trump administration|white house|state department|mallikarjun|amit shah|rahul gandhi|narendra modi|nara lokesh|g kishan reddy|kishan reddy|n ramchander rao|ramchander rao|revanth reddy|chandrababu naidu|jagan mohan reddy)\b/i;
+  /\b(?:ruling party|opposition party|party president|chief minister|deputy chief|minister (?:of|for) (?:home|defence|defense|finance|information|external affairs)|cabinet (?:minister|meeting|reshuffle)|bjp|ysrcp|ysr cp|tdp|trs|brs|aimim|shiv sena|ncp|jdp|dmk|aiadmk|congress|rajya sabha|lok sabha|vidhan sabha|state assembly|assembly constituency|parishad|zptc|mptc|sptc|bypoll|by-election|ballot|vote bank|exit poll|opinion poll|election commission|delimitation|no-confidence|nasha mukt bharat|anti[-\s]drug (?:campaign|walk|awareness)|donald trump|trump administration|white house|state department|mallikarjun|amit shah|rahul gandhi|narendra modi|nara lokesh|g kishan reddy|kishan reddy|n ramchander rao|ramchander rao|revanth reddy|chandrababu naidu|jagan mohan reddy)\b/i;
 
 const POLITICAL_TELUGU =
   /(?:ఎన్నిక|రాజకీయ|మంత్రి|పరిషత్|శాసనసభ|లోకసభ|రాజ్యసభ|తెలుగుదేశం|వైసీపీ|బీజేపీ|కాంగ్రెస్|ఓటు|ఓట్లు|అభ్యర్థి|ప్రచారం|ఎమ్మెల్యే|ఎంపీ|కూటమి)/;
@@ -156,8 +157,10 @@ const POLITICAL_TELUGU =
 const POLITICAL_HINDI =
   /(?:चुनाव|राजनीति|मंत्री|विधान सभा|लोकसभा|राज्यसभा|भाजपा|कांग्रेस|मतदान|एमएलए|सांसद)/;
 
+/* "Panchayat" names a village council and one of India's biggest streaming series, so it is weighed with the
+   surrounding copy instead of treated as proof of politics the way a party name is. */
 const POLITICAL_SOFT =
-  /\b(?:political|politicians?|politics|election|electoral|ministers?|mla|governor|senator|senate|parliament|member of parliament|government|alliance|voting|constituency)\b/i;
+  /\b(?:political|politicians?|politics|election|electoral|ministers?|mla|governor|senator|senate|parliament|member of parliament|government|alliance|voting|constituency|panchayat)\b/i;
 
 const SHOWBIZ =
   /\b(?:film|films|movie|movies|cinema|box office|trailer|teaser|song|songs|singer|singing|audio|album|review|reviews|actor|actors|actress|hero|heroine|director|producer|ott|web series|television|award|awards|star|stars|celebrity|entertainment|chamber|censor|cbfc|release|releasing|premiere|shoot|casting|screening|screen|festival|remake|sequence|music)\b/i;
@@ -342,25 +345,6 @@ async function buildNews(industry: string, poolSize = 150): Promise<Record<strin
   };
 }
 
-const PLATFORMS: { name: string; test: RegExp }[] = [
-  { name: "Netflix", test: /netflix/i },
-  { name: "Prime Video", test: /prime video|amazon prime/i },
-  { name: "JioHotstar", test: /jiohotstar|hotstar/i },
-  { name: "Aha", test: /\baha\b|aha originals/i },
-  { name: "Sun NXT", test: /sun nxt/i },
-  { name: "ZEE5", test: /zee\s?5/i },
-  { name: "Sony LIV", test: /sony liv|lionsbite/i },
-  { name: "Disney+ Hotstar", test: /disney\+/i },
-  { name: "YouTube Premiere", test: /youtube (premiere|release|direct)/i },
-];
-
-const OTT_TEST = /\b(ott|netflix|prime video|hotstar|jiohotstar|sun nxt|zee5|zee 5|sony liv|disney\+|digital premiere|direct to ott|now streaming|releasing on)\b|\baha\b\s*(?:ott|exclusive|release)/i;
-
-function detectPlatform(text: string): string {
-  for (const platform of PLATFORMS) if (platform.test.test(text)) return platform.name;
-  return "Unlisted";
-}
-
 const GRADE_STEPS: Record<string, number> = {
   "A+": 5, A: 4.5, "A-": 4, "B+": 3.5, B: 3, "B-": 2.5, "C+": 2, C: 1.5, "C-": 1, "D+": 0.5, D: 0.5, F: 0,
 };
@@ -442,13 +426,54 @@ async function fillPageScores(rows: Record<string, unknown>[]): Promise<number> 
   return filled;
 }
 
+/* Read only for the OTT board: the general news pool keeps its twelve wires and its source count, while the
+   streaming desks contribute release copy the film wires would never carry. */
+async function buildStreamRows(): Promise<{ rows: Record<string, unknown>[]; desks: Record<string, unknown>[] }> {
+  const settled = await Promise.allSettled(
+    OTT_FEEDS.map(async (feed) => ({ feed, xml: await fetchText(feed.url) })),
+  );
+  const rows: Record<string, unknown>[] = [];
+  const desks: Record<string, unknown>[] = [];
+  settled.forEach((result, index) => {
+    const feed = OTT_FEEDS[index];
+    if (result.status !== "fulfilled") {
+      desks.push({ name: feed.name, status: "error", count: 0 });
+      return;
+    }
+    const parsed = parseFeed(feed, result.value.xml)
+      .filter((row) => recentIso(String(row.publishedAt)))
+      .sort(byNewest)
+      .slice(0, 40);
+    rows.push(...parsed);
+    desks.push({ name: feed.name, status: "ok", count: parsed.length });
+  });
+  return { rows, desks };
+}
+
+function capPerSource(rows: Record<string, unknown>[], limit: number): Record<string, unknown>[] {
+  const filed = new Map<string, number>();
+  return rows.filter((row) => {
+    const name = String(row.source ?? "unknown");
+    const count = filed.get(name) ?? 0;
+    if (count >= limit) return false;
+    filed.set(name, count + 1);
+    return true;
+  });
+}
+
 async function buildWire(kind: "ott" | "reviews"): Promise<Record<string, unknown>> {
   const { payload } = await getPayload("news:all", NEWS_TTL_MS, () => buildNews("all", 400));
-  const items = (payload.items as Record<string, unknown>[]) ?? [];
+  const newsItems = (payload.items as Record<string, unknown>[]) ?? [];
+  const stream = kind === "ott" ? await buildStreamRows() : { rows: [] as Record<string, unknown>[], desks: [] };
   const picked = kind === "ott"
-    ? items.filter((item) => OTT_TEST.test(wireValue(item)))
-    : items.filter((item) => /\breview\b|\brevenue\b|box office|verdict|rating/i.test(String(item.title)));
-  const rows = picked.slice(0, 70).map((item) => {
+    ? capPerSource(
+        dedupe([...newsItems, ...stream.rows])
+          .filter((item) => isOttMovement(wireValue(item), RELEASE_DESK_NAMES.has(String(item.source))))
+          .sort(byNewest),
+        PER_SOURCE_ROWS,
+      ).slice(0, 70)
+    : newsItems.filter((item) => /\breview\b|\brevenue\b|box office|verdict|rating/i.test(String(item.title)));
+  const rows = picked.map((item) => {
     const value = wireValue(item);
     const isReview = kind === "reviews" ? /\breview\b|\breview:\b|verdict/i.test(String(item.title)) : undefined;
     const base = {
@@ -467,6 +492,7 @@ async function buildWire(kind: "ott" | "reviews"): Promise<Record<string, unknow
     action: kind,
     generatedAt: new Date().toISOString(),
     pageScores,
+    desks: stream.desks,
     liveSources: payload.liveSources,
     totalSources: payload.totalSources,
     sources: payload.sources,

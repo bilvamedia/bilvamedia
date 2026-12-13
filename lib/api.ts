@@ -1,6 +1,7 @@
 import { SNAPSHOT } from "@/data/snapshot";
 import { isRelevantVideo, isUnsafeStory, isUnsafeVideo, safeStoryImage } from "./editorial";
-import type { Channel, Meta, NewsResult, Source, Story, Video, WireResult, YouTubeResult } from "./types";
+import { OTT_FEEDS } from "./ott";
+import type { Channel, Meta, NewsResult, Source, Story, Video, WireDesk, WireResult, YouTubeResult } from "./types";
 
 const ENDPOINT = "/functions/v1/app";
 const inflight = new Map<string, Promise<Record<string, unknown>>>();
@@ -124,12 +125,13 @@ export async function loadWire(kind: "ott" | "reviews"): Promise<WireResult> {
     const payload = await request(`action=${kind}`);
     const items = safeStories(asArray<Record<string, unknown>>(payload.items));
     if (!items.length) throw new Error("empty_payload");
-    return { meta: metaOf(payload, false), items };
+    return { meta: metaOf(payload, false), items, desks: asArray<WireDesk>(payload.desks) };
   } catch {
     const rows = kind === "ott" ? SNAPSHOT.wireNews : SNAPSHOT.reviewNews;
     return {
       meta: metaOf({ generatedAt: SNAPSHOT.capturedAt, liveSources: 0, totalSources: SNAPSHOT.sources.length }, true),
       items: safeStories(rows),
+      desks: kind === "ott" ? OTT_FEEDS.map((feed) => ({ name: feed.name, status: "snapshot", count: 0 })) : [],
     };
   }
 }
