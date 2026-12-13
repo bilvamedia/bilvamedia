@@ -239,3 +239,15 @@ test("client rejects unsafe videos even if a stale endpoint returns them", async
   const result = await withFetch(async () => Response.json({ ok: true, generatedAt: published, videos: rows, channels: [] }), () => loadYouTube("all"));
   assert.deepEqual(result.videos.map((video) => video.title), safeVideos.map(([, title]) => title));
 });
+
+test("filed numbers lead the verdict list and unscored reviews keep their newest-first order", async () => {
+  const { rankVerdicts } = await vite.ssrLoadModule("/lib/format.ts");
+  const rows = [
+    { id: "a", score: 0 },
+    { id: "b", score: 3.5 },
+    { id: "c" },
+    { id: "d", score: 2 },
+  ];
+  assert.deepEqual(rankVerdicts(rows).map((row) => row.id), ["b", "d", "a", "c"]);
+  assert.deepEqual(rows.map((row) => row.id), ["a", "b", "c", "d"], "the caller's order is left intact");
+});

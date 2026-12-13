@@ -311,22 +311,27 @@ export function StoryCard({ item }: { item: Story }) {
 }
 
 export function ScoreDial({ score }: { score: number }) {
-  const filled = score > 0;
+  /* A dash inside a dial-shaped slot reads as a widget that failed to load. Most desks write the verdict in
+     prose, so the missing number is the normal state and gets a plain statement instead of an empty circle. */
+  if (!(score > 0)) {
+    return (
+      <p className="w-fit shrink-0 self-start whitespace-nowrap rounded-full border border-dashed border-[color:var(--hairline)] px-2 py-1 text-[0.7rem] text-muted-foreground">
+        no number filed
+      </p>
+    );
+  }
   return (
     <div className="flex items-center gap-2">
       <div
         className="flex size-11 shrink-0 items-center justify-center rounded-full font-display text-lg"
-        style={{
-          border: `2px solid ${filled ? "var(--site-accent)" : "var(--hairline)"}`,
-          color: filled ? "var(--site-accent-text)" : "var(--site-muted)",
-        }}
+        style={{ border: "2px solid var(--site-accent)", color: "var(--site-accent-text)" }}
         aria-hidden
       >
-        {filled ? score.toFixed(1) : "—"}
+        {score.toFixed(1)}
       </div>
       <div className="text-xs text-muted-foreground">
-        <p className="font-display uppercase tracking-[0.1em] text-foreground/85">{filled ? verdict(score) : "unscored"}</p>
-        <p>{filled ? "out of 5" : "wire did not file a number"}</p>
+        <p className="font-display uppercase tracking-[0.1em] text-foreground/85">{verdict(score)}</p>
+        <p>out of 5</p>
       </div>
     </div>
   );

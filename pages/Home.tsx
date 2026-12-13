@@ -4,7 +4,7 @@ import { CurtainBand, FilmStrip, SunDisc } from "@/components/illustrations";
 import { PageHeader } from "@/components/shell";
 import { COLLECTIONS } from "@/data/collections";
 import { loadNews, loadWire, loadYouTube } from "@/lib/api";
-import { ageHours, industryLabel, perDay, timeAgo, views } from "@/lib/format";
+import { ageHours, industryLabel, perDay, rankVerdicts, timeAgo, views } from "@/lib/format";
 import { useResource } from "@/lib/hooks";
 import { Link } from "@/lib/router";
 import type { NewsResult, Video } from "@/lib/types";
@@ -39,7 +39,7 @@ export default function Home({ refreshSignal }: Props) {
   const rising = [...songs].sort(bySpeed).slice(0, 6);
   const maxSongViews = Math.max(1, ...songs.map((video) => video.views));
 
-  const verdicts = (reviews.data?.items ?? []).filter((item) => item.isReview).slice(0, 3);
+  const verdicts = rankVerdicts((reviews.data?.items ?? []).filter((item) => item.isReview)).slice(0, 3);
   const platformRows = (ott.data?.items ?? []).slice(0, 5);
   const channels = youtube.data?.channels ?? [];
   const maxChannelViews = Math.max(1, ...channels.map((channel) => channel.views));
@@ -93,24 +93,32 @@ export default function Home({ refreshSignal }: Props) {
               hint={rising[0]?.channelName ?? "no ranking yet"}
             />
           </div>
-          <Panel title="Review wire" kicker="verdicts filed today" action={<SeeMore to="/reviews" label="all reviews" />}>
+          <Panel title="Review wire" kicker="filed numbers first" action={<SeeMore to="/reviews" label="all reviews" />}>
             {verdicts.length ? (
-              <ul className="flex flex-col gap-[var(--space-3)]">
-                {verdicts.map((item) => (
-                  <li key={item.id} className="border-b border-hairline pb-[var(--space-2)] last:border-0">
-                    <p className="text-xs text-muted-foreground">
-                      {item.source} · {timeAgo(item.publishedAt)}
-                    </p>
-                    <p className="text-base font-semibold">{item.film || item.title}</p>
-                    <div className="mt-2">
-                      <ScoreDial score={item.score ?? 0} />
-                    </div>
-                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-[color:var(--site-accent-text)]">
-                      Read the review
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="flex flex-col gap-[var(--space-3)]">
+                  {verdicts.map((item) => (
+                    <li key={item.id} className="border-b border-hairline pb-[var(--space-2)] last:border-0">
+                      <p className="text-xs text-muted-foreground">
+                        {item.source} · {timeAgo(item.publishedAt)}
+                      </p>
+                      <p className="text-base font-semibold">{item.film || item.title}</p>
+                      <div className="mt-2">
+                        <ScoreDial score={item.score ?? 0} />
+                      </div>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-[color:var(--site-accent-text)]">
+                        Read the review
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {!verdicts.some((item) => (item.score ?? 0) > 0) ? (
+                  <p className="mt-[var(--space-2)] text-xs text-muted-foreground">
+                    These desks publish the verdict as prose and file no number, so the review itself is the rating. We show the
+                    piece rather than inventing a score.
+                  </p>
+                ) : null}
+              </>
             ) : (
               <EmptyState title="No verdicts yet" hint="Review wires update when the desks publish." />
             )}

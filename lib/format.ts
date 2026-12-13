@@ -45,6 +45,13 @@ export function verdict(score: number): string {
   return "No score filed";
 }
 
+/** Most review desks now write the verdict in prose and file no number, so a row that carries one has to
+    surface above the dashes instead of losing the top of the panel to recency alone. Sort is stable, so the
+    newest-first order the wire already gave us survives inside each group. */
+export function rankVerdicts<T extends { score?: number }>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+}
+
 export function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }

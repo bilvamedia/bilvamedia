@@ -3,7 +3,7 @@ import { EmptyState, FilterChips, ScoreDial, SearchField, SkeletonRows, StatTile
 import { PageHeader } from "@/components/shell";
 import { loadWire } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
-import { industryLabel, timeAgo } from "@/lib/format";
+import { industryLabel, rankVerdicts, timeAgo } from "@/lib/format";
 import { INDUSTRIES, INDUSTRY_LABEL, type IndustryFilter } from "@/pages/filters";
 
 export default function Reviews() {
@@ -16,7 +16,7 @@ export default function Reviews() {
     const all = (data?.items ?? []).filter((item) => industry === "all" || item.industry === industry);
     const needle = query.trim().toLowerCase();
     const pool = needle ? all.filter((item) => `${item.title} ${item.film} ${item.summary}`.toLowerCase().includes(needle)) : all;
-    return tab === "verdicts" ? pool.filter((item) => item.isReview) : pool.filter((item) => !item.isReview);
+    return tab === "verdicts" ? rankVerdicts(pool.filter((item) => item.isReview)) : pool.filter((item) => !item.isReview);
   }, [data, industry, tab, query]);
 
   const scored = (data?.items ?? []).filter((item) => (item.score ?? 0) > 0);
@@ -107,9 +107,9 @@ export default function Reviews() {
         <p className="kicker mb-2">how the number is read</p>
         <p className="text-sm text-muted-foreground">
           Scores are parsed straight out of the publisher's headline or summary — "3/5", "2.75/5", "rating 2", "grade: B+" — and
-          normalised to five. Out of ten is halved, a letter grade maps to its own step. If a review publishes no number the dial shows
-          a dash rather than an invented average, and most desks now write their verdict in prose, so a dash is the normal state of the
-          wire rather than a gap in it.
+          normalised to five. Out of ten is halved, a letter grade maps to its own step. Rows that carry a filed number lead the
+          list; a review that publishes no number stays in the desk with a "no number filed" note, because most desks now write the
+          verdict in prose and the piece itself is the rating. Takeok never fills the gap with an invented average.
         </p>
         <div className="mt-[var(--space-3)] border-t border-hairline pt-[var(--space-2)]">
           <p className="kicker mb-2">latest from the same wires</p>
