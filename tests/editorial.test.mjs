@@ -116,8 +116,8 @@ const unsafeVideos = [
   ["reviewPanic", "Project Alpha review: disturbing violence", "A gory climax and intense panic."],
 ];
 
-function channelEntry([videoId, title, description]) {
-  return `<entry><yt:videoId>${videoId}</yt:videoId><media:title>${escapeXml(title)}</media:title><media:description><![CDATA[${description}]]></media:description><link rel="alternate" href="https://www.youtube.com/watch?v=${videoId}" /><media:statistics views="1000" /><media:thumbnail url="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" /><published>${published}</published></entry>`;
+function channelEntry([videoId, title, description, at]) {
+  return `<entry><yt:videoId>${videoId}</yt:videoId><media:title>${escapeXml(title)}</media:title><media:description><![CDATA[${description}]]></media:description><link rel="alternate" href="https://www.youtube.com/watch?v=${videoId}" /><media:statistics views="1000" /><media:thumbnail url="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" /><published>${at ?? published}</published></entry>`;
 }
 
 function channelFeed(entries) {
@@ -131,6 +131,17 @@ test("trailer desk drops unrelated uploads from official channels", async () => 
   ]);
   const { payload } = await withFetch(async () => new Response(xml), () => request("youtube", "&kind=trailers"));
   assert.deepEqual(payload.videos.map((video) => video.title), ["Project Alpha | Official Trailer"]);
+});
+
+test("a channel row carries the newest upload, not the oldest one in the feed", async () => {
+  const xml = channelFeed([
+    ["alphaSong01", "Project Alpha | Full Song", "The melody runs under the credits.", "2026-11-01T10:00:00.000Z"],
+    ["alphaSong02", "Project Alpha | Title Track", "The single that opens the film.", "2026-12-10T10:00:00.000Z"],
+  ]);
+  const { payload } = await withFetch(async () => new Response(xml), () => request("youtube", "&kind=songs"));
+  const row = payload.channels.find((channel) => channel.name === "T-Series");
+  assert.ok(row, "the music desk reads the fixture channels");
+  assert.equal(row.latestAt, "2026-12-10T10:00:00.000Z");
 });
 
 test("YouTube parser keeps safe videos and drops photo-bait, adult, crime and distress videos", async () => {

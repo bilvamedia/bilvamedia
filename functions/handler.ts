@@ -456,7 +456,7 @@ async function buildYouTube(kind: string): Promise<Record<string, unknown>> {
       status: "ok",
       videoCount: parsed.length,
       views: parsed.reduce((sum, row) => sum + Number(row.views), 0),
-      latestAt: parsed.map((row) => String(row.publishedAt)).sort().at(0) ?? "",
+      latestAt: parsed.map((row) => String(row.publishedAt)).sort().at(-1) ?? "",
     });
   });
   if (!live) throw new Error("all_channels_failed");
