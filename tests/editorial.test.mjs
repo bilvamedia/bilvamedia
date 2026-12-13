@@ -70,14 +70,27 @@ test("news parser removes gallery, adult, crime and distress copy while keeping 
   assert.deepEqual(payload.items.map((item) => item.title), safeStories.map(([title]) => title));
 });
 
-test("news images are limited to cinema posters, trailers and teasers", async () => {
+test("news images follow the story's safety, not whether the headline says trailer", async () => {
   const xml = rss(safeStories);
   const { payload } = await withFetch(async () => new Response(xml), () => request("news", "&industry=bollywood"));
   const images = Object.fromEntries(payload.items.map((item) => [item.title, item.image]));
   assert.equal(images["Official trailer: Project Alpha"], "https://images.test/alpha-trailer.jpg");
   assert.equal(images["Project Alpha poster unveiled"], "https://images.test/alpha-poster.jpg");
-  assert.equal(images["Project Alpha movie review"], "");
-  assert.equal(images["Actress wins award for independent film"], "");
+  assert.equal(images["Project Alpha movie review"], "https://images.test/review-photo.jpg");
+  assert.equal(images["Actress wins award for independent film"], "https://images.test/award-photo.jpg");
+});
+
+test("a gallery-hosted image is stripped even when the headline itself is safe", async () => {
+  const xml = rss([
+    ["Project Alpha director on the craft of the final act", "A conversation about editing, sound and the last twenty minutes.", "https://example.com/craft", "https://gallery.example.com/alpha-craft.jpg"],
+    ["Project Alpha music launch", "The album dropped with a live concert.", "https://example.com/music", "https://images.test/alpha-photoshoot-portrait.jpg"],
+  ]);
+  const { payload } = await withFetch(async () => new Response(xml), () => request("news", "&industry=hollywood"));
+  assert.deepEqual(payload.items.map((item) => item.title), [
+    "Project Alpha director on the craft of the final act",
+    "Project Alpha music launch",
+  ]);
+  assert.deepEqual(payload.items.map((item) => item.image), ["", ""]);
 });
 
 test("OTT and review wires inherit the safe news policy", async () => {
@@ -155,7 +168,7 @@ test("snapshot fallback applies the same safe editorial policy to news", async (
   assert.equal(result.meta.snapshot, true);
   assert.ok(result.items.length > 0);
   assert.ok(!result.items.some((item) => /\b(?:gallery|latest photos|new photos|glamorous|sexy|accident|arrested|hospitalised|stampede|spotted|candids?|paparazzi|anxiety|panic|gory|graphic violence)\b/i.test(`${item.title} ${item.summary}`)));
-  assert.ok(result.items.every((item) => !item.image || /poster|trailer|teaser/i.test(`${item.title} ${item.summary}`)));
+  assert.ok(result.items.every((item) => !item.image || !/(?:gallery|galleries|slidesh?|photoshoot|photo-|paparazzi)/i.test(item.image)));
 });
 
 test("snapshot fallback applies the same safe editorial policy to OTT and reviews", async () => {

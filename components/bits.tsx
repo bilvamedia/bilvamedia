@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, Play, RefreshCw, Search, X } from "lucide-react";
 import { InkEmpty, CurtainBand } from "@/components/illustrations";
 import { Input } from "@/components/ui/input";
@@ -175,7 +175,11 @@ function Thumb({
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className={`frame filmstrip ${className}`} aria-hidden>
+      <div
+        className={`frame mono-strip illo-grain relative overflow-hidden ${className}`}
+        style={{ "--mono-ink": edge } as CSSProperties}
+        aria-hidden
+      >
         <span className="frame-edge" style={{ background: edge }} />
         <span className="poster-mono">{(initial.trim().charAt(0) || "T").toUpperCase()}</span>
       </div>

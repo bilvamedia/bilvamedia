@@ -1,7 +1,7 @@
-// News desk capture of the live wires on 2026-12-13T00:36:18.567Z. The trailer and OTT video
+// News desk capture of the live wires on 2026-12-13T07:21:48.296Z. The trailer and OTT video
 // fallback was captured on 2026-12-13T00:36:19.585Z; the UI labels snapshots instead of live reads.
 export const SNAPSHOT = {
-  "capturedAt": "2026-12-13T00:36:18.567Z",
+  "capturedAt": "2026-12-13T07:21:48.296Z",
   "videoCapturedAt": "2026-12-13T00:36:19.585Z",
   "sources": [
     {
@@ -9,7 +9,7 @@ export const SNAPSHOT = {
       "i": "telugu",
       "k": "India",
       "st": "ok",
-      "c": 12
+      "c": 15
     },
     {
       "n": "Anime News Network",
@@ -23,14 +23,14 @@ export const SNAPSHOT = {
       "i": "bollywood",
       "k": "India",
       "st": "ok",
-      "c": 7
+      "c": 10
     },
     {
       "n": "Deadline",
       "i": "hollywood",
       "k": "Global",
       "st": "ok",
-      "c": 8
+      "c": 7
     },
     {
       "n": "Hollywood Reporter",
@@ -72,7 +72,7 @@ export const SNAPSHOT = {
       "i": "korean",
       "k": "South Korea",
       "st": "ok",
-      "c": 46
+      "c": 51
     },
     {
       "n": "Telugu360",
@@ -86,10 +86,460 @@ export const SNAPSHOT = {
       "i": "hollywood",
       "k": "Global",
       "st": "ok",
-      "c": 8
+      "c": 6
     }
   ],
   "news": [
+    {
+      "t": "Sriram Raghavan wanted to adapt the novel that became the 8-Oscar-winning Slumdog Millionaire: “The story had the potential to be another Amar Akbar Anthony”",
+      "u": "https://www.bollywoodhungama.com/news/features/sriram-raghavan-wanted-to-adapt-the-novel-that-became-the-8-oscar-winning-slumdog-millionaire-the-story-had-the-potential-to-be-another-amar-akbar-anthony/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T07:00:34.000Z",
+      "x": "Sriram Raghavan, in a conversation with Komal Nahta, made a fascinating revelation about how he once wanted to adapt an international bestseller into a Hindi film. However, the rights to the novel had already been sold, and it eventually…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Sriram-Raghavan-wanted-to-adapt-the-novel-that-became-the-8-Oscar-winning-Slumdog-Millionaire-The-story-had-the-potential-to-be-another-Amar-Akbar-Anthony.jpeg"
+    },
+    {
+      "t": "NBK’s Dada fever rocks the Nation!",
+      "u": "https://www.telugu360.com/nbks-dada-fever-rocks-the-nation/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T06:52:08.000Z",
+      "x": "Nandamuri Balakrishna and blockbuster director Gopichandh Malineni after Veera Simha Reddy, reunited for the upcoming action entertainer Dada. The high-octane film has been among IMDb’s list of India’s Most Anticipated Upcoming Films. The…",
+      "p": ""
+    },
+    {
+      "t": "Video : Bunny Vas About Idupu Kayitham | డైరెక్టర్ 5 గంటల ఫుటేజ్ ఇచ్చారా..? Priyadarshi | Naga Durga",
+      "u": "https://www.telugu360.com/video-bunny-vas-about-idupu-kayitham-%e0%b0%a1%e0%b1%88%e0%b0%b0%e0%b1%86%e0%b0%95%e0%b1%8d%e0%b0%9f%e0%b0%b0%e0%b1%8d-5-%e0%b0%97%e0%b0%82%e0%b0%9f%e0%b0%b2-%e0%b0%ab%e0%b1%81%e0%b0%9f%e0%b1%87/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T06:52:06.000Z",
+      "x": "Video : Bunny Vas About Idupu Kayitham | డైరెక్టర్ 5 గంటల ఫుటేజ్ ఇచ్చారా..? Priyadarshi | Naga Durga appeared first on Telugu360 .",
+      "p": ""
+    },
+    {
+      "t": "GOT7’s Park Jinyoung Named Audi Brand Ambassador",
+      "u": "https://www.soompi.com/article/1896685wpp/got7s-park-jinyoung-named-audi-brand-ambassador",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T06:47:26.000Z",
+      "x": "GOT7’s Park Jinyoung is the new face of Audi! This week, Audi Korea announced that Park Jinyoung, who recently starred in the hit drama “100 Days of Deception,” had been appointed a brand ambassador for the luxury automobile manufacturer.…",
+      "p": ""
+    },
+    {
+      "t": "Ramayana Day 39 advance booking: Ranbir Kapoor epic crosses Rs. 1 crore for its sixth Sunday",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/ramayana-day-39-advance-booking-ranbir-kapoor-epic-crosses-rs-1-crore-for-its-sixth-sunday/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T06:45:57.000Z",
+      "x": "Ramayana – Part I crossed Rs. 1.04 crores in nationwide advance bookings for Sunday, December 13. The film had sold 35,562 tickets across 2,637 shows as of 7:30 AM IST on Saturday, December 12. Bengaluru led the city chart with Rs. 19.61…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Ramayana-Day-39-advance-booking.jpg"
+    },
+    {
+      "t": "January 12 Vidudala Special: Venky oozes festive charm",
+      "u": "https://www.telugu360.com/january-12-vidudala-special-venky-oozes-festive-charm/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T06:29:44.000Z",
+      "x": "​Victory Venkatesh, Nandamuri Kalyanram are coming together for the first time for, January 12 Vidudala. Hit machine and blockbuster director Anil Ravipudi is directing the festival family entertainer, produced by Sahu Garapati and…",
+      "p": ""
+    },
+    {
+      "t": "Allu Arjun in plans to bring unique IMAX screens to India",
+      "u": "https://www.123telugu.com/mnews/allu-arjun-in-plans-to-bring-unique-imax-screens-to-india-avd.html",
+      "s": "123Telugu",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T06:25:48.000Z",
+      "x": "Allu Arjun is reportedly exploring plans to bring two to three unique IMAX screens to India. According to the latest buzz, the… The post Allu Arjun in plans to bring unique IMAX screens to India first appeared on Latest Telugu cinema news |…",
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/11/allu-arjun-1.webp"
+    },
+    {
+      "t": "Mick Jagger Joins Robert De Niro on ‘SNL’ for Virgin Mary Sketch",
+      "u": "https://www.hollywoodreporter.com/tv/tv-news/mick-jagger-robert-de-niro-snl-virgin-mary-sketch-1236775535/",
+      "s": "Hollywood Reporter",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T06:25:48.000Z",
+      "x": "The Grammy winner portrayed Mary's mother.",
+      "p": ""
+    },
+    {
+      "t": "‘SNL’ Pays Tribute To Stephen DeMaria, Show’s 50-Year Carpenter & Foreman",
+      "u": "https://deadline.com/2026/12/snl-pays-tribute-50-year-carpenter-foreman-stephen-demaria-1237249064/",
+      "s": "Deadline",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T06:24:41.000Z",
+      "x": "This weekend, the Saturday Night Live family is mourning the death of a day-one member of the NBC sketch comedy show’s crew. Saturday’s episode featured a title card in tribute to Stephen “Demo” DeMaria, the show’s carpenter and foreman…",
+      "p": "https://deadline.com/wp-content/uploads/2026/12/Screenshot-2026-12-12-at-10.01.45-PM.png"
+    },
+    {
+      "t": "“Oh! My Guard” Stars Say Goodbye + Thank Viewers Ahead Of Tonight’s Finale",
+      "u": "https://www.soompi.com/article/1896677wpp/oh-my-guard-stars-say-goodbye-thank-viewers-ahead-of-tonights-finale",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T06:19:35.000Z",
+      "x": "The stars of “Oh! My Guard” have shared their final farewells ahead of tonight’s series finale! “Oh! My Guard” is a romance drama that tells the unpredictable love story of Uhm Tae Bong (CNBLUE’s Jung Yong Hwa), an A-list actor with a fatal…",
+      "p": ""
+    },
+    {
+      "t": "Shah Rukh Khan goes ALL OUT for King; personally meets overseas distributors in Dubai; distributors promise the best possible release for his Christmas biggie amid Avengers:…",
+      "u": "https://www.bollywoodhungama.com/news/bollywood/shah-rukh-khan-goes-all-out-for-king-personally-meets-overseas-distributors-in-dubai-distributors-promise-the-best-possible-release-for-his-christmas-biggie-amid-avengers-doomsday-competition/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T06:16:03.000Z",
+      "x": "With just 11 days to go for the release of the Shah Rukh Khan-starrer King, the excitement is gradually building up. Amid the growing buzz, it has come to light that SRK recently held a special meeting with overseas distributors. As per a…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Shah-Rukh-Khan-goes-ALL-OUT-for-King-personally-meets-overseas-distributors-in-Dubai-distributors-promise-the-best-possible-release-for-his-Christmas-biggie-amid-Avengers-Doomsday-.jpeg"
+    },
+    {
+      "t": "Maatrubhumi Day 10 advance booking: Salman Khan starrer crosses Rs. 30 lakhs for Sunday; Mumbai narrowly leads",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/maatrubhumi-day-10-advance-booking-salman-khan-starrer-crosses-rs-30-lakhs-for-sunday-mumbai-narrowly-leads/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T06:15:17.000Z",
+      "x": "Salman Khan’s Maatrubhumi registered Rs. 30.17 lakhs in advance bookings for Sunday, December 13. The film had sold 15,362 tickets across 3,290 shows nationwide as of 7:30 am IST on Saturday, December 12. Mumbai led a close city race with…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Maatrubhumi-Day-10-advance-booking.jpg"
+    },
+    {
+      "t": "Sriram Raghavan opens up on his battle with stammering; reveals how Vikram Bhatt came to his rescue on the sets of Mukul Anand’s Aitbaar: “Now, I am laughing but then I was…",
+      "u": "https://www.bollywoodhungama.com/news/features/sriram-raghavan-opens-up-on-his-battle-with-stammering-reveals-how-vikram-bhatt-came-to-his-rescue-on-the-sets-of-mukul-anands-aitbaar-now-i-am-laughing-but-then-i-was-traumatized/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T06:12:54.000Z",
+      "x": "Sriram Raghavan, in a conversation with Komal Nahta, spoke about his early days in the film industry and the challenges he faced due to his stammering. The acclaimed filmmaker also revealed how, over time, he managed to largely overcome his…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Sriram-Raghavan-opens-up-on-his-battle-with-stammering-reveals-how-Vikram-Bhatt-came-to-his-rescue-on-the-sets-of-Mukul-Anands-Aitbaar-Now-I-am-laughing-but-then-I-was-traumatized.jpeg"
+    },
+    {
+      "t": "Mick Jagger Dons Drag in Shock ‘SNL’ Cameo as the Virgin Mary’s Mother",
+      "u": "https://variety.com/2026/tv/news/mick-jagger-virgin-mary-mother-snl-christmas-sketch-1236973313/",
+      "s": "Variety",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T06:02:44.000Z",
+      "x": "Mick Jagger made a special appearance (in drag) on this week’s “Saturday Night Live,” playing none other than the mother of the Virgin Mary. Jagger and this week’s host, Robert De Niro, played Mary’s parents, who come to visit Mary (Ashley…",
+      "p": "https://variety.com/wp-content/uploads/2026/12/Screenshot-2026-12-13-at-12.57.05-AM.png"
+    },
+    {
+      "t": "Eetha Day 10 advance booking: Shraddha Kapoor starrer reaches Rs. 1.62 crores for Sunday",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/eetha-day-10-advance-booking-shraddha-kapoor-starrer-reaches-rs-1-62-crores-for-sunday/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T06:00:33.000Z",
+      "x": "Eetha had already sold 72,893 tickets across 7,106 shows for Sunday, December 13, by 7:30 AM IST on Saturday, December 12. The Shraddha Kapoor starrer’s nationwide advance stood at Rs. 1.62 crores. Mumbai led the city chart with Rs. 34.17…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Eetha-Day-10-advance-booking.jpg"
+    },
+    {
+      "t": "Mick Jagger Crashes Robert De Niro’s ‘SNL’ Nativity Sketch In Drag As Mary’s Bickering Mother",
+      "u": "https://deadline.com/2026/12/mick-jagger-crashes-robert-de-niro-snl-nativity-sketch-1237249058/",
+      "s": "Deadline",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T05:58:36.000Z",
+      "x": "As Robert De Niro returned to Saturday Night Live for his fourth hosting gig, he was joined by an old friend. In a nativity sketch on this weekend’s episode, the 2x Oscar winner was joined by Mick Jagger as Mary’s (Ashley Padilla) bickering…",
+      "p": "https://deadline.com/wp-content/uploads/2026/12/Screenshot-2026-12-12-at-9.52.40-PM.png"
+    },
+    {
+      "t": "ENHYPEN’s “THE SIN : BLISS” Re-Enters Billboard 200 Nearly 4 Months After Release",
+      "u": "https://www.soompi.com/article/1896671wpp/enhypens-the-sin-bliss-re-enters-billboard-200-nearly-4-months-after-release",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T05:45:09.000Z",
+      "x": "Almost four months after its initial release, ENHYPEN’s “THE SIN : BLISS” is back on the Billboard 200! This week, ENHYPEN’s latest mini album “THE SIN : BLISS” re-entered Billboard’s main Top 200 Albums chart at No. 172, marking its ninth…",
+      "p": ""
+    },
+    {
+      "t": "Video : ICC Chairman Jay Shah Offers Prayers at Tirupati | తిరుమల శ్రీవారి సేవలో ఐసీసీ చైర్మన్ జైషా..!",
+      "u": "https://www.telugu360.com/video-icc-chairman-jay-shah-offers-prayers-at-tirupati-%e0%b0%a4%e0%b0%bf%e0%b0%b0%e0%b1%81%e0%b0%ae%e0%b0%b2-%e0%b0%b6%e0%b1%8d%e0%b0%b0%e0%b1%80%e0%b0%b5%e0%b0%be%e0%b0%b0%e0%b0%bf-%e0%b0%b8/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T05:37:32.000Z",
+      "x": "Video : ICC Chairman Jay Shah Offers Prayers at Tirupati | తిరుమల శ్రీవారి సేవలో ఐసీసీ చైర్మన్ జైషా..! appeared first on Telugu360 .",
+      "p": ""
+    },
+    {
+      "t": "Salman Khan admits Maatrubhumi fell short commercially: ‘Film was not appreciated’",
+      "u": "https://indianexpress.com/article/entertainment/bollywood/salman-khan-admits-maatrubhumi-fell-short-commercially-film-was-not-appreciated-11003551/",
+      "s": "IE Bollywood",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T05:35:40.000Z",
+      "x": "",
+      "p": "https://images.indianexpress.com/2026/12/Salman-Khan-Bigg-Boss-20-Maatrubhumi.jpg"
+    },
+    {
+      "t": "Video : తిరుమల శ్రీవారి సేవలో ఐసీసీ చైర్మన్ జైషా",
+      "u": "https://www.telugu360.com/video-%e0%b0%a4%e0%b0%bf%e0%b0%b0%e0%b1%81%e0%b0%ae%e0%b0%b2-%e0%b0%b6%e0%b1%8d%e0%b0%b0%e0%b1%80%e0%b0%b5%e0%b0%be%e0%b0%b0%e0%b0%bf-%e0%b0%b8%e0%b1%87%e0%b0%b5%e0%b0%b2%e0%b1%8b-%e0%b0%90%e0%b0%b8/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T05:32:30.000Z",
+      "x": "Video : తిరుమల శ్రీవారి సేవలో ఐసీసీ చైర్మన్ జైషా appeared first on Telugu360 .",
+      "p": ""
+    },
+    {
+      "t": "Video : Big Shock to Revanth Govt:రిటైర్మెంట్ల గండం.. ఖజానాపై పెను భారం | Telangana Employees Retirement",
+      "u": "https://www.telugu360.com/video-big-shock-to-revanth-govt%e0%b0%b0%e0%b0%bf%e0%b0%9f%e0%b1%88%e0%b0%b0%e0%b1%8d%e0%b0%ae%e0%b1%86%e0%b0%82%e0%b0%9f%e0%b1%8d%e0%b0%b2-%e0%b0%97%e0%b0%82%e0%b0%a1%e0%b0%82-%e0%b0%96%e0%b0%9c/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T05:30:11.000Z",
+      "x": "Video : Big Shock to Revanth Govt:రిటైర్మెంట్ల గండం.. ఖజానాపై పెను భారం | Telangana Employees Retirement appeared first on Telugu360 .",
+      "p": ""
+    },
+    {
+      "t": "Eetha Day 10 final advance booking: Shraddha Kapoor starrer jumps 15% to Rs. 4.92 crores, sells over 2.15 lakh tickets",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/eetha-day-10-final-advance-booking-shraddha-kapoor-starrer-jumps-15-to-rs-4-92-crores-sells-over-2-15-lakh-tickets/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T05:26:21.000Z",
+      "x": "Shraddha Kapoor’s Eetha went into its second Sunday with Rs. 4.92 crores in advance bookings. The film sold 2,15,063 tickets across 7,961 shows nationwide for December 13, according to update at 11:30 pm IST on Saturday, December 12. The…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Eetha-Day-10-final-advance-booking-Shraddha-Kapoor-starrer-jumps-15-to-Rs.-4.92-crores-sells-over-2.15-lakh-tickets.jpg"
+    },
+    {
+      "t": "Cha Been And Han Si Hyun Go Head-To-Head For Starting Pitcher Position In “GIFT”",
+      "u": "https://www.soompi.com/article/1896664wpp/cha-been-and-han-si-hyun-go-head-to-head-for-starting-pitcher-position-in-gift",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T05:19:27.000Z",
+      "x": "Get ready for a fierce battle between Cha Been and Han Si Hyun on the next episode of “GIFT”! Based on a popular webtoon, “GIFT” is a new sports drama starring Kim Woo Bin as Jung Min Yong, a former professional baseball pitching coach.…",
+      "p": ""
+    },
+    {
+      "t": "Kabhi Khushi Kabhie Gham vs Munna Bhai M.B.B.S re-release Box Office: K3G collects Rs. 36.87 lakhs in 2 days; BEATS Munna Bhai M.B.B.S despite having fewer shows!",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/kabhi-khushi-kabhie-gham-vs-munna-bhai-m-b-b-s-re-release-box-office-k3g-collects-rs-36-87-lakhs-in-2-days-beats-munna-bhai-m-b-b-s-despite-having-fewer-shows/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T05:12:25.000Z",
+      "x": "The re-release culture continues to gain momentum in Bollywood, and this Friday saw two iconic films returning to the big screen – Karan Johar’s Kabhi Khushi Kabhie Gham (2001) and Rajkumar Hirani’s Munna Bhai M.B.B.S (2003). Both films…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Kabhi-Khushi-Kabhie-Gham-vs-Munna-Bhai-M.B.B.S-re-release-Box-Office-K3G-collects-Rs.-36.87-lakhs-in-2-days-BEATS-Munna-Bhai-M.B.B.S-despite-having-fewer-shows.jpeg"
+    },
+    {
+      "t": "Robert De Niro Declares “Trump Is Destroying This Country” In Deadpan ‘SNL’ Talk Show Sketch",
+      "u": "https://deadline.com/2026/12/robert-de-niro-goes-method-taxi-driver-snl-opening-monologue-1237249026/",
+      "s": "Deadline",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T05:01:31.000Z",
+      "x": "Robert De Niro used his Saturday Night Live return to call out Trump this weekend. On this Saturday’s episode, the 2x Oscar winner declared “Trump is destroying this country” in a deadpan talk show sketch he hosted, entitled You Talkin to…",
+      "p": "https://deadline.com/wp-content/uploads/2026/12/Screenshot-2026-12-12-at-9.17.20-PM.png"
+    },
+    {
+      "t": "Video : Priyadarshi Reveals Producer Bunny Vas’s Reaction After Hearing ‘Idupu Kayitham’ Story",
+      "u": "https://www.telugu360.com/video-priyadarshi-reveals-producer-bunny-vass-reaction-after-hearing-idupu-kayitham-story/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T05:00:05.000Z",
+      "x": "Video : Priyadarshi Reveals Producer Bunny Vas’s Reaction After Hearing ‘Idupu Kayitham’ Story appeared first on Telugu360 .",
+      "p": ""
+    },
+    {
+      "t": "Robert De Niro Embodies ‘Taxi Driver’ for Method Acting ‘SNL’ Monologue",
+      "u": "https://www.hollywoodreporter.com/tv/tv-news/robert-de-niro-snl-method-acting-monologue-slayyyter-1236775477/",
+      "s": "Hollywood Reporter",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T04:58:50.000Z",
+      "x": "Mick Jagger also popped up for a surprise cameo in a Virgin Mary sketch.",
+      "p": ""
+    },
+    {
+      "t": "OTT Buzz: Aakasamlo Oka Tara to Stream on Netflix from December 18",
+      "u": "https://www.123telugu.com/mnews/ott-buzz-aakasamlo-oka-tara-to-stream-on-netflix-from-december-18-hk.html",
+      "s": "123Telugu",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T04:58:25.000Z",
+      "x": "Dulquer Salmaan and Satvika Veeravalli’s Aakasamlo Oka Tara is now heading to OTT after winning hearts in theatres. The Pavan Sadineni directorial,… The post OTT Buzz: Aakasamlo Oka Tara to Stream on Netflix from December 18 first appeared…",
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/Aakasamlo-Oka-Tara.webp"
+    },
+    {
+      "t": "Ramayana Box Office Day 38: Ranbir Kapoor’s epic ROARS with 111% Saturday jump; collects Rs. 4.20 crores despite being 38 days old",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/ramayana-box-office-day-38-ranbir-kapoors-epic-roars-with-111-saturday-jump-collects-rs-4-20-crores-despite-being-38-days-old/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T04:57:05.000Z",
+      "x": "Ranbir Kapoor’s Ramayana – Part I continues its remarkable theatrical journey. The magnum opus witnessed a spectacular jump on its sixth Saturday, December 12, collecting Rs. 4.20 crores across all languages. This represents growth of…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Ramayana-Box-Office-Day-38-Ranbir-Kapoors-epic-ROARS-with-111-Saturday-jump-collects-Rs.-4.20-crores-despite-being-38-days-old.jpg"
+    },
+    {
+      "t": "Not Guru Randhawa, but his body double crash-landed during jetpack stunt at Delhi concert",
+      "u": "https://indianexpress.com/article/entertainment/bollywood/guru-randhawa-crash-lands-on-stage-jetpack-stunt-delhi-concert-11003531/",
+      "s": "IE Bollywood",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T04:56:32.000Z",
+      "x": "",
+      "p": "https://images.indianexpress.com/2026/12/guru-randhawa.jpg"
+    },
+    {
+      "t": "Sabyasachi Chowdhury’s Sadhak Bamakhyapa gears up for Hindi release after attaining runaway success in Bengal",
+      "u": "https://www.bollywoodhungama.com/news/bollywood/sabyasachi-chowdhurys-sadhak-bamakhyapa-gears-up-for-hindi-release-after-attaining-runaway-success-in-bengal/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T04:55:12.000Z",
+      "x": "Sadhak Bamakhyapa is a 2026 Bengali biographical drama directed by Sayantan Ghosal, with Sabyasachi Chowdhury as writer, dialogue writer, and creative director, and starring Chowdhury alongside Payel De and Saheb Chatterjee. Following its…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/620-16.jpg.jpeg"
+    },
+    {
+      "t": "Satvika Veeravalli bags one more Opportunity",
+      "u": "https://www.telugu360.com/satvika-veeravalli-bags-one-more-opportunity/",
+      "s": "Telugu360",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T04:45:36.000Z",
+      "x": "NRI Telugu girl Satvika Veeravalli made her debut as the lead actress in Dulquer Salmaan’s Aakasam Lo Oka Tara. The film gained her immense appreciation for her performance. Even before the release of the film, top producer Allu Aravind…",
+      "p": ""
+    },
+    {
+      "t": "J.K. Rowling Says She’s Not Attending ‘Harry Potter’ HBO Premiere Due to “Family Stuff”",
+      "u": "https://www.hollywoodreporter.com/tv/tv-news/jk-rowling-not-attending-harry-potter-premiere-family-stuff-1236775504/",
+      "s": "Hollywood Reporter",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T04:32:17.000Z",
+      "x": "\"Don't despair of the backlash, though. My ruin and total capitulation are surely right around the corner,\" the author wrote on X.",
+      "p": ""
+    },
+    {
+      "t": "Idupu Kayitham Off to a Good Start in Nizam, Posts Rs. 5.2 Crore Gross in Two Days",
+      "u": "https://www.123telugu.com/mnews/idupu-kayitham-off-to-a-good-start-in-nizam-posts-rs-5-2-crore-gross-in-two-days-hk.html",
+      "s": "123Telugu",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T04:32:08.000Z",
+      "x": "The latest Telugu family drama Idupu Kayitham is performing well at the box office. The film opened to encouraging reviews and has… The post Idupu Kayitham Off to a Good Start in Nizam, Posts Rs. 5.2 Crore Gross in Two Days first appeared…",
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/Idupu-2.webp"
+    },
+    {
+      "t": "Angelina Jolie attends Time100 Next India Gala with Nayanthara, Alia Bhatt, Aryan Khan. Watch",
+      "u": "https://indianexpress.com/article/entertainment/bollywood/angelina-jolie-time100-next-india-gala-nita-ambani-alia-bhatt-aryan-khan-11003465/",
+      "s": "IE Bollywood",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T04:24:46.000Z",
+      "x": "",
+      "p": "https://images.indianexpress.com/2026/12/Angelina-Jolie-Alia-Bhatt-at-Time100-Next-India-Gala.jpeg"
+    },
+    {
+      "t": "ILLIT’s “BREAK EVEN” Becomes Longest-Charting K-Pop Girl Group Album Of 2026 On Billboard 200",
+      "u": "https://www.soompi.com/article/1896658wpp/illits-break-even-becomes-longest-charting-k-pop-girl-group-album-of-2026-on-billboard-200",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T04:23:36.000Z",
+      "x": "ILLIT has achieved an impressive feat on the Billboard 200! After debuting at No. 6 on Billboard’s Top 200 Albums chart back in November, ILLIT’s latest mini album “BREAK EVEN” is now spending its fifth consecutive week on the chart. For…",
+      "p": ""
+    },
+    {
+      "t": "December Girl Group Brand Reputation Rankings Announced",
+      "u": "https://www.soompi.com/article/1896650wpp/december-girl-group-brand-reputation-rankings-announced-9",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T04:06:47.000Z",
+      "x": "The Korean Business Research Institute has revealed this month’s brand reputation rankings for girl groups! The rankings were determined through an analysis of the consumer participation, media coverage, interaction, and community indexes…",
+      "p": ""
+    },
+    {
+      "t": "Jamie Newton, Former ‘Survivor’ Player, Dies at 45",
+      "u": "https://www.hollywoodreporter.com/tv/tv-news/jamie-newton-dead-survivor-guatemala-season-11-1236775499/",
+      "s": "Hollywood Reporter",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T03:51:22.000Z",
+      "x": "Newton appeared on 'Survivor: Guatemala' in 2005, where he placed eighth.",
+      "p": ""
+    },
+    {
+      "t": "How a Viral Short Film Landed Mamitha Baiju in Irandu Vaanam",
+      "u": "https://www.123telugu.com/mnews/how-a-viral-short-film-landed-mamitha-baiju-in-irandu-vaanam-hk.html",
+      "s": "123Telugu",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T03:31:23.000Z",
+      "x": "Rising actress Mamitha Baiju is gearing up for her fifth theatrical release this year with Irandu Vaanam, which is set to hit… The post How a Viral Short Film Landed Mamitha Baiju in Irandu Vaanam first appeared on Latest Telugu cinema news…",
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/Irandu-Vaanam.webp"
+    },
+    {
+      "t": "“Good Partner 2” Heads Into 2nd Half On Highest Ratings Yet; “GIFT” And “Sacred Jewel” Hit Saturday Highs",
+      "u": "https://www.soompi.com/article/1896643wpp/good-partner-2-heads-into-2nd-half-on-highest-ratings-yet-gift-and-sacred-jewel-hit-saturday-highs",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T02:11:52.000Z",
+      "x": "The weekend ratings battle is heating up! On December 12, SBS’s “Good Partner 2” wrapped up the first half of its run on its highest viewership ratings to date. According to Nielsen Korea, the latest episode of the drama jumped to an…",
+      "p": ""
+    },
+    {
+      "t": "Jamie Newton Dies: ‘Survivor: Guatemala’ Contestant Was 45",
+      "u": "https://deadline.com/2026/12/jamie-newton-dies-survivor-guatemala-1237249004/",
+      "s": "Deadline",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T02:02:15.000Z",
+      "x": "Jamie Newton, who Survivor fans will recognize from Season 11’s Survivor: Guatemala, has died. He was 45. On Saturday, Jamie’s twin brother Ramie announced that the reality show contestant and U.S. Air Force member had passed. A cause of…",
+      "p": "https://deadline.com/wp-content/uploads/2026/12/Jamie-Newton-Survivor-2-shot.jpg"
+    },
+    {
+      "t": "UFC to Start Main Cards an Hour Earlier Next Year as Skydance Pushes for Growth (Exclusive)",
+      "u": "https://www.hollywoodreporter.com/business/business-news/ufc-moves-main-event-start-times-hour-earlier-2027-1236774795/",
+      "s": "Hollywood Reporter",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T02:00:00.000Z",
+      "x": "The MMA promotion typically starts its top matches on numbered events at 9 p.m., but will move that to 8 p.m. in 2027 in conjunction with Paramount.",
+      "p": ""
+    },
+    {
+      "t": "Thaman’s Special Maha Shivaratri Gift for Balayya Fans",
+      "u": "https://www.123telugu.com/mnews/thamans-special-maha-shivaratri-gift-for-balayya-fans-hk.html",
+      "s": "123Telugu",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T01:31:35.000Z",
+      "x": "Thaman has Nandamuri Balakrishna’s Dada up for release on December 24, 2026. Ahead of the film’s release, he made a promise to… The post Thaman’s Special Maha Shivaratri Gift for Balayya Fans first appeared on Latest Telugu cinema news |…",
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/Balayya.webp"
+    },
+    {
+      "t": "‘Zero A.D.: The Birth of Christ’ Review: A Handsome but Dreary Nativity Story",
+      "u": "https://variety.com/2026/film/reviews/zero-a-d-the-birth-of-christ-review-1236972477/",
+      "s": "Variety",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T01:21:09.000Z",
+      "x": "For any Christian families who haven’t got their fill of the Nativity from this year’s round of Sunday school pageants, “Zero A.D.: The Birth of Christ” offers an extra iteration of the story — beefed up with some adjacent Biblical drama…",
+      "p": "https://variety.com/wp-content/uploads/2026/12/THE-NEW-EVE_D63_20241203_0108.jpg"
+    },
+    {
+      "t": "Rosé’s “APT.” Becomes Fastest MV By Female Artist Ever To Hit 2.8 Billion Views",
+      "u": "https://www.soompi.com/article/1896629wpp/roses-apt-becomes-fastest-mv-by-female-artist-ever-to-hit-2-8-billion-views",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T00:49:28.000Z",
+      "x": "BLACKPINK’s Rosé and Bruno Mars’ “APT.” has made YouTube history yet again! In the early hours of this morning, the music video for “APT.” surpassed 2.8 billion views on YouTube. The song was originally released on October 18, 2024 at 1…",
+      "p": ""
+    },
     {
       "t": "‘You Deserve Each Other’ Author Says Rom-Com Is “Not A True Adaptation”: “Almost Everything Of Mine Was Erased”",
       "u": "https://deadline.com/2026/12/you-deserve-each-other-author-not-true-adaptation-1237248990/",
@@ -98,7 +548,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-13T00:34:22.000Z",
       "x": "With Penn Badgley and Meghann Fahy giving You Deserve Each Other the rom-com treatment, the film doesn’t seem to provide a happy ever after for the book’s author. Sarah Hogle, who penned the 2020 romance novel on which the Abby Kohn/Marc…",
-      "p": ""
+      "p": "https://deadline.com/wp-content/uploads/2026/12/YDEO_2026_UT_250715_PARJEO_04774RC_3000.jpg"
     },
     {
       "t": "Joe Carnahan Says AI Was “Invaluable” In Writing ‘Bad Boys 5’ In Less Than A Month, But Acknowledges “The Danger” Of AI",
@@ -108,7 +558,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-13T00:18:58.000Z",
       "x": "As Will Smith and Martin Lawrence await orders for their next Bad Boys mission, the franchise is turning to AI for some assistance. Joe Carnahan, who co-wrote the 2020 third installment Bad Boys for Life, recently revealed that he’s penning…",
-      "p": ""
+      "p": "https://deadline.com/wp-content/uploads/2026/12/MCDBABO_SP009.jpg"
     },
     {
       "t": "4 Plot Twists We Did Not See Coming From Episodes 5-6 Of “The Substitute”",
@@ -128,17 +578,17 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-13T00:05:59.000Z",
       "x": "Quentin Tarantino is reflecting on the “real men” of 1950s Hollywood — and how different modern leading men are from them. The director spoke with host Conrad Flynn on a recent episode of “The Flynn Effect” podcast about his casting process…",
-      "p": ""
+      "p": "https://variety.com/wp-content/uploads/2026/12/GettyImages-2178724441.jpg"
     },
     {
-      "t": "‘Harry Potter’ Actor Arabella Stanton Says Emma Watson ‘Hasn’t Reached Out’ Yet, but Hopes to ‘Chat About Hermione’ in the Future: ‘It Would Be Great’",
+      "t": "‘Harry Potter’ Actor Arabella Stanton Says Emma Watson ‘Hasn’t Reached Out’ Yet, but She Hopes to ‘Chat About Hermione’ in the Future: ‘It Would Be Great’",
       "u": "https://variety.com/2026/tv/news/harry-potter-actor-emma-watson-hasnt-reached-out-hermione-1236973256/",
       "s": "Variety",
       "i": "hollywood",
       "g": "Global",
       "d": "2026-12-12T23:56:12.000Z",
       "x": "Arabella Stanton, who will soon hit the screen as Hermione Granger in HBO’s “Harry Potter” series, recently revealed she’s yet to hear from her predecessor Emma Watson. “Emma hasn’t reached out to me yet, but I hope I’ll meet her in the…",
-      "p": ""
+      "p": "https://variety.com/wp-content/uploads/2026/12/HARRY-POTTER-AND-THE-DEATHLY-HALLOWS-PART-1-Emma-Watson-2010.-2010-Warner-Bros.-Ent.-Harry-Potte-HARRY-POTTER-AND-THE-CHAMBER-OF-SECRETS-Hugh-Mitchell-Emma-Watson-2002-c-Warner-Brotherscourt-1000.jpg"
     },
     {
       "t": "Tribeca Lisboa Festival’s Francisco Pedro Balsemão Talks Promoting Film, Artistic Expression in a Polarized World",
@@ -158,7 +608,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T22:10:45.000Z",
       "x": "“The Rip” writer-director Joe Carnahan recently opened up about his relationship with AI, including how he used the technology to help pen the script for a forthcoming “Bad Boys 5.” On a recent episode of “The Bulwark” podcast, the director…",
-      "p": ""
+      "p": "https://variety.com/wp-content/uploads/2026/12/MCDBABO_SP009.jpg"
     },
     {
       "t": "Real-Life Up Balloon House Flight Falls Short of World Record After Early Landing",
@@ -168,7 +618,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T21:51:20.000Z",
       "x": "A real-life Up house flight launched from California with 600 helium balloons aiming for a new record before landing after eight-ish hours. The post Real-Life Up Balloon House Flight Falls Short of World Record After Early Landing appeared…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/up_house_world_record.jpg"
     },
     {
       "t": "‘Harry Potter’ Actor Dominic McLaughlin Says Daniel Radcliffe Told Him to “Be Nice to the Crew”",
@@ -188,7 +638,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T21:27:28.000Z",
       "x": "Post Malone is a self-proclaimed “giant nerd” who has decided to take his love for tabletop collectible card games to a whole new level by creating his own deck-building strategy video game. On Thursday, Malone (born Austin Post) took the…",
-      "p": ""
+      "p": "https://variety.com/wp-content/uploads/2026/12/Post-Malone-Game-Awards.jpg"
     },
     {
       "t": "Rosie O’Donnell Returns To United States After Irish Interlude: “I’m Back And I’m Staying”",
@@ -198,7 +648,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T21:08:20.000Z",
       "x": "Maybe it was November’s Blue Tsunami, the pull of family ties or even some holiday homesickness, but Rosie O’Donnell has left Ireland and returned to the United States. In a TikTok video posted last night, the comedian and former View…",
-      "p": ""
+      "p": "https://deadline.com/wp-content/uploads/2026/09/Rosie-ODonnell_credit-Doreen-Kilfeather.jpg"
     },
     {
       "t": "James Cameron Slams Article Alleging “Bad Blood” With Disney After Inking Skydance Deal",
@@ -218,7 +668,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T20:30:10.000Z",
       "x": "Megastar Chiranjeevi’s next release is Kaaka, an action drama directed by Bobby. The movie will arrive in theatres during Sankranthi 2027. As… The post Buchi Babu Sana to direct Megastar Chiranjeevi’s next? first appeared on Latest Telugu…",
-      "p": ""
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/chiru-1.webp"
     },
     {
       "t": "Painter Sequel Ideas Already Pitched to James Cameron and 20th Century Ahead of Hulu Debut",
@@ -228,17 +678,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T20:25:19.000Z",
       "x": "Painter director Garrett Warren says he and Derek Kolstad have already pitched sequel ideas for the action thriller to James Cameron. The post Painter Sequel Ideas Already Pitched to James Cameron and 20th Century Ahead of Hulu Debut…",
-      "p": ""
-    },
-    {
-      "t": "David Fincher Has Become the AI Whipping Boy. But Is ‘Cliff Booth’ Just a Scapegoat for People’s Fears?",
-      "u": "https://variety.com/2026/film/columns/david-fincher-is-now-the-ai-whipping-boy-1236969993/",
-      "s": "Variety",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T20:16:39.000Z",
-      "x": "A few weeks ago, I took a test drive in a Tesla that had Full Self-Driving capabilities. My family was with me, and for half an hour we navigated the intricate streets of downtown Manhattan…with the car doing all the driving. It’s not like…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/painter-sequel.jpeg"
     },
     {
       "t": "The Year ‘Alien’ Made Oscar Horror History",
@@ -251,26 +691,6 @@ export const SNAPSHOT = {
       "p": ""
     },
     {
-      "t": "James Cameron Denies ‘Bad Blood’ With Disney After Inking Skydance Deal and Says He’ll Continue the ‘Avatar’ Saga ‘When the Time is Right’",
-      "u": "https://variety.com/2026/film/news/james-cameron-disney-bad-blood-claim-skydance-deal-avatar-1236973187/",
-      "s": "Variety",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T19:48:09.000Z",
-      "x": "James Cameron has responded to claims of a “strained relationship” with Disney after inking a new overall deal with Skydance on Thursday — and has offered insight into when he’ll return to the world of Pandora for another “Avatar” film. On…",
-      "p": ""
-    },
-    {
-      "t": "Lamorne Morris on Voicing Garfield and ‘Spider-Noir’ Golden Globe Noms Following Cancellation: ‘The Love Is Still Pouring In’",
-      "u": "https://variety.com/2026/tv/columns/lamorne-morris-garfield-spider-noir-golden-globe-noms-cancellation-1236972938/",
-      "s": "Variety",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T19:44:39.000Z",
-      "x": "Everybody’s favorite grumpy, lasagna-loving cat, Garfield, is back in a new animated series on Paramount+, with Emmy-winning Lamorne Morris voicing the famous feline. “I played a clip for my daughter [Lily, who is 6], and she freaked out,”…",
-      "p": ""
-    },
-    {
       "t": "Bad reviews pour in for Mammootty’s Padayaatra at IFFK 2026",
       "u": "https://www.123telugu.com/mnews/bad-reviews-pour-in-for-mammoottys-padayaatra-at-iffk-2026-prp.html",
       "s": "123Telugu",
@@ -278,7 +698,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T19:30:05.000Z",
       "x": "Padayaatra is an upcoming Indian Malayalam-language period drama directed by Adoor Gopalakrishnan. It features Megastar Mammootty, Indrans, and Grace Antony in the… The post Bad reviews pour in for Mammootty’s Padayaatra at IFFK 2026 first…",
-      "p": ""
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/Padayaatra.webp"
     },
     {
       "t": "Where to Stream UFC 335: Oliveira vs. Lopes",
@@ -291,56 +711,6 @@ export const SNAPSHOT = {
       "p": ""
     },
     {
-      "t": "Why Zach Woods’ Perpetual Nice-Guy Image Vanishes When Writing Movies",
-      "u": "https://www.hollywoodreporter.com/movies/movie-news/zach-woods-nice-image-vanishes-writing-films-tribeca-1236775405/",
-      "s": "Hollywood Reporter",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T18:52:44.000Z",
-      "x": "“I just try to be greedy and selfish and write from appetite,” the ‘Silicon Valley and ‘The Office’ star told the Tribeca Lisboa Festival on Saturday.",
-      "p": ""
-    },
-    {
-      "t": "Video : Producer Bunny Vasu Opens Up in Exclusive Interview | ఒంటరిగా సినిమాలు చెయ్యలేను",
-      "u": "https://www.telugu360.com/video-producer-bunny-vasu-opens-up-in-exclusive-interview-%e0%b0%92%e0%b0%82%e0%b0%9f%e0%b0%b0%e0%b0%bf%e0%b0%97%e0%b0%be-%e0%b0%b8%e0%b0%bf%e0%b0%a8%e0%b0%bf%e0%b0%ae%e0%b0%be%e0%b0%b2%e0%b1%81/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T18:31:29.000Z",
-      "x": "Video : Producer Bunny Vasu Opens Up in Exclusive Interview | ఒంటరిగా సినిమాలు చెయ్యలేను appeared first on Telugu360 .",
-      "p": ""
-    },
-    {
-      "t": "Sebastian Stan Wanted to Be Called ‘Chris’ and ‘Americanize’ Himself ‘As Much as Possible’ After Moving to the U.S. as a Child: My Name ‘Felt Weird and Different’",
-      "u": "https://variety.com/2026/film/news/sebastian-stan-name-chris-americanize-moving-us-1236973132/",
-      "s": "Variety",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T18:31:24.000Z",
-      "x": "Sebastian Stan could have been known as Chris Stan. The actor said he wanted to change his name to Chris when he first moved to the U.S. at age 12, in an upcoming Dec. 13 interview with CBS Sunday Morning. He explained he wanted to change…",
-      "p": ""
-    },
-    {
-      "t": "Aakasamlo Oka Tara eyes ₹100 crore milestone",
-      "u": "https://www.123telugu.com/mnews/aakasamlo-oka-tara-eyes-100-crore-milestone-avd.html",
-      "s": "123Telugu",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T18:30:12.000Z",
-      "x": "With no major big-ticket releases competing at the box office, Dulquer Salmaan’s Aakasamlo Oka Tara is enjoying a decent theatrical run. The… The post Aakasamlo Oka Tara eyes ₹100 crore milestone first appeared on Latest Telugu cinema news…",
-      "p": ""
-    },
-    {
-      "t": "How ‘The Lives of Others’ Turned A Story About East Germany’s Stasi Into Oscar Gold",
-      "u": "https://www.hollywoodreporter.com/movies/movie-features/how-the-lives-of-others-oscars-gold-1236769981/",
-      "s": "Hollywood Reporter",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T18:30:00.000Z",
-      "x": "The 2006 German drama went from Cannes acquisition to BAFTA and European Film Award wins before landing the Academy Award for best international feature.",
-      "p": ""
-    },
-    {
       "t": "Box Office Update: Zero A.D. Pulls Off a Surprise Upset Against The Hunger Games",
       "u": "https://www.joblo.com/box-office-update-zero-ad-hunger-games-upset/",
       "s": "JoBlo",
@@ -348,37 +718,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T18:20:20.000Z",
       "x": "Angel Studios’ biblical thriller Zero A.D. is exceeding box office expectations with a $15 million opening, overtaking The Hunger Games for first place. The post Box Office Update: Zero A.D. Pulls Off a Surprise Upset Against The Hunger…",
-      "p": ""
-    },
-    {
-      "t": "Al Leong Dies: ‘Lethal Weapon’ And ‘Die Hard’ Villain, Bill & Ted’s Twinkie-Loving Pal Was 74",
-      "u": "https://deadline.com/2026/12/al-leong-dead-1237248926/",
-      "s": "Deadline",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T17:32:42.000Z",
-      "x": "Al Leong, the actor and martial artist who played memorable villains in Lethal Weapon and Die Hard and a Twinkie-loving pal of Bill & Ted on their Excellent Adventure, died Thursday, December 10, at a Burbank medical facility of…",
-      "p": ""
-    },
-    {
-      "t": "Isla Fisher Shares a Surprising Upside of Fame for a Hollywood Star",
-      "u": "https://www.hollywoodreporter.com/movies/movie-news/isla-fisher-upside-fame-hollywood-tribeca-lisboa-fest-1236775388/",
-      "s": "Hollywood Reporter",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T17:10:50.000Z",
-      "x": "The Australian actor and writer also talked about what her 18-year-old self expected of stardom as an ingenue while attending the Tribeca Lisboa Festival in Portugal.",
-      "p": ""
-    },
-    {
-      "t": "Scott Patterson Confirms Involvement in ‘Gilmore Girls’ Doc for HBO Max: “Something I’m Very Proud to Be a Part of”",
-      "u": "https://www.hollywoodreporter.com/tv/tv-news/scott-patterson-participating-gilmore-girls-doc-hbo-max-1236775371/",
-      "s": "Hollywood Reporter",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T17:05:44.000Z",
-      "x": "The actor, who plays Luke Danes on the beloved series, also opens up about channeling the character once again during the newly expanded Gilmore Girls Holidays fan event at Warner Bros. Studio Tour Hollywood.",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/zero-ad-box-office.jpg"
     },
     {
       "t": "Al Leong, Unforgettable Action Heavy From Die Hard, Lethal Weapon, and Big Trouble in Little China, Dead at 74",
@@ -388,47 +728,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T16:35:19.000Z",
       "x": "Al Leong, the martial artist, stuntman, and beloved bad guy from Die Hard, Lethal Weapon, and Bill & Ted, has passed away at 74. The post Al Leong, Unforgettable Action Heavy From Die Hard, Lethal Weapon, and Big Trouble in Little China,…",
-      "p": ""
-    },
-    {
-      "t": "‘ఇడుపు కాయితం’ బాక్సాఫీస్: తొలిరోజు 3 కోట్ల ప్లస్ గ్రాస్.. రెండో రోజు గంటకు 8 వేలకు పైగా టికెట్ల బుకింగ్స్‌తో ఫుల్ జోష్!",
-      "u": "https://www.123telugu.com/telugu/news/idupu-kayitham-box-office-collection-day-1-worldwide-day-2-bookings-trend-ng.html",
-      "s": "123Telugu",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T16:32:28.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Video : Karthik Dandu Says His Films Are Not Part of Any Universe",
-      "u": "https://www.telugu360.com/video-karthik-dandu-says-his-films-are-not-part-of-any-universe/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T16:30:21.000Z",
-      "x": "Video : Karthik Dandu Says His Films Are Not Part of Any Universe appeared first on Telugu360 .",
-      "p": ""
-    },
-    {
-      "t": "‘Zero A.D.: The Birth Of Christ’ Near $15M Opening Raises Angel Studios’ To First No. 1 Opening Weekend – Update",
-      "u": "https://deadline.com/2026/12/box-office-zero-a-d-birth-of-christ-hunger-games-1237248222/",
-      "s": "Deadline",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T16:22:00.000Z",
-      "x": "Previously, Sony was scheduled to open Jumanji: Open World this weekend, but decided they didn’t want to be ahead of the Dunesday storm. The Culver City lot’s vacancy has thus become Angel Studio’s first No. 1 opening movie ever at the…",
-      "p": ""
-    },
-    {
-      "t": "Where to Watch the 2026 Army-Navy Game Online",
-      "u": "https://www.hollywoodreporter.com/tv/tv-news/watch-army-navy-game-2026-free-college-football-livestreams-1236775248/",
-      "s": "Hollywood Reporter",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T16:15:00.000Z",
-      "x": "The 127th annual Navy Midshipmen vs. Army Black Knights football game is set for Saturday, Dec. 12, at MetLife Stadium in East Rutherford, New Jersey.",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/al_leong_dies.jpg"
     },
     {
       "t": "Awesome Art’s Tribute To Frank Miller",
@@ -438,7 +738,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T16:03:11.000Z",
       "x": "Our weekly column features artwork from fans and pros alike. This week features our tribute to Frank Miller. The post Awesome Art’s Tribute To Frank Miller appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/Awesome-Art-Header-797-150x150.jpg"
     },
     {
       "t": "Watch: IU Previews New Music With Live Broadcast + Announces “Unknown Person” Comeback Date",
@@ -451,16 +751,6 @@ export const SNAPSHOT = {
       "p": ""
     },
     {
-      "t": "Is Allison Janney A Leading Actress In Broadway’s ‘Other Desert Cities’? The Tonys Make A Decision",
-      "u": "https://deadline.com/2026/12/tony-awards-eligiblity-rules-other-desert-cities-downstate-1237248919/",
-      "s": "Deadline",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T15:57:23.000Z",
-      "x": "Three stars of the starry Other Desert Cities on Broadway are billed above the title in the show’s Playbill program – Julia Louis-Dreyfus, Ed Harris and Allison Janney. The other two cast members, Joe Keery and Lily Rabe, are below the…",
-      "p": ""
-    },
-    {
       "t": "James Cameron Fires Back at Reports of His Split With Disney",
       "u": "https://www.joblo.com/james-cameron-skydance-disney/",
       "s": "JoBlo",
@@ -468,47 +758,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T15:55:10.000Z",
       "x": "James Cameron is leaving Disney for Skydance. What does this mean for Avatar 4 and 5, and a new Terminator movie? The post James Cameron Fires Back at Reports of His Split With Disney appeared first on JoBlo .",
-      "p": ""
-    },
-    {
-      "t": "Eetha Box Office Estimate Day 9: Shraddha Kapoor film expected to finish at Rs. 12.50–13 crores on 2nd Saturday; second weekend to BEAT first weekend!",
-      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/eetha-box-office-estimate-day-9-shraddha-kapoor-film-expected-to-finish-at-rs-12-50-13-crores-on-2nd-saturday-second-weekend-to-beat-first-weekend/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T15:38:07.000Z",
-      "x": "Shraddha Kapoor’s Eetha is turning out to be a major surprise at the box office. The film has not only maintained an impressive hold during its second week but is now witnessing a remarkable jump on its second Saturday, December 12. After…",
-      "p": ""
-    },
-    {
-      "t": "Kiran Abbavaram’s eagerly awaited Reality shoot wrapped",
-      "u": "https://www.telugu360.com/kiran-abbavarams-eagerly-awaited-reality-shoot-wrapped/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T15:34:54.000Z",
-      "x": "Kiran Abbavaram is making his directorial debut with Reality and he has written the script too. Already, with chartbusters like Bhaja Govindam, Rutthuu, Sangeeth Song, he increased the anticipation for this family entertainer, produced by…",
-      "p": ""
-    },
-    {
-      "t": "Buzz: Naresh slips out of top 3 in Bigg Boss 10 Telugu",
-      "u": "https://www.123telugu.com/mnews/buzz-naresh-slips-out-of-top-3-in-bigg-boss-10-telugu-avd.html",
-      "s": "123Telugu",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T15:30:19.000Z",
-      "x": "With the Bigg Boss 10 Telugu grand finale approaching, Naresh appears to be losing ground in the voting race. Once considered one… The post Buzz: Naresh slips out of top 3 in Bigg Boss 10 Telugu first appeared on Latest Telugu cinema news |…",
-      "p": ""
-    },
-    {
-      "t": "Video : Priyadarshi Praises Suresh Bobbili’s Music in Idupu Kayitham | సంగీత దర్శకుడిపై ప్రియదర్శి ప్రశంసలు",
-      "u": "https://www.telugu360.com/video-priyadarshi-praises-suresh-bobbilis-music-in-idupu-kayitham-%e0%b0%b8%e0%b0%82%e0%b0%97%e0%b1%80%e0%b0%a4-%e0%b0%a6%e0%b0%b0%e0%b1%8d%e0%b0%b6%e0%b0%95%e0%b1%81%e0%b0%a1%e0%b0%bf/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T15:30:12.000Z",
-      "x": "Video : Priyadarshi Praises Suresh Bobbili’s Music in Idupu Kayitham | సంగీత దర్శకుడిపై ప్రియదర్శి ప్రశంసలు appeared first on Telugu360 .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2025/07/avatar-animated-anthology-series-150x150.jpg"
     },
     {
       "t": "Sharky’s Machine: Burt Reynolds’ Answer to Dirty Harry Is One of the Best Cop Movies of the ’80s",
@@ -518,7 +768,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T15:26:03.000Z",
       "x": "Burt Reynolds’ underrated 1981 cop thriller Sharky’s Machine gets a stunning new 4K release from Toy Robot Video. Here’s why it deserves rediscovery. The post Sharky’s Machine: Burt Reynolds’ Answer to Dirty Harry Is One of the Best Cop…",
-      "p": ""
+      "p": "https://www.joblo.com/www.joblo.com/wp-content/uploads/2026/01/joblo-headshot-bumbray-300x300.jpg"
     },
     {
       "t": "Why James Bond Had to Die in No Time to Die – And Was It a Mistake?",
@@ -528,37 +778,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T15:04:01.000Z",
       "x": "Why did Daniel Craig want to kill James Bond in No Time to Die? We examine 007’s controversial death and what it means for Robert Pattinson’s Bond. The post Why James Bond Had to Die in No Time to Die – And Was It a Mistake? appeared first…",
-      "p": ""
-    },
-    {
-      "t": "Video : Telangana Constable Hall Tickets Released | కానిస్టేబుల్ హాల్ టికెట్లు విడుదల",
-      "u": "https://www.telugu360.com/video-telangana-constable-hall-tickets-released-%e0%b0%95%e0%b0%be%e0%b0%a8%e0%b0%bf%e0%b0%b8%e0%b1%8d%e0%b0%9f%e0%b1%87%e0%b0%ac%e0%b1%81%e0%b0%b2%e0%b1%8d-%e0%b0%b9%e0%b0%be%e0%b0%b2%e0%b1%8d/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T15:00:19.000Z",
-      "x": "Video : Telangana Constable Hall Tickets Released | కానిస్టేబుల్ హాల్ టికెట్లు విడుదల appeared first on Telugu360 .",
-      "p": ""
-    },
-    {
-      "t": "Video : Yogi Announces ₹60,000 Crore CM-Kamal Scheme | మహిళలకు రూ.20,000 సాయం",
-      "u": "https://www.telugu360.com/video-yogi-announces-%e2%82%b960000-crore-cm-kamal-scheme-%e0%b0%ae%e0%b0%b9%e0%b0%bf%e0%b0%b3%e0%b0%b2%e0%b0%95%e0%b1%81-%e0%b0%b0%e0%b1%82-20000-%e0%b0%b8%e0%b0%be%e0%b0%af%e0%b0%82/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T15:00:16.000Z",
-      "x": "Video : Yogi Announces ₹60,000 Crore CM-Kamal Scheme | మహిళలకు రూ.20,000 సాయం appeared first on Telugu360 .",
-      "p": ""
-    },
-    {
-      "t": "Azealia Banks NYC Concert “Postponed” Amidst Controversy Over Rapper’s Racist Comments About Slain Chinese Chef Jacky Liang",
-      "u": "https://deadline.com/2026/12/azealia-banks-jacky-liang-1237248907/",
-      "s": "Deadline",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T14:53:38.000Z",
-      "x": "A scheduled concert at New York’s Sony Hall featuring rapper Azealia Banks has been removed from the venue’s calendar amidst a backlash over the singer-songwriter’s racist comments about slain Chinese chef Jacky Liang. Banks’ false…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/ovnwqzfrh2a.jpg"
     },
     {
       "t": "Dia Mirza recalls son’s premature birth after she developed sepsis: ‘Fighting for our lives’",
@@ -568,37 +788,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T14:30:45.000Z",
       "x": "",
-      "p": ""
-    },
-    {
-      "t": "Video : Nagadurga Reveals She Initially Rejected Idupu Kayitham | మొదట నో చెప్పిన నాగదుర్గ",
-      "u": "https://www.telugu360.com/video-nagadurga-reveals-she-initially-rejected-idupu-kayitham-%e0%b0%ae%e0%b1%8a%e0%b0%a6%e0%b0%9f-%e0%b0%a8%e0%b1%8b-%e0%b0%9a%e0%b1%86%e0%b0%aa%e0%b1%8d%e0%b0%aa%e0%b0%bf%e0%b0%a8-%e0%b0%a8/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T14:30:00.000Z",
-      "x": "Video : Nagadurga Reveals She Initially Rejected Idupu Kayitham | మొదట నో చెప్పిన నాగదుర్గ appeared first on Telugu360 .",
-      "p": ""
-    },
-    {
-      "t": "Rendu Aakasam: Telugu title of Mamitha Baiju’s next sparks debate",
-      "u": "https://www.123telugu.com/mnews/rendu-aakasam-telugu-title-of-mamitha-baijus-next-sparks-debate-prp.html",
-      "s": "123Telugu",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T14:29:17.000Z",
-      "x": "Within a short period of time, Mamitha Baiju has attained star status. Especially, her connect with the Telugu audience is on another… The post Rendu Aakasam: Telugu title of Mamitha Baiju’s next sparks debate first appeared on Latest…",
-      "p": ""
-    },
-    {
-      "t": "Video : Naga Durga’s Fun ReactionAm I the Heroine in ‘Idupu Kayitham 2’ Too?",
-      "u": "https://www.telugu360.com/video-naga-durgas-fun-reactionam-i-the-heroine-in-idupu-kayitham-2-too/",
-      "s": "Telugu360",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T14:07:03.000Z",
-      "x": "Video : Naga Durga’s Fun ReactionAm I the Heroine in ‘Idupu Kayitham 2’ Too? appeared first on Telugu360 .",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Dia-Mirza.jpeg"
     },
     {
       "t": "15 Best Terminator Rip-Off Movies, Ranked",
@@ -608,37 +798,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T14:05:39.000Z",
       "x": "Explore 15 movies inspired by The Terminator, from outrageous killer robot knockoffs to underrated sci-fi action classics The post 15 Best Terminator Rip-Off Movies, Ranked appeared first on JoBlo .",
-      "p": ""
-    },
-    {
-      "t": "Karan Tacker celebrates one year of Bhay: The Gaurav Tiwari Mystery; says the series will “always remain a special project”",
-      "u": "https://www.bollywoodhungama.com/news/features/karan-tacker-celebrates-one-year-of-bhay-the-gaurav-tiwari-mystery-says-the-series-will-always-remain-a-special-project/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T13:47:16.000Z",
-      "x": "Actor Karan Tacker has marked one year of Bhay: The Gaurav Tiwari Mystery by expressing gratitude to audiences for their response to the series. The actor took to Instagram Stories to acknowledge the milestone and thank viewers for…",
-      "p": ""
-    },
-    {
-      "t": "January 12 Vidudala: Second single Bro Life to be out on Monday",
-      "u": "https://www.123telugu.com/mnews/january-12-vidudala-second-single-bro-life-to-be-out-on-monday-prp.html",
-      "s": "123Telugu",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T13:30:39.000Z",
-      "x": "Victory Venkatesh and Nandamuri Kalyan Ram have joined forces for January 12 Vidudala, a wholesome family entertainer. Directed by Hit Machine Anil… The post January 12 Vidudala: Second single Bro Life to be out on Monday first appeared on…",
-      "p": ""
-    },
-    {
-      "t": "Ahaan Panday buys two apartments along with father Chikki Panday in Mumbai’s Pali Hill for Rs. 7.5 crores",
-      "u": "https://www.bollywoodhungama.com/news/bollywood/ahaan-panday-buys-two-apartments-along-with-father-chikki-panday-in-mumbais-pali-hill-for-rs-7-5-crores/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T13:27:44.000Z",
-      "x": "Actor Ahaan Panday, who made his Bollywood debut with Mohit Suri’s Saiyaara in 2025, has made a real estate investment in Mumbai alongside his father, businessman Aloke Sharad Panday, popularly known as Chikki Panday. The father-son duo has…",
-      "p": ""
+      "p": "https://www.joblo.com/www.joblo.com/wp-content/uploads/2021/07/jake-dee11.jpeg"
     },
     {
       "t": "Vikram Bhatt’s father, veteran cinematographer Pravin Bhatt, dies at 90",
@@ -648,27 +808,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T12:57:53.000Z",
       "x": "",
-      "p": ""
-    },
-    {
-      "t": "Suriya 49 announced: Arun Matheswaran to direct, Shine Screens to bankroll",
-      "u": "https://www.123telugu.com/mnews/suriya-49-announced-arun-matheswaran-to-direct-shine-screens-to-bankroll-prp.html",
-      "s": "123Telugu",
-      "i": "telugu",
-      "g": "India",
-      "d": "2026-12-12T12:30:09.000Z",
-      "x": "Suriya is riding high on the hat-trick successes of Karuppu, Vishwanath And Sons, and Scenes. His next release will be TG Gnanavel’s… The post Suriya 49 announced: Arun Matheswaran to direct, Shine Screens to bankroll first appeared on…",
-      "p": ""
-    },
-    {
-      "t": "Veteran cinematographer Pravin Bhatt, father of filmmaker Vikram Bhatt, passes away at 90",
-      "u": "https://www.bollywoodhungama.com/news/bollywood/veteran-cinematographer-pravin-bhatt-father-of-filmmaker-vikram-bhatt-passes-away-at-90/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T12:07:01.000Z",
-      "x": "Veteran cinematographer and filmmaker Pravin Bhatt, father of director Vikram Bhatt, passed away on Saturday, December 12, 2026, at the age of 90. According to a statement issued by the family, he breathed his last peacefully following a…",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/bhattvikram.jpg"
     },
     {
       "t": "Before Maatrubhumi, Hollywood films that faced restrictions because of China",
@@ -678,27 +818,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T11:50:11.000Z",
       "x": "",
-      "p": ""
-    },
-    {
-      "t": "HanuMan sequel rights dispute: Hyderabad court restrains Primeshow Entertainment from proceeding with HanuMan 2: The Rise of Vanaras",
-      "u": "https://www.bollywoodhungama.com/news/south-cinema/hanuman-sequel-rights-dispute-hyderabad-court-restrains-primeshow-entertainment-from-proceeding-with-hanuman-2-the-rise-of-vanaras/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T11:41:53.000Z",
-      "x": "The legal dispute over the sequel rights to the 2024 Telugu superhero film HanuMan has escalated, with a Hyderabad court issuing an interim restraint against Primeshow Entertainment. The ad-interim ex parte injunction, passed on December 7,…",
-      "p": ""
-    },
-    {
-      "t": "Parvathy Thiruvothu says Don Palathara’s films make actors “unlearn performance” as Kurangukali (Monkeyplay) heads to Kerala Film Market 2026",
-      "u": "https://www.bollywoodhungama.com/news/south-cinema/parvathy-thiruvothu-says-don-palathara-films-make-actors-unlearn-performance-as-kurangukali-monkeyplay-heads-to-kerala-film-market-2026/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T11:13:20.000Z",
-      "x": "National Award-winning actor Parvathy Thiruvothu is set to present another Malayalam project to the film industry, with her upcoming film Kurangukali (Monkeyplay) selected for the Curator’s Spotlight section at the Kerala Film Market 2026.…",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/China-effect-on-movies-1.jpg"
     },
     {
       "t": "Swanand Kirkire recalls his early struggle days in Mumbai: ‘Theatre gives minimal money’",
@@ -708,17 +828,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T10:01:07.000Z",
       "x": "",
-      "p": ""
-    },
-    {
-      "t": "Prakash Jha announces political drama Janaadesh – The Broken Verdict; film to release on January 29, 2027",
-      "u": "https://www.bollywoodhungama.com/news/bollywood/prakash-jha-announces-political-drama-janaadesh-the-broken-verdict-film-to-release-on-january-29-2027/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T09:55:11.000Z",
-      "x": "Filmmaker Prakash Jha has announced his next directorial venture, titled Janaadesh – The Broken Verdict. The political drama, which he has written, directed and produced, is scheduled to release in cinemas on January 29, 2027. The film will…",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Swanand-Kirkire-1.jpg"
     },
     {
       "t": "What happens to the $6.7 billion Avatar franchise after James Cameron’s Disney exit",
@@ -728,7 +838,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T09:36:19.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/james-cameron-avatar-films-1.jpg"
     },
     {
       "t": "Robert Downey Jr calls playing Doctor Doom in Avengers Doomsday a ‘polar expedition’",
@@ -738,17 +848,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T08:46:21.000Z",
       "x": "",
-      "p": ""
-    },
-    {
-      "t": "‘The Cable Guy’-Inspired Pilot Not Moving Forward At Hulu",
-      "u": "https://deadline.com/2026/12/the-cable-guy-pilot-hulu-dead-jake-johnson-damon-wayans-jr-1237248897/",
-      "s": "Deadline",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-12T08:41:09.000Z",
-      "x": "Hulu is not proceeding with its comedy pilot starring and executive produced by Jake Johnson and Damon Wayans Jr., which was inspired by the 1996 Jim Carrey movie The Cable Guy, Deadline has confirmed. The untitled project’s producer Sony…",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/doomsday-2.jpg"
     },
     {
       "t": "Rs 4,271 cr box office: Nitesh Tiwari surpasses SS Rajamouli, becomes highest-grossing director",
@@ -758,7 +858,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T08:37:53.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/ramayaba.jpg"
     },
     {
       "t": "Laxman Utekar breaks silence on Eetha row, says Shraddha also met Vithabai’s family pre-release",
@@ -768,7 +868,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T07:48:48.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/eethalaxman.jpg"
     },
     {
       "t": "Ranveer Singh brings Dhurandhar energy, dances to Rambha Ho: Watch",
@@ -778,7 +878,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T06:58:42.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Ranveer-Singh-1.jpg"
     },
     {
       "t": "December Boy Group Brand Reputation Rankings Announced",
@@ -798,7 +898,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T06:30:48.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/dia-mirza-mujhe-tumse-mohabbat-hai-song.jpg"
     },
     {
       "t": "Jang Nara And Kim Hye Yoon Are Confused By Client Showing Up With His Wife’s Lover In “Good Partner 2”",
@@ -818,7 +918,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T04:36:26.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/angelina-jolie.jpg"
     },
     {
       "t": "Kim Woo Bin Holds A Shocking Presentation For His Players’ Parents In “GIFT”",
@@ -841,14 +941,14 @@ export const SNAPSHOT = {
       "p": ""
     },
     {
-      "t": "Maatrubhumi and Eetha box office collection day 8 LIVE: Salman Khan film earns less than one-eighth of Shraddha Kapoor’s on second Friday",
+      "t": "Maatrubhumi and Eetha box office collection day 9 LIVE: Salman Khan admits war drama failed to meet expectations; Shraddha Kapoor film eyes Rs 100 cr mark",
       "u": "https://indianexpress.com/article/entertainment/bollywood/salman-maatrubhumi-shraddha-eetha-box-office-collection-day-8-live-updates-11002018/",
       "s": "IE Bollywood",
       "i": "bollywood",
       "g": "India",
       "d": "2026-12-12T02:46:21.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Maatrubhumi-and-Eetha-box-office-collection-day-9.jpg"
     },
     {
       "t": "5 K-Dramas To Watch If You’re A Fan Of Kim Jae Yeong",
@@ -868,7 +968,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T00:28:36.000Z",
       "x": "Spaceballs: The New One, will be hitting theaters just a little over a decade after the release of its main inspiration, The Force Awakens. The post Spaceballs: The New One takes “a lot of inspiration” from The Force Awakens appeared first…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/cdcvx6ucp5s-1.jpg"
     },
     {
       "t": "Patrick Wilson joins Keanu Reeves in James Wan’s The Gangster, The Cop, The Devil reimagining",
@@ -878,7 +978,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T22:27:27.000Z",
       "x": "Patrick Wilson will reunite with James Wan as he's in talks to join Keanu Reeves and Ma Dong-seok in The Gangster, The Cop, The Devil. The post Patrick Wilson joins Keanu Reeves in James Wan’s The Gangster, The Cop, The Devil reimagining…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/patrick-wilson-the-gangster-the-cop-the-devil.jpg"
     },
     {
       "t": "Man of Tomorrow: Frank Grillo confirms Superman sequel reshoots",
@@ -888,7 +988,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T21:48:16.000Z",
       "x": "Frank Grillo says James Gunn's Man of Tomorrow is undergoing reshoots: \"Am I allowed to say that? Who cares? Everyone’s fired.\" The post Man of Tomorrow: Frank Grillo confirms Superman sequel reshoots appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/man-of-tomorrow-reshoots-frank-grillo.jpg"
     },
     {
       "t": "Sydney Sweeney’s Sleepy Hollow reimagining Hollow gets 2028 release date",
@@ -898,7 +998,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T21:19:00.000Z",
       "x": "Sony sets a 2028 theatrical release date for Hollow, starring Sydney Sweeney, Belmont Cameli, and Nicholas Galitzine The post Sydney Sweeney’s Sleepy Hollow reimagining Hollow gets 2028 release date appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2025/09/the-housemaid-sydney-sweeney-featured.jpg"
     },
     {
       "t": "ToeJam & Earl Is Getting a Movie From Rudy Mancuso, and I Have Mixed Feelings About How Funky It Can Get",
@@ -908,7 +1008,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T20:13:46.000Z",
       "x": "Rudy Mancuso is set to direct and co-write a ToeJam & Earl movie for Amazon MGM and Story Kitchen. Will it be able to recreate the funk? The post ToeJam & Earl Is Getting a Movie From Rudy Mancuso, and I Have Mixed Feelings About How Funky…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/toejam_and_earl_movie.jpg"
     },
     {
       "t": "Happy Psycho Day! Alfred Hitchcock’s Classic Horror Movie Begins on Friday, December 11",
@@ -918,7 +1018,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T19:43:00.000Z",
       "x": "It's Psycho Day! Discover why Alfred Hitchcock's 1960 horror classic begins on this date and when the next Friday, December 11 will occur The post Happy Psycho Day! Alfred Hitchcock’s Classic Horror Movie Begins on Friday, December 11…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/8avcfy4i0_8.jpg"
     },
     {
       "t": "Timothée Chalamet and Luca Guadagnino Eye Third Collaboration With Pearl Harbor Noir ‘Five Decembers’",
@@ -928,7 +1028,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T19:07:13.000Z",
       "x": "Universal is in talks to reunite Timothée Chalamet and director Luca Guadagnino for Five Decembers, a Pearl Harbor-set detective thriller. The post Timothée Chalamet and Luca Guadagnino Eye Third Collaboration With Pearl Harbor Noir ‘Five…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/five_decembers_timothee_chalamet.jpg"
     },
     {
       "t": "Bad Day Review: Cameron Diaz endures a lot in this chaotic comedy and audiences have to suffer too",
@@ -938,7 +1038,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T17:48:47.000Z",
       "x": "Director Jake Szymanski takes Cameron Diaz on a journey across New York involving mistaken identity, apps, social media, and more. The post Bad Day Review: Cameron Diaz endures a lot in this chaotic comedy and audiences have to suffer too…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/bad-day-review-danielle-150x150.jpg"
     },
     {
       "t": "Resident Evil Fragments Brings Stop-Motion, Anime, and Lady Dimitrescu to Capcom’s New Animated Anthology",
@@ -948,7 +1048,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T17:45:17.000Z",
       "x": "Resident Evil Fragments brings Lady Dimitrescu, Sheva, and nine distinct animation styles together in 2027. The post Resident Evil Fragments Brings Stop-Motion, Anime, and Lady Dimitrescu to Capcom’s New Animated Anthology appeared first on…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/resident_evil_fragments_main.jpg"
     },
     {
       "t": "Arrow Video’s March 2027 Releases Include Xtro, Assassins, RocknRolla, and The Omega Man",
@@ -958,7 +1058,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T17:25:00.000Z",
       "x": "Arrow Video's March 2027 North American releases bring Xtro, Assassins, RocknRolla, and The Omega Man to 4K UHD The post Arrow Video’s March 2027 Releases Include Xtro, Assassins, RocknRolla, and The Omega Man appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/the-omega-man-charlton-heston.jpg"
     },
     {
       "t": "The Sum of All Fears: Why Did Ben Affleck Only Play Jack Ryan Once?",
@@ -968,7 +1068,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T17:12:54.000Z",
       "x": "We revisit The Sum of All Fears, Ben Affleck’s underrated Jack Ryan thriller, and explore why it failed to launch a new franchise for Paramount. The post The Sum of All Fears: Why Did Ben Affleck Only Play Jack Ryan Once? appeared first on…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/stie0kzojkm.jpg"
     },
     {
       "t": "How Jim Carrey Survived the Nightmare of Making The Grinch",
@@ -978,7 +1078,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T17:01:32.000Z",
       "x": "Jim Carrey nearly quit How the Grinch Stole Christmas after enduring torturous makeup sessions. Here's how a military trainer helped save the movie. The post How Jim Carrey Survived the Nightmare of Making The Grinch appeared first on JoBlo…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/riuk6m3zdgy.jpg"
     },
     {
       "t": "Quentin Tarantino Talks Liking Obsession and Resident Evil, And How There are No More “Real Men” in Hollywood",
@@ -988,7 +1088,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T16:50:50.000Z",
       "x": "Tarantino joins the Flynn Effect Podcast and talks new movies that he liked and how he doesn't think \"real men\" exist in Hollywood anymore. The post Quentin Tarantino Talks Liking Obsession and Resident Evil, And How There are No More “Real…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/Quentin-Tarantino.jpg"
     },
     {
       "t": "NBC100: The Live Celebration Brought Cheers, Frasier, and The Good Place Stars Together for a Special Reunion",
@@ -998,7 +1098,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T16:08:00.000Z",
       "x": "Cheers, Frasier, and The Good Place stars reunite at NBC100: The Live Celebration, which also features The Office, Seinfeld, music, and more The post NBC100: The Live Celebration Brought Cheers, Frasier, and The Good Place Stars Together…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/dzywk1s5tcw.jpg"
     },
     {
       "t": "NouerA Announces Comeback Date With “TOAST” Teaser",
@@ -1018,7 +1118,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T15:48:39.000Z",
       "x": "The Game Awards have commenced and among stories like the Hit & Run remake and Injustice 3, GTA VI took home ten awards. The post Here is the Complete List of Winners from the 2026 Game Awards appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/u2-gn1ugha8.jpg"
     },
     {
       "t": "Garfield TV Review: Moving to the Big City Gives the Lasagna-Loving Cat a Fresh New Vibe",
@@ -1028,7 +1128,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T15:38:28.000Z",
       "x": "Trading suburbia for a Williamsburg-style apartment, Nickelodeon’s meta new Garfield animated series takes big creative swings! The post Garfield TV Review: Moving to the Big City Gives the Lasagna-Loving Cat a Fresh New Vibe appeared first…",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/garfield_tv_series_2026_review_1-150x150.jpg"
     },
     {
       "t": "Saurabh Shukla on working with Shah Rukh Khan in King: ‘He does everything with panache’",
@@ -1038,7 +1138,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T15:19:03.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/saurabh-shukla-shah-rukh-khan-king.jpg"
     },
     {
       "t": "Shocker 2: The Twisted Wes Craven Sequel That Almost Happened",
@@ -1048,7 +1148,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T15:13:05.000Z",
       "x": "Wes Craven reportedly liked this twisted Shocker 2 story. Discover why the sequel never made it to the screen The post Shocker 2: The Twisted Wes Craven Sequel That Almost Happened appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/vvejzyjv8oy.jpg"
     },
     {
       "t": "‘I was a mess, took therapy’: Seema Sajdeh recalls son’s decision to stay with Sohail Khan after divorce",
@@ -1058,7 +1158,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T15:03:27.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/seema-sajdeh.jpg"
     },
     {
       "t": "‘Vailiyaan de Sardaar’: Shashwat Sachdev packs a powerful punch with Avengers Doomsday’s Indian theme",
@@ -1068,7 +1168,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T14:43:49.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/shashwat-sachdev-avengers-doomsday.jpg"
     },
     {
       "t": "Can They Nail a Home Alone Legacy Sequel with Macaulay Culkin Attached?",
@@ -1078,7 +1178,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T14:41:03.000Z",
       "x": "Now that Macaulay Culkin is officially set to reprise his role as Kevin McCallister, would they be able to finally nail a sequel? The post Can They Nail a Home Alone Legacy Sequel with Macaulay Culkin Attached? appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/www.joblo.com/wp-content/uploads/2026/01/joblo-headshot-ej-300x300.jpg"
     },
     {
       "t": "Cool Holiday Gifts 2026: Toys, Collectibles, Vinyl and Games",
@@ -1088,7 +1188,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T13:40:09.000Z",
       "x": "Check out our list of all the best toys, vinyl records, collectibles, and games for the cinephile on your shopping list. The post Cool Holiday Gifts 2026: Toys, Collectibles, Vinyl and Games appeared first on JoBlo .",
-      "p": ""
+      "p": "https://www.joblo.com/www.joblo.com/wp-content/uploads/2026/01/joblo-headshot-alex-300x300.jpg"
     },
     {
       "t": "MBC Announces 2027 Drama Lineup",
@@ -1108,7 +1208,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T11:56:40.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/06/dia-mirza1.jpg"
     },
     {
       "t": "Saif’s sister backs Sara’s advice to Ibrahim after Alia Bhatt’s Koffee clip: ‘Save praise for right people’",
@@ -1118,7 +1218,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T11:37:59.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/ibrahim-sara.jpg"
     },
     {
       "t": "Watch: Han Hyo Joo Steps In To Help Gong Myoung Get His Baseball Career Back On Track In “On Your Ground”",
@@ -1148,7 +1248,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T09:57:10.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/karan-ibrahim.jpeg"
     },
     {
       "t": "Jang Hyuk Takes Drastic Measures To Rebuild Goguryeo As Yang Hyun Min Vows To Conquer It In “Sword & Silence”",
@@ -1178,7 +1278,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T07:10:46.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/ramayana-6.jpg"
     },
     {
       "t": "Avengers Doomsday trumps Dhurandhar 2’s advance booking record in India, earns Rs 167 cr",
@@ -1188,7 +1288,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T06:42:24.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/doomsday-2.jpg"
     },
     {
       "t": "Gauri Khan’s Torii license suspended: When co-founder said ‘fly, hair in food will happen’",
@@ -1198,7 +1298,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T06:26:21.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2025/04/Gauri-Khan.jpg"
     },
     {
       "t": "Bae Doona, Lomon, And Their Family Are Ready To Settle Old Scores In “Family Matters 2”",
@@ -1228,7 +1328,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T05:53:44.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/The-Kerala-Story-1.jpg"
     },
     {
       "t": "Lee Jung Jae In Talks To Make Special Appearance As Byeon Woo Seok’s Father In “Solo Leveling”",
@@ -1248,7 +1348,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T05:00:42.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Sham-Kaushal-alia-bhatt-ranbir-kapoor.jpg"
     },
     {
       "t": "Billboard Reveals Top 10 Highest-Grossing K-Pop Tours Of 2026",
@@ -1278,7 +1378,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T03:57:52.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Orry-responds-to-Ibrahim-Sara-1.jpg"
     },
     {
       "t": "“100 Days Of Deception” Star Kim You Jung Quietly Donates For Independence Education An Activists’ Descendants",
@@ -1318,7 +1418,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T02:34:25.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Dia-Mirza-Nawazuddin-Siddiqui-1.jpg"
     },
     {
       "t": "Kim Woo Bin Makes Seo Eun Soo So Mad She Picks Up A Baseball Bat In “GIFT”",
@@ -1398,7 +1498,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-10T17:39:30.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/anglinajolie.jpg"
     },
     {
       "t": "Couples therapy helped Gulshan Devaiah reconcile with and remarry ex-wife Kallirroi: ‘I was on shaky ground’",
@@ -1408,7 +1508,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T17:19:08.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/gulshan-kalli-1.jpg"
     },
     {
       "t": "Chitrangda calls Salman Khan the ‘rock’ that stood by Maatrubhumi team: ‘So much to learn’",
@@ -1418,7 +1518,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T17:06:07.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/chitrangda.png"
     },
     {
       "t": "‘Salman Khan was so excited about Madirapan’: Maatrubhumi choreographer recalls amid legal battle",
@@ -1428,7 +1528,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T16:20:46.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/salman-khan-ma.jpg"
     },
     {
       "t": "Stray Kids Unveils Tracklist For Digital Album “SKZ-REPLAY 2026 Pt.2”",
@@ -1448,7 +1548,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T13:44:26.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/Indraneil-Sengupta-with-Freida-Pinto-in-Unaccustomed-Earth.jpg"
     },
     {
       "t": "Gulshan Devaiah marries ex-wife Kallirroi Tziafeta 6 years after divorce: ‘Our second chapter’",
@@ -1458,7 +1558,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T12:48:01.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/gulshan.jpg"
     },
     {
       "t": "Shashi Tharoor watched Dhurandhar films this year, but couldn’t find time for ‘4-hour long’ Ramayana",
@@ -1468,7 +1568,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T12:37:13.000Z",
       "x": "",
-      "p": ""
+      "p": "https://images.indianexpress.com/2026/12/shashi-ath.jpg"
     },
     {
       "t": "Solbin Is Warm And Resilient Until An Ordeal Drives Her To Seek Revenge In “The Uninvited”",
@@ -1489,109 +1589,20 @@ export const SNAPSHOT = {
       "d": "2026-12-10T11:12:08.000Z",
       "x": "",
       "p": "https://images.indianexpress.com/2026/12/godzilla-x-kong-supernova-trailer.jpg"
-    },
-    {
-      "t": "8-year-old Sara Ali Khan became ‘second mother’ to 3-year-old Ibrahim after parents’ divorce",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/sara-ali-khan-at-8-second-mother-to-ibrahim-3-after-saif-ali-khan-amrita-singh-divorce-10999872/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-10T10:52:07.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Vicky Kaushal on Love & War: ‘Still can’t believe I’m in a Sanjay Leela Bhansali film’",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/vicky-kaushal-on-love-war-still-cant-believe-im-in-a-sanjay-leela-bhansali-film-10999812/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-10T10:47:17.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Suzy Named New Brand Ambassador For FRED Jewelry",
-      "u": "https://www.soompi.com/article/1896165wpp/suzy-named-new-brand-ambassador-for-fred-jewelry",
-      "s": "Soompi",
-      "i": "korean",
-      "g": "South Korea",
-      "d": "2026-12-10T10:40:15.000Z",
-      "x": "French luxury jewelry house FRED has welcomed Suzy as its new brand ambassador! On December 10, FRED Jewelry officially announced the news, stating, “Suzy has joined Maison FRED as Brand Ambassador. With her natural elegance, sophisticated…",
-      "p": ""
-    },
-    {
-      "t": "Archana Puran Singh’s son Aaryamann to tie the knot in November 2027; family shares wedding details",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/archana-puran-singhs-son-aaryamann-to-tie-the-knot-in-november-2027-10999848/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-10T10:31:06.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "‘Collapses under its own weight’: Dune 3 receives mixed early reviews from critics",
-      "u": "https://indianexpress.com/article/entertainment/hollywood/timothee-chalamet-zendaya-dune-3-receives-mixed-early-reviews-from-critics-10999666/",
-      "s": "IE Hollywood",
-      "i": "hollywood",
-      "g": "Global",
-      "d": "2026-12-10T10:10:31.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Alia Bhatt on Love & War: ‘Gangu was a black rose, Rozie is a red rose’",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/alia-bhatt-on-love-war-rozie-is-a-red-rose-10999750/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-10T09:30:29.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Ranbir Kapoor on Sanjay Leela Bhansali: ‘He tests your patience and questions your credibility’",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/ranbir-kapoor-on-love-war-director-sanjay-leela-bhansali-he-tests-patience-10999735/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-10T08:55:04.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Watch: Cha Seung Won And Kim Do Hoon Go From Clashing Agents To An Unlikely Duo In “Retired Personnel Management”",
-      "u": "https://www.soompi.com/article/1896107wpp/watch-cha-seung-won-and-kim-do-hoon-go-from-clashing-agents-to-an-unlikely-duo-in-retired-personnel-management",
-      "s": "Soompi",
-      "i": "korean",
-      "g": "South Korea",
-      "d": "2026-12-10T08:31:19.000Z",
-      "x": "The upcoming drama “Retired Personnel Management” has unveiled a new teaser! “Retired Personnel Management” follows Kim Chul Soo (Cha Seung Won), a former National Intelligence Service (NIS) black agent who now runs a neighborhood car wash,…",
-      "p": ""
-    },
-    {
-      "t": "Maatrubhumi director takes sarcastic dig after Madirapan song removal: ‘Extraordinary attention’",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/maatrubhumi-director-apoorva-lakhia-sarcastic-dig-madirapan-song-removal-extraordinary-attention-10999522/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-10T08:03:11.000Z",
-      "x": "",
-      "p": ""
-    },
-    {
-      "t": "Sung Hoon’s AI Singer Project Puts His Relationship With Oh Se Young At Risk In “What A Boss Wants”",
-      "u": "https://www.soompi.com/article/1896073wpp/sung-hoons-ai-singer-project-puts-his-relationship-with-oh-se-young-at-risk-in-what-a-boss-wants",
-      "s": "Soompi",
-      "i": "korean",
-      "g": "South Korea",
-      "d": "2026-12-10T07:24:57.000Z",
-      "x": "Could Sung Hoon’s determination to create an AI singer lead him to make Oh Se Young give up on her dream? Based on a web novel, “What a Boss Wants” is a romance drama starring Sung Hoon as Kwon Do Hyuk, a chaebol boss with zero sense of…",
-      "p": ""
     }
   ],
   "wireNews": [
+    {
+      "t": "OTT Buzz: Aakasamlo Oka Tara to Stream on Netflix from December 18",
+      "u": "https://www.123telugu.com/mnews/ott-buzz-aakasamlo-oka-tara-to-stream-on-netflix-from-december-18-hk.html",
+      "s": "123Telugu",
+      "i": "telugu",
+      "g": "India",
+      "d": "2026-12-13T04:58:25.000Z",
+      "x": "Dulquer Salmaan and Satvika Veeravalli’s Aakasamlo Oka Tara is now heading to OTT after winning hearts in theatres. The Pavan Sadineni directorial,… The post OTT Buzz: Aakasamlo Oka Tara to Stream on Netflix from December 18 first appeared…",
+      "p": "https://cdn.123telugu.com/content/wp-content/uploads/2026/12/Aakasamlo-Oka-Tara.webp",
+      "pf": "Netflix"
+    },
     {
       "t": "Ramayana to drop extended version on JioHotstar on December 17; Rs 73 cr away from Rs 2,000 cr milestone",
       "u": "https://indianexpress.com/article/entertainment/bollywood/ramayana-to-drop-extended-version-on-jiohotstar-on-december-17-rs-73-cr-away-from-rs-2000-cr-milestone-at-box-office-10996800/",
@@ -1600,7 +1611,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-11T07:10:46.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ramayana-6.jpg",
       "pf": "JioHotstar"
     },
     {
@@ -1633,7 +1644,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-02T07:43:28.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/dhurandhar-oss.jpg",
       "pf": "Netflix"
     },
     {
@@ -1644,11 +1655,60 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-30T04:08:00.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/ramayana-ott.jpg",
       "pf": "Unlisted"
     }
   ],
   "reviewNews": [
+    {
+      "t": "Kabhi Khushi Kabhie Gham vs Munna Bhai M.B.B.S re-release Box Office: K3G collects Rs. 36.87 lakhs in 2 days; BEATS Munna Bhai M.B.B.S despite having fewer shows!",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/kabhi-khushi-kabhie-gham-vs-munna-bhai-m-b-b-s-re-release-box-office-k3g-collects-rs-36-87-lakhs-in-2-days-beats-munna-bhai-m-b-b-s-despite-having-fewer-shows/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T05:12:25.000Z",
+      "x": "The re-release culture continues to gain momentum in Bollywood, and this Friday saw two iconic films returning to the big screen – Karan Johar’s Kabhi Khushi Kabhie Gham (2001) and Rajkumar Hirani’s Munna Bhai M.B.B.S (2003). Both films…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Kabhi-Khushi-Kabhie-Gham-vs-Munna-Bhai-M.B.B.S-re-release-Box-Office-K3G-collects-Rs.-36.87-lakhs-in-2-days-BEATS-Munna-Bhai-M.B.B.S-despite-having-fewer-shows.jpeg",
+      "f": "Kabhi Khushi Kabhie Gham vs Munna Bhai M.B.B.S re-releas",
+      "rv": false
+    },
+    {
+      "t": "Ramayana Box Office Day 38: Ranbir Kapoor’s epic ROARS with 111% Saturday jump; collects Rs. 4.20 crores despite being 38 days old",
+      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/ramayana-box-office-day-38-ranbir-kapoors-epic-roars-with-111-saturday-jump-collects-rs-4-20-crores-despite-being-38-days-old/",
+      "s": "Bollywood Hungama",
+      "i": "bollywood",
+      "g": "India",
+      "d": "2026-12-13T04:57:05.000Z",
+      "x": "Ranbir Kapoor’s Ramayana – Part I continues its remarkable theatrical journey. The magnum opus witnessed a spectacular jump on its sixth Saturday, December 12, collecting Rs. 4.20 crores across all languages. This represents growth of…",
+      "p": "https://www.bollywoodhungama.com/wp-content/uploads/2026/12/Ramayana-Box-Office-Day-38-Ranbir-Kapoors-epic-ROARS-with-111-Saturday-jump-collects-Rs.-4.20-crores-despite-being-38-days-old.jpg",
+      "f": "Ramayana Box Office Day 38",
+      "rv": false
+    },
+    {
+      "t": "“Good Partner 2” Heads Into 2nd Half On Highest Ratings Yet; “GIFT” And “Sacred Jewel” Hit Saturday Highs",
+      "u": "https://www.soompi.com/article/1896643wpp/good-partner-2-heads-into-2nd-half-on-highest-ratings-yet-gift-and-sacred-jewel-hit-saturday-highs",
+      "s": "Soompi",
+      "i": "korean",
+      "g": "South Korea",
+      "d": "2026-12-13T02:11:52.000Z",
+      "x": "The weekend ratings battle is heating up! On December 12, SBS’s “Good Partner 2” wrapped up the first half of its run on its highest viewership ratings to date. According to Nielsen Korea, the latest episode of the drama jumped to an…",
+      "p": "",
+      "f": "“Good Partner 2” Heads Into 2nd Half On Highest Ratings ",
+      "rv": false
+    },
+    {
+      "t": "‘Zero A.D.: The Birth of Christ’ Review: A Handsome but Dreary Nativity Story",
+      "u": "https://variety.com/2026/film/reviews/zero-a-d-the-birth-of-christ-review-1236972477/",
+      "s": "Variety",
+      "i": "hollywood",
+      "g": "Global",
+      "d": "2026-12-13T01:21:09.000Z",
+      "x": "For any Christian families who haven’t got their fill of the Nativity from this year’s round of Sunday school pageants, “Zero A.D.: The Birth of Christ” offers an extra iteration of the story — beefed up with some adjacent Biblical drama…",
+      "p": "https://variety.com/wp-content/uploads/2026/12/THE-NEW-EVE_D63_20241203_0108.jpg",
+      "f": "‘Zero A.D.",
+      "sc": 0,
+      "rv": true
+    },
     {
       "t": "Box Office Update: Zero A.D. Pulls Off a Surprise Upset Against The Hunger Games",
       "u": "https://www.joblo.com/box-office-update-zero-ad-hunger-games-upset/",
@@ -1657,34 +1717,9 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-12T18:20:20.000Z",
       "x": "Angel Studios’ biblical thriller Zero A.D. is exceeding box office expectations with a $15 million opening, overtaking The Hunger Games for first place. The post Box Office Update: Zero A.D. Pulls Off a Surprise Upset Against The Hunger…",
-      "p": "",
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/zero-ad-box-office.jpg",
       "f": "Box Office Update",
       "rv": false
-    },
-    {
-      "t": "Eetha Box Office Estimate Day 9: Shraddha Kapoor film expected to finish at Rs. 12.50–13 crores on 2nd Saturday; second weekend to BEAT first weekend!",
-      "u": "https://www.bollywoodhungama.com/news/box-office-special-features/eetha-box-office-estimate-day-9-shraddha-kapoor-film-expected-to-finish-at-rs-12-50-13-crores-on-2nd-saturday-second-weekend-to-beat-first-weekend/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T15:38:07.000Z",
-      "x": "Shraddha Kapoor’s Eetha is turning out to be a major surprise at the box office. The film has not only maintained an impressive hold during its second week but is now witnessing a remarkable jump on its second Saturday, December 12. After…",
-      "p": "",
-      "f": "Eetha Box Office Estimate Day 9",
-      "rv": false
-    },
-    {
-      "t": "Prakash Jha announces political drama Janaadesh – The Broken Verdict; film to release on January 29, 2027",
-      "u": "https://www.bollywoodhungama.com/news/bollywood/prakash-jha-announces-political-drama-janaadesh-the-broken-verdict-film-to-release-on-january-29-2027/",
-      "s": "Bollywood Hungama",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-12-12T09:55:11.000Z",
-      "x": "Filmmaker Prakash Jha has announced his next directorial venture, titled Janaadesh – The Broken Verdict. The political drama, which he has written, directed and produced, is scheduled to release in cinemas on January 29, 2027. The film will…",
-      "p": "",
-      "f": "Prakash Jha announces political drama Janaadesh",
-      "sc": 0,
-      "rv": true
     },
     {
       "t": "Rs 4,271 cr box office: Nitesh Tiwari surpasses SS Rajamouli, becomes highest-grossing director",
@@ -1694,7 +1729,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-12T08:37:53.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ramayaba.jpg",
       "f": "Rs 4,271 cr box office",
       "rv": false
     },
@@ -1711,15 +1746,15 @@ export const SNAPSHOT = {
       "rv": false
     },
     {
-      "t": "Maatrubhumi and Eetha box office collection day 8 LIVE: Salman Khan film earns less than one-eighth of Shraddha Kapoor’s on second Friday",
+      "t": "Maatrubhumi and Eetha box office collection day 9 LIVE: Salman Khan admits war drama failed to meet expectations; Shraddha Kapoor film eyes Rs 100 cr mark",
       "u": "https://indianexpress.com/article/entertainment/bollywood/salman-maatrubhumi-shraddha-eetha-box-office-collection-day-8-live-updates-11002018/",
       "s": "IE Bollywood",
       "i": "bollywood",
       "g": "India",
       "d": "2026-12-12T02:46:21.000Z",
       "x": "",
-      "p": "",
-      "f": "Maatrubhumi and Eetha box office collection day 8 LIVE: ",
+      "p": "https://images.indianexpress.com/2026/12/Maatrubhumi-and-Eetha-box-office-collection-day-9.jpg",
+      "f": "Maatrubhumi and Eetha box office collection day 9 LIVE: ",
       "rv": false
     },
     {
@@ -1730,7 +1765,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T17:48:47.000Z",
       "x": "Director Jake Szymanski takes Cameron Diaz on a journey across New York involving mistaken identity, apps, social media, and more. The post Bad Day Review: Cameron Diaz endures a lot in this chaotic comedy and audiences have to suffer too…",
-      "p": "",
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/bad-day-review-danielle-150x150.jpg",
       "f": "Bad Day",
       "sc": 0,
       "rv": true
@@ -1743,7 +1778,7 @@ export const SNAPSHOT = {
       "g": "Global",
       "d": "2026-12-11T15:38:28.000Z",
       "x": "Trading suburbia for a Williamsburg-style apartment, Nickelodeon’s meta new Garfield animated series takes big creative swings! The post Garfield TV Review: Moving to the Big City Gives the Lasagna-Loving Cat a Fresh New Vibe appeared first…",
-      "p": "",
+      "p": "https://www.joblo.com/wp-content/uploads/2026/12/garfield_tv_series_2026_review_1-150x150.jpg",
       "f": "Garfield TV",
       "sc": 0,
       "rv": true
@@ -1768,7 +1803,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-10T02:39:12.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Maatrubhumi-and-Eetha-box-office-collection-day-8-LIVE.jpg",
       "f": "Maatrubhumi and Eetha box office collection day 7 Highli",
       "rv": false
     },
@@ -1792,7 +1827,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-09T04:53:47.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Shraddha-Kapoor-Eetha-box-office-day-5.jpg",
       "f": "Eetha box office day 5",
       "rv": false
     },
@@ -1804,7 +1839,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-09T02:51:09.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/maatrubhumi-salman-khan.jpg",
       "f": "Maatrubhumi box office collection day 5",
       "rv": false
     },
@@ -1816,7 +1851,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-08T04:20:27.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/eetha_51370c.jpg",
       "f": "Eetha box office day 4",
       "rv": false
     },
@@ -1828,7 +1863,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-07T06:18:56.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ramayana-maatrubhumi.jpg",
       "f": "Ramayana box office collection day 32",
       "rv": false
     },
@@ -1840,7 +1875,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-07T04:57:51.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Shraddha-Kapoor-EethaBox-Office.jpg",
       "f": "Eetha box office collection day 3",
       "rv": false
     },
@@ -1852,7 +1887,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-07T02:55:05.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Maatrubhumi-blog.jpg",
       "f": "Maatrubhumi box office collection day 4",
       "rv": false
     },
@@ -1864,7 +1899,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-06T03:33:02.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Eetha-box-office-collection-day-2-Shraddha-Kapoor.jpg",
       "f": "Eetha box office collection day 2",
       "rv": false
     },
@@ -1876,7 +1911,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-05T05:29:02.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ramayana.jpg",
       "f": "Ramayana Box Office Day 30",
       "rv": false
     },
@@ -1888,7 +1923,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-05T04:21:18.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Shraddha-Kapoor-Eetha-Box-Office-Collection-Day-1-1.jpg",
       "f": "Eetha Box Office Day 1",
       "rv": false
     },
@@ -1900,7 +1935,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-05T02:50:47.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Maatrubhumi-day-1-box-office.jpg",
       "f": "Maatrubhumi Box Office Day 2",
       "rv": false
     },
@@ -1912,7 +1947,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-04T15:50:57.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/eethafinal.jpg",
       "f": "Eetha Box Office Collection Day 1 early report",
       "rv": false
     },
@@ -1924,7 +1959,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-04T15:29:58.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/tomnv.jpg",
       "f": "Tandob",
       "sc": 0,
       "rv": true
@@ -1937,7 +1972,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-04T12:24:43.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/shraddha-eethaa.png",
       "f": "Eetha",
       "sc": 0,
       "rv": true
@@ -1950,7 +1985,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-04T11:21:05.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/salman-shraddha.jpg",
       "f": "Maatrubhumi Box Office Collection Day 1 early report: Sa",
       "rv": false
     },
@@ -1962,7 +1997,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-04T09:18:32.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/eetha.jpg",
       "f": "Eetha X",
       "sc": 0,
       "rv": true
@@ -1975,7 +2010,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-04T03:44:52.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ramayana-blog-dec-4.jpg",
       "f": "Ramayana box office collection Day 29 Updates",
       "rv": false
     },
@@ -1987,7 +2022,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-03T10:36:49.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Maatrubhumi-blog-release-day.jpg",
       "f": "Maatrubhumi",
       "sc": 0,
       "rv": true
@@ -2000,7 +2035,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-03T10:12:06.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Shraddha-Kapoor-Eetha.jpg",
       "f": "Eetha first",
       "sc": 0,
       "rv": true
@@ -2013,7 +2048,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-03T06:51:57.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Yeh-Prem-Mol-Liya-vs-Gunmaaster-G9.jpg",
       "f": "Yeh Prem Mol Liya box office collection day 6",
       "rv": false
     },
@@ -2025,7 +2060,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-02T05:55:31.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ypml-g9.jpg",
       "f": "Yeh Prem Mol Liya box office collection day 5",
       "rv": false
     },
@@ -2037,7 +2072,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-02T02:51:59.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/ramayana.jpg",
       "f": "Ramayana box office collection Day 28 Updates",
       "rv": false
     },
@@ -2049,7 +2084,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-01T05:59:56.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/salman-aamir.jpg",
       "f": "‘Bhai doobte jaa rahe hain’",
       "rv": false
     },
@@ -2061,7 +2096,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-12-01T04:16:33.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/12/Yeh-Prem-Mol-Liya-Box-Office-.jpg",
       "f": "Yeh Prem Mol Liya box office collection day 4",
       "rv": false
     },
@@ -2073,7 +2108,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-30T04:03:20.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/ypml_5c965b.jpg",
       "f": "Yeh Prem Mol Liya box office collection day 3",
       "rv": false
     },
@@ -2085,7 +2120,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-30T02:43:16.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/ramayana-blog-nov-30.jpg",
       "f": "Ramayana box office Day 26",
       "rv": false
     },
@@ -2097,7 +2132,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-29T04:56:36.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/yeh_prem_mol_liya-box-office.jpg",
       "f": "Yeh Prem Mol Liya Box Office Collection Day 2",
       "rv": false
     },
@@ -2109,7 +2144,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-29T04:48:52.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/g9.jpg",
       "f": "Gunmaaster G9 box office collection day 2",
       "rv": false
     },
@@ -2121,7 +2156,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-28T09:16:01.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/Hanuman-Ansh-1.jpg",
       "f": "Rs 453 cr at the box office, but ‘money was never our mo",
       "rv": false
     },
@@ -2133,7 +2168,7 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-28T04:22:38.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/Emraan-Hashmi-Genelia-Deshmukh-and-Aparshakti-Khurana-headline-Aditya-Datts-action-thriller-Gunmaaster-G9.jpg",
       "f": "Gunmaaster G9 box office",
       "rv": false
     },
@@ -2145,20 +2180,8 @@ export const SNAPSHOT = {
       "g": "India",
       "d": "2026-11-28T02:36:18.000Z",
       "x": "",
-      "p": "",
+      "p": "https://images.indianexpress.com/2026/11/ramayana-blog-nov-29.jpg",
       "f": "Ramayana Box Office Collection Day 24 Highlights",
-      "rv": false
-    },
-    {
-      "t": "Yeh Prem Mol Liya Box Office Collection Day 2 LIVE Updates: Ayushmann’s film stays ahead of Gunmaaster G9 with Rs 9.73 cr",
-      "u": "https://indianexpress.com/article/entertainment/bollywood/yeh-prem-mol-liya-movie-review-release-live-updates-box-office-collection-10979797/",
-      "s": "IE Bollywood",
-      "i": "bollywood",
-      "g": "India",
-      "d": "2026-11-27T02:44:20.000Z",
-      "x": "",
-      "p": "",
-      "f": "Yeh Prem Mol Liya Box Office Collection Day 2 LIVE Updat",
       "rv": false
     }
   ],

@@ -18,8 +18,6 @@ const DIVISIVE =
 const TOXIC_ABUSE =
   /\b(?:trolling|trolled|cyber[-\s]?bull(?:y|ies|ied|ying)|hate comments?|abusive comments?|online abuse|brutal trolling|body[-\s]?shaming)\b/i;
 
-const CINEMA_ARTWORK = /\b(?:poster|posters|trailer|trailers|teaser|teasers)\b/i;
-
 const TRAILER_VIDEO =
   /\b(?:trailers?|teasers?|posters?|first[-\s]look|glimpses?|announcement|cinemas?|theatrical|movies?|films?|box[-\s]office|interviews?|press meet|pre[-\s]release|release event|climax|scenes?|making (?:of|video)|behind the scenes|promos?|video jukebox|bollywood|tollywood)\b/i;
 
@@ -45,9 +43,16 @@ export function isUnsafeStory(row: { title?: unknown; summary?: unknown; url?: u
   return GALLERY_URL.test(url) || isUnsafeEditorial(String(row.title ?? ""), String(row.summary ?? ""), url);
 }
 
+/* Photo-bait lives in the image path as often as in the headline, so the artwork URL gets its own narrow
+   check. Kept separate from PHOTO_BAIT because "photo" alone is a normal CDN directory name. */
+const GALLERY_ARTWORK = /(?:^|\/\/)(?:gallery|galleries)[./]|\/(?:gallery|galleries|slideshows?|photogallery|photoshoots?|wallpapers?|hot-galleries)\/|[._-](?:photoshoot|photo-shoot|paparazzi|wallpaper|lingerie|bikini)[._-]/i;
+
 export function safeStoryImage(row: { title?: unknown; summary?: unknown; url?: unknown; image?: unknown }): string {
-  if (!CINEMA_ARTWORK.test(`${String(row.title ?? "")} ${String(row.summary ?? "")} ${String(row.url ?? "")}`)) return "";
-  return String(row.image ?? "");
+  const image = String(row.image ?? "");
+  if (!/^https:\/\//i.test(image)) return "";
+  if (isUnsafeStory({ title: row.title, summary: row.summary, url: row.url })) return "";
+  if (GALLERY_ARTWORK.test(image)) return "";
+  return image;
 }
 
 export function isUnsafeVideo(row: { title?: unknown; summary?: unknown; url?: unknown }): boolean {

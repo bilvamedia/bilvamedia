@@ -538,9 +538,6 @@
     }
   }
 
-  .filmstrip {
-    background-image: repeating-linear-gradient(90deg, var(--hairline) 0 10px, transparent 10px 20px);
-  }
 
   /* Showcase frames. Work is watched, not read, so each sample sits on an ink field shaped like the object
      it is seen in: a letterboxed clip, a 3:2 still, a 2:3 page. The curtain edge down the left names the
@@ -634,6 +631,30 @@
       transparent 46%,
       color-mix(in srgb, var(--ink-field) 92%, transparent) 100%
     );
+  }
+
+  /* When a wire files no artwork the frame is printed rather than left void: the desk's own curtain colour
+     carries the field, sprocket holes run top and bottom like a strip of film, and the publisher's initial
+     sits centred in the lamp-lit cream the poster face already uses. A missing photo then reads as a
+     coloured film frame instead of a black card. */
+  .mono-strip {
+    background-color: color-mix(in srgb, var(--mono-ink) 34%, var(--ink-field));
+    background-image:
+      linear-gradient(152deg, color-mix(in srgb, var(--mono-ink) 58%, transparent) 0%, transparent 66%),
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--site-bg) 62%, transparent) 0 5px, transparent 5px 13px),
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--site-bg) 62%, transparent) 0 5px, transparent 5px 13px);
+    background-position: 0 0, 0 4px, calc(0% + 4px) calc(100% - 4px);
+    background-size: 100% 100%, calc(100% - 8px) 5px, calc(100% - 8px) 5px;
+    background-repeat: no-repeat;
+  }
+
+  .mono-strip > .poster-mono {
+    inset: 0;
+    display: grid;
+    max-width: none;
+    place-content: center;
+    font-size: calc(1.55rem * var(--site-type));
+    color: color-mix(in srgb, var(--site-bg) 92%, transparent);
   }
 
   /* The monogram is the field's artwork: an oversized initial in the corner, opposite the eyebrow, so a

@@ -24,7 +24,7 @@ export default function News({ industry: initial }: { industry: string }) {
       <PageHeader
         kicker="news desk"
         title="Global entertainment wire"
-        blurb="Twelve public feeds from the Telugu, Bollywood, Hollywood, Korean and anime desks, deduped and newest-first. Politics, actress-gallery and photo-bait, sexualised, crime, distress and divisive copy are filtered out. Artwork is limited to cinema posters, trailers and teasers. Every headline opens the publisher's own page."
+        blurb="Twelve public feeds from the Telugu, Bollywood, Hollywood, Korean and anime desks, deduped and newest-first. Politics, actress-gallery and photo-bait, sexualised, crime, distress and divisive copy are filtered out. Artwork is the publisher's own lead image, and a strip is printed in the desk colour when a wire files none. Every headline opens the publisher's own page."
         meta={data?.meta}
         onRefresh={refresh}
       />
