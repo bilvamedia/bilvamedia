@@ -72,7 +72,7 @@ export function LiveBadge({ meta, onRefresh }: { meta: Meta; onRefresh?: () => v
         />
         {live ? `live · ${meta.liveSources}/${meta.totalSources} sources` : "snapshot · feeds unreachable"}
       </span>
-      <span className="hidden sm:inline">
+      <span className="whitespace-nowrap">
         updated {dayMonth(meta.capturedAt)} {clockTime(meta.capturedAt)} UTC
       </span>
       {onRefresh ? (
