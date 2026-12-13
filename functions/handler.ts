@@ -1,4 +1,5 @@
 import { isRelevantVideo, isUnsafeEditorial, isUnsafeVideo, safeStoryImage } from "../lib/editorial.ts";
+import { reviewScoreFromHtml } from "../lib/review-score.ts";
 
 type Feed = {
   name: string;
@@ -397,6 +398,50 @@ function wireValue(item: Record<string, unknown>): string {
   return `${String(item.title ?? "")} ${String(item.summary ?? "")}`;
 }
 
+/* The number usually lives on the article rather than in the feed, so a verdict with no filed score gets one
+   look at the publisher's own Review structured data — never at prose, never at reader averages. Bounded to a
+   few pages per build with a short timeout and a negative cache, because blocked publishers answer slowly. */
+const PAGE_SCORE_LIMIT = 6;
+const PAGE_SCORE_TIMEOUT_MS = 2500;
+const PAGE_SCORE_TTL_MS = 6 * 3600_000;
+const pageScoreCache = new Map<string, { score: number; at: number }>();
+
+async function readPageScore(url: string, film: string): Promise<number> {
+  let score = 0;
+  try {
+    const response = await fetch(url, {
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        accept: "text/html,*/*",
+      },
+      signal: AbortSignal.timeout(PAGE_SCORE_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (response.ok) score = reviewScoreFromHtml(await response.text(), film);
+  } catch {
+    score = 0;
+  }
+  pageScoreCache.set(url, { score, at: Date.now() });
+  return score;
+}
+
+async function fillPageScores(rows: Record<string, unknown>[]): Promise<number> {
+  const need = rows.filter((row) => row.isReview && !(Number(row.score) > 0) && /^https:\/\//i.test(String(row.url ?? "")));
+  const targets = [...new Map(need.map((row) => [String(row.url), row])).values()].slice(0, PAGE_SCORE_LIMIT);
+  let filled = 0;
+  await Promise.all(targets.map(async (row) => {
+    const url = String(row.url);
+    const cached = pageScoreCache.get(url);
+    const score = cached && Date.now() - cached.at < PAGE_SCORE_TTL_MS ? cached.score : await readPageScore(url, String(row.film ?? row.title ?? ""));
+    if (score > 0) {
+      row.score = score;
+      filled += 1;
+    }
+  }));
+  return filled;
+}
+
 async function buildWire(kind: "ott" | "reviews"): Promise<Record<string, unknown>> {
   const { payload } = await getPayload("news:all", NEWS_TTL_MS, () => buildNews("all", 400));
   const items = (payload.items as Record<string, unknown>[]) ?? [];
@@ -416,10 +461,12 @@ async function buildWire(kind: "ott" | "reviews"): Promise<Record<string, unknow
     return base;
   });
   const buckets = [...new Set(rows.map((row) => (kind === "ott" ? row.platform : row.industry)))];
+  const pageScores = kind === "ott" ? 0 : await fillPageScores(rows);
   return {
     ok: true,
     action: kind,
     generatedAt: new Date().toISOString(),
+    pageScores,
     liveSources: payload.liveSources,
     totalSources: payload.totalSources,
     sources: payload.sources,

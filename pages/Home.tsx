@@ -115,12 +115,11 @@ export default function Home({ refreshSignal }: Props) {
                     </li>
                   ))}
                 </ul>
-                {!verdicts.some((item) => (item.score ?? 0) > 0) ? (
-                  <p className="mt-[var(--space-2)] text-xs text-muted-foreground">
-                    These desks publish the verdict as prose and file no number, so the review itself is the rating. We show the
-                    piece rather than inventing a score.
-                  </p>
-                ) : null}
+                <p className="mt-[var(--space-2)] text-xs text-muted-foreground">
+                  A number appears only where the publisher files one — in the wire copy or the article's own review markup. Where a
+                  desk writes the verdict in prose instead, the review itself is the rating; we show the piece rather than inventing a
+                  score.
+                </p>
               </>
             ) : (
               <EmptyState title="No verdicts yet" hint="Review wires update when the desks publish." />

@@ -106,10 +106,11 @@ export default function Reviews() {
       <div className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
         <p className="kicker mb-2">how the number is read</p>
         <p className="text-sm text-muted-foreground">
-          Scores are parsed straight out of the publisher's headline or summary — "3/5", "2.75/5", "rating 2", "grade: B+" — and
-          normalised to five. Out of ten is halved, a letter grade maps to its own step. Rows that carry a filed number lead the
-          list; a review that publishes no number stays in the desk with a "no number filed" note, because most desks now write the
-          verdict in prose and the piece itself is the rating. Takeok never fills the gap with an invented average.
+          Scores come from two places the publisher wrote them: the headline or summary — "3/5", "2.75/5", "rating 2", "grade: B+" —
+          and, when a review files no number there, the article's own Review structured data. Both are normalised to five; out of ten
+          is halved, a letter grade maps to its own step. Reader averages and numbers quoted in prose are refused, so a review that
+          publishes no verdict number stays with a "no number filed" note. Rows that carry a filed number lead the list, and Takeok
+          never fills the gap with an invented average.
         </p>
         <div className="mt-[var(--space-3)] border-t border-hairline pt-[var(--space-2)]">
           <p className="kicker mb-2">latest from the same wires</p>
