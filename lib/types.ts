@@ -29,7 +29,7 @@ export type Video = {
   url: string;
   thumbnail: string;
   channelName: string;
-  kind: "songs" | "shorts" | "reviews";
+  kind: "songs" | "shorts" | "reviews" | "trailers" | "ott";
   region: string;
   publishedAt: string;
   views: number;
@@ -39,7 +39,7 @@ export type Video = {
 export type Channel = {
   name: string;
   id: string;
-  kind: "songs" | "shorts" | "reviews";
+  kind: "songs" | "shorts" | "reviews" | "trailers" | "ott";
   region: string;
   videoCount: number;
   views: number;

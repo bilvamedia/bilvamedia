@@ -1,4 +1,5 @@
 import { SNAPSHOT } from "@/data/snapshot";
+import { isRelevantVideo, isUnsafeStory, isUnsafeVideo, safeStoryImage } from "./editorial";
 import type { Channel, Meta, NewsResult, Source, Story, Video, WireResult, YouTubeResult } from "./types";
 
 const ENDPOINT = "/functions/v1/app";
@@ -26,7 +27,7 @@ function storyFrom(row: Record<string, unknown>, index: number): Story {
     region: String(row.region ?? row.g ?? ""),
     publishedAt: String(row.publishedAt ?? row.d ?? ""),
     summary: String(row.summary ?? row.x ?? ""),
-    image: String(row.image ?? row.p ?? ""),
+    image: safeStoryImage(row),
     platform: row.platform ? String(row.platform) : row.pf ? String(row.pf) : undefined,
     film: row.film ? String(row.film) : row.f ? String(row.f) : undefined,
     score: row.score === undefined ? (row.sc === undefined ? undefined : Number(row.sc)) : Number(row.score),
@@ -73,6 +74,16 @@ function sourceFrom(row: Record<string, unknown>): Source {
   };
 }
 
+function safeStories(rows: readonly Record<string, unknown>[]): Story[] {
+  return rows.map(storyFrom).filter((item) => !isUnsafeStory(item));
+}
+
+function safeVideos(rows: readonly Record<string, unknown>[]): Video[] {
+  return rows
+    .filter((row) => !isUnsafeVideo(row) && isRelevantVideo({ kind: row.kind ?? row.k, title: row.title ?? row.t, summary: row.summary ?? row.x }))
+    .map(videoFrom);
+}
+
 async function request(query: string): Promise<Record<string, unknown>> {
   const existing = inflight.get(query);
   if (existing) return existing;
@@ -95,11 +106,11 @@ async function request(query: string): Promise<Record<string, unknown>> {
 export async function loadNews(industry: string): Promise<NewsResult> {
   try {
     const payload = await request(`action=news&industry=${encodeURIComponent(industry)}`);
-    const items = asArray<Record<string, unknown>>(payload.items).map(storyFrom);
+    const items = safeStories(asArray<Record<string, unknown>>(payload.items));
     if (!items.length) throw new Error("empty_payload");
     return { meta: metaOf(payload, false), sources: asArray<Record<string, unknown>>(payload.sources).map(sourceFrom), items };
   } catch {
-    const items = SNAPSHOT.news.map(storyFrom).filter((item) => industry === "all" || item.industry === industry);
+    const items = safeStories(SNAPSHOT.news).filter((item) => industry === "all" || item.industry === industry);
     return {
       meta: metaOf({ generatedAt: SNAPSHOT.capturedAt, liveSources: 0, totalSources: SNAPSHOT.sources.length }, true),
       sources: SNAPSHOT.sources.map(sourceFrom),
@@ -111,14 +122,14 @@ export async function loadNews(industry: string): Promise<NewsResult> {
 export async function loadWire(kind: "ott" | "reviews"): Promise<WireResult> {
   try {
     const payload = await request(`action=${kind}`);
-    const items = asArray<Record<string, unknown>>(payload.items).map(storyFrom);
+    const items = safeStories(asArray<Record<string, unknown>>(payload.items));
     if (!items.length) throw new Error("empty_payload");
     return { meta: metaOf(payload, false), items };
   } catch {
     const rows = kind === "ott" ? SNAPSHOT.wireNews : SNAPSHOT.reviewNews;
     return {
       meta: metaOf({ generatedAt: SNAPSHOT.capturedAt, liveSources: 0, totalSources: SNAPSHOT.sources.length }, true),
-      items: rows.map(storyFrom),
+      items: safeStories(rows),
     };
   }
 }
@@ -126,7 +137,7 @@ export async function loadWire(kind: "ott" | "reviews"): Promise<WireResult> {
 export async function loadYouTube(kind: string): Promise<YouTubeResult> {
   try {
     const payload = await request(`action=youtube&kind=${encodeURIComponent(kind)}`);
-    const videos = asArray<Record<string, unknown>>(payload.videos).map(videoFrom);
+    const videos = safeVideos(asArray<Record<string, unknown>>(payload.videos));
     if (!videos.length) throw new Error("empty_payload");
     return {
       meta: metaOf(payload, false),
@@ -134,10 +145,10 @@ export async function loadYouTube(kind: string): Promise<YouTubeResult> {
       channels: asArray<Record<string, unknown>>(payload.channels).map(channelFrom),
     };
   } catch {
-    const videos = SNAPSHOT.videos.map(videoFrom).filter((row) => kind === "all" || row.kind === kind);
+    const videos = safeVideos(SNAPSHOT.videos).filter((row) => kind === "all" || row.kind === kind);
     const channels = SNAPSHOT.channels.map(channelFrom).filter((row) => kind === "all" || row.kind === (kind as Channel["kind"]));
     return {
-      meta: metaOf({ generatedAt: SNAPSHOT.capturedAt, liveSources: 0, totalSources: SNAPSHOT.channels.length }, true),
+      meta: metaOf({ generatedAt: SNAPSHOT.videoCapturedAt, liveSources: 0, totalSources: SNAPSHOT.channels.length }, true),
       videos,
       channels,
     };

@@ -1,3 +1,5 @@
+import { isRelevantVideo, isUnsafeEditorial, isUnsafeVideo, safeStoryImage } from "../lib/editorial.ts";
+
 type Feed = {
   name: string;
   url: string;
@@ -8,7 +10,7 @@ type Feed = {
 type Channel = {
   name: string;
   id: string;
-  kind: "songs" | "shorts" | "reviews";
+  kind: "songs" | "shorts" | "reviews" | "trailers" | "ott";
   region: string;
 };
 
@@ -41,6 +43,15 @@ const CHANNELS: Channel[] = [
   { name: "IdleReviews", id: "UC0zYc8OU7gUyCq9suTiWxew", kind: "reviews", region: "Telugu" },
   { name: "FilmiBeat", id: "UCsaoYBUHz_lVB_dOmFwA9Zw", kind: "reviews", region: "India" },
   { name: "MovieFreak", id: "UCDbIpCi2ZdKFKvcmgxgr0fg", kind: "reviews", region: "India" },
+  { name: "Mythri Movie Makers", id: "UCintIUOJEktQBfhEI9XXpuw", kind: "trailers", region: "India" },
+  { name: "Sri Venkateswara Creations", id: "UCPuJ4OTdu0fJcNSY1hE0iag", kind: "trailers", region: "Telugu" },
+  { name: "Sithara Entertainments", id: "UC2woPAI_KMAR25R_oezEQqw", kind: "trailers", region: "South" },
+  { name: "YRF", id: "UCbTLwN10NoCU4WDzLf1JMOA", kind: "trailers", region: "India" },
+  { name: "Dharma Productions", id: "UCKQKIY2YlI4L5QVg7hhfjrQ", kind: "trailers", region: "India" },
+  { name: "Sony Pictures India", id: "UCFqyJFbsV-uEcosvNhg0PaQ", kind: "trailers", region: "India" },
+  { name: "Warner Bros. India", id: "UC2FrJXBb3WVAKZ8jpxkZxlA", kind: "trailers", region: "Global" },
+  { name: "Netflix India", id: "UCZSNzBgFub_WWil6TOTYwAg", kind: "ott", region: "India" },
+  { name: "Prime Video India", id: "UC4zWG9LccdWGUlF77LZ8toA", kind: "ott", region: "India" },
 ];
 
 const UPSTREAM_TIMEOUT_MS = 7000;
@@ -136,7 +147,7 @@ function cleanSummary(input: string): string {
 }
 
 const POLITICAL_CORE =
-  /\b(?:ruling party|opposition party|party president|chief minister|deputy chief|minister (?:of|for) (?:home|defence|defense|finance|information|external affairs)|cabinet (?:minister|meeting|reshuffle)|bjp|ysrcp|ysr cp|tdp|trs|brs|aimim|shiv sena|ncp|jdp|dmk|aiadmk|congress|rajya sabha|lok sabha|vidhan sabha|state assembly|assembly constituency|parishad|panchayat|zptc|mptc|sptc|bypoll|by-election|ballot|vote bank|exit poll|opinion poll|election commission|delimitation|no-confidence|donald trump|trump administration|white house|state department|mallikarjun|amit shah|rahul gandhi|narendra modi)\b/i;
+  /\b(?:ruling party|opposition party|party president|chief minister|deputy chief|minister (?:of|for) (?:home|defence|defense|finance|information|external affairs)|cabinet (?:minister|meeting|reshuffle)|bjp|ysrcp|ysr cp|tdp|trs|brs|aimim|shiv sena|ncp|jdp|dmk|aiadmk|congress|rajya sabha|lok sabha|vidhan sabha|state assembly|assembly constituency|parishad|panchayat|zptc|mptc|sptc|bypoll|by-election|ballot|vote bank|exit poll|opinion poll|election commission|delimitation|no-confidence|nasha mukt bharat|anti[-\s]drug (?:campaign|walk|awareness)|donald trump|trump administration|white house|state department|mallikarjun|amit shah|rahul gandhi|narendra modi|nara lokesh|g kishan reddy|kishan reddy|n ramchander rao|ramchander rao|revanth reddy|chandrababu naidu|jagan mohan reddy)\b/i;
 
 const POLITICAL_TELUGU =
   /(?:ఎన్నిక|రాజకీయ|మంత్రి|పరిషత్|శాసనసభ|లోకసభ|రాజ్యసభ|తెలుగుదేశం|వైసీపీ|బీజేపీ|కాంగ్రెస్|ఓటు|ఓట్లు|అభ్యర్థి|ప్రచారం|ఎమ్మెల్యే|ఎంపీ|కూటమి)/;
@@ -185,7 +196,8 @@ function parseFeed(feed: Feed, xml: string) {
     const publishedAt = firstTag(block, ["pubDate", "published", "date", "updated"]);
     if (!title || !link.startsWith("http")) continue;
     const summary = cleanSummary(stripHtml(firstTag(block, ["description", "summary", "media:description"]), 240));
-    if (isPolitical(title, summary)) continue;
+    if (isPolitical(title, summary) || isUnsafeEditorial(title, summary, link)) continue;
+    const image = inlineImage(block);
     items.push({
       id: `${source}:${link}`,
       title,
@@ -196,7 +208,7 @@ function parseFeed(feed: Feed, xml: string) {
       region: feed.region,
       publishedAt: isoFrom(publishedAt),
       summary,
-      image: inlineImage(block),
+      image: safeStoryImage({ title, summary, url: link, image }),
     });
   }
   return items;
@@ -211,7 +223,11 @@ function parseChannel(channel: Channel, xml: string) {
     const views = Number(attr(block, "media:statistics", "views") || "0");
     if (!videoId || !title || !link.startsWith("http")) continue;
     const description = stripHtml(firstTag(block, ["media:description"]), 200);
-    if (isPolitical(title)) continue;
+    if (
+      isPolitical(title, description)
+      || isUnsafeVideo({ title, summary: description })
+      || !isRelevantVideo({ kind: channel.kind, title, summary: description })
+    ) continue;
     videos.push({
       id: videoId,
       videoId,

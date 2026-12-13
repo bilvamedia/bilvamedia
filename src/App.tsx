@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LogoSting, useBrandSting } from "@/components/logo-sting";
 import { SiteFooter, SiteHeader, Ticker } from "@/components/shell";
 import { loadNews } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
@@ -15,6 +16,7 @@ import YouTubeStats from "@/pages/YouTubeStats";
 
 function EditorialApp({ route }: { route: Route }) {
   const [nonce, setNonce] = useState(0);
+  const sting = useBrandSting();
   const { data: feed } = useResource(`news:all:${nonce}`, () => loadNews("all"));
 
   useEffect(() => {
@@ -23,6 +25,7 @@ function EditorialApp({ route }: { route: Route }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <LogoSting open={sting.active} onDismiss={sting.dismiss} />
       <SiteHeader route={route.path} />
       <Ticker items={feed?.items ?? []} />
       <main className="mx-auto w-full max-w-7xl flex-1 px-[var(--space-3)] py-[var(--space-4)] sm:px-[var(--space-4)]">

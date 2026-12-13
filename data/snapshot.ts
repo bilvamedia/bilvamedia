@@ -1,7 +1,8 @@
-// Desk capture of the live wires on 2026-11-07T14:42:42.767Z. Rendered when the aggregator cannot
-// reach a source; the UI labels it a snapshot instead of a live read.
+// News desk capture of the live wires on 2026-11-07T14:42:42.767Z. The trailer and OTT video
+// fallback was refreshed separately on 2026-11-25; the UI labels snapshots instead of live reads.
 export const SNAPSHOT = {
   "capturedAt": "2026-11-07T14:42:42.767Z",
+  "videoCapturedAt": "2026-11-25T11:26:59.764Z",
   "sources": [
     {
       "n": "123Telugu",
@@ -1684,7 +1685,24 @@ export const SNAPSHOT = {
       "d": "2026-11-06T05:30:35.000Z",
       "n": 12281,
       "l": 45
-    }
+    },
+    { "v": "py3jxF3BfPU", "t": "Hey Kannamma Trailer Launch LIVE | Yash | Dhanasree Verma | Sasi Kumar M | DilRaju |Telugu FilmNagar", "c": "Mythri Movie Makers", "k": "trailers", "r": "India", "d": "2026-11-24T20:51:41.000Z", "n": 29245, "l": 28 },
+    { "v": "wW1xOA51kcA", "t": "Rajendrudu Gajendrudu Telugu Full Movie Remastered | Rajendra Prasad | Soundarya | Brahmanandam", "c": "Mythri Movie Makers", "k": "trailers", "r": "India", "d": "2026-11-24T13:30:01.000Z", "n": 33677, "l": 102 },
+    { "v": "sivtZad8srA", "t": "Final Kickboxing Battle | Thammudu Telugu Movie Climax Scene | Pawan Kalyan | Preeti Jhangiani", "c": "Mythri Movie Makers", "k": "trailers", "r": "India", "d": "2026-11-25T04:30:36.000Z", "n": 3845, "l": 19 },
+    { "v": "XjofDaL3SGY", "t": "Dune:Part Three | In Cinemas December 18", "c": "Warner Bros. India", "k": "trailers", "r": "Global", "d": "2026-11-24T13:30:07.000Z", "n": 12606, "l": 540 },
+    { "v": "CRbhcIKx-v8", "t": "Remain | Official Trailer", "c": "Warner Bros. India", "k": "trailers", "r": "Global", "d": "2026-11-16T20:00:33.000Z", "n": 14168, "l": 166 },
+    { "v": "DmeYdNb6stM", "t": "The Cat in the Hat | In Cinemas Now", "c": "Warner Bros. India", "k": "trailers", "r": "Global", "d": "2026-11-15T05:30:05.000Z", "n": 9387, "l": 301 },
+    { "v": "Qr8b5WGdf-U", "t": "Cosmic Samson Trailer (Hindi) | Sandeep Pradeep | Abhijith Joseph | In cinemas on November 27, 2026", "c": "Dharma Productions", "k": "trailers", "r": "India", "d": "2026-11-23T15:03:30.000Z", "n": 841074, "l": 9295 },
+    { "v": "XZEHnZgfhjk", "t": "KAALIYA - ANNOUNCEMENT | KARTIK AARYAN | SANDEEP MODI | IN CINEMAS 5 MAY 2028", "c": "Dharma Productions", "k": "trailers", "r": "India", "d": "2026-11-22T05:30:10.000Z", "n": 2607824, "l": 34506 },
+    { "v": "DHdyApmQ2E8", "t": "Kesari movie frames | Akshay Kumar | Parineeti Chopra | Anurag Singh", "c": "Dharma Productions", "k": "trailers", "r": "India", "d": "2026-11-17T05:55:55.000Z", "n": 7440, "l": 158 },
+    { "v": "6PBhAy1Nt5A", "t": "The Nightingale - Teaser Trailer | Exclusively In Cinemas March 19", "c": "Sony Pictures India", "k": "trailers", "r": "India", "d": "2026-11-19T16:13:34.000Z", "n": 7768, "l": 120 },
+    { "v": "Chc1NWp_4N8", "t": "#OM is very special film to me! - #Mammootty | #Dhanush #SaiPallavi #Sreeleela | Nov 20th Release", "c": "Sithara Entertainments", "k": "trailers", "r": "South", "d": "2026-11-19T07:22:35.000Z", "n": 6295, "l": 274 },
+    { "v": "XRyIgGWrLDI", "t": "O.M - Pre Release Event Highlights | Dhanush | Mammootty | Sai Pallavi | Sreeleela | Rajkumar", "c": "Sithara Entertainments", "k": "trailers", "r": "South", "d": "2026-11-18T07:54:50.000Z", "n": 4419, "l": 46 },
+    { "v": "4-SB65xFWH0", "t": "#OM is a special film, you will experience a different side of me! | #Dhanush #SaiPallavi #Sreeleela", "c": "Sithara Entertainments", "k": "trailers", "r": "South", "d": "2026-11-18T05:40:38.000Z", "n": 9889, "l": 404 },
+    { "v": "tNTU9VjLh7A", "t": "Back to the 80s | Video Jukebox | Bollywood Hindi Songs | Timeless Hits", "c": "YRF", "k": "trailers", "r": "India", "d": "2026-11-20T12:30:05.000Z", "n": 274930, "l": 944 },
+    { "v": "ONcwarkfq90", "t": "O Saathi Re | Official Trailer | Aditi R. Hydari, Arjun Rampal & Avinash Tiwary | Netflix India", "c": "Netflix India", "k": "ott", "r": "India", "d": "2026-11-25T08:30:00.000Z", "n": 112844, "l": 3700 },
+    { "v": "3RojGChojNE", "t": "The Great Indian Kapil Show | Ashutosh Rana & Manoj Bajpayee | Promo | Netflix India", "c": "Netflix India", "k": "ott", "r": "India", "d": "2026-11-25T06:51:00.000Z", "n": 95981, "l": 1061 },
+    { "v": "8b8R5cDp6BM", "t": "Chiranjeevi's Megaverse | Coming Soon | Netflix India", "c": "Netflix India", "k": "ott", "r": "India", "d": "2026-11-24T06:42:12.000Z", "n": 2712262, "l": 7405 }
   ],
   "channels": [
     {
@@ -1803,6 +1821,13 @@ export const SNAPSHOT = {
       "c": 0,
       "v": 0,
       "d": ""
-    }
+    },
+    { "n": "Mythri Movie Makers", "i": "UCintIUOJEktQBfhEI9XXpuw", "k": "trailers", "r": "India", "c": 3, "v": 66767, "d": "2026-11-25T04:30:36.000Z" },
+    { "n": "Warner Bros. India", "i": "UC2FrJXBb3WVAKZ8jpxkZxlA", "k": "trailers", "r": "Global", "c": 3, "v": 36161, "d": "2026-11-24T13:30:07.000Z" },
+    { "n": "Dharma Productions", "i": "UCKQKIY2YlI4L5QVg7hhfjrQ", "k": "trailers", "r": "India", "c": 3, "v": 3456338, "d": "2026-11-23T15:03:30.000Z" },
+    { "n": "Sony Pictures India", "i": "UCFqyJFbsV-uEcosvNhg0PaQ", "k": "trailers", "r": "India", "c": 1, "v": 7768, "d": "2026-11-19T16:13:34.000Z" },
+    { "n": "Sithara Entertainments", "i": "UC2woPAI_KMAR25R_oezEQqw", "k": "trailers", "r": "South", "c": 3, "v": 20603, "d": "2026-11-19T07:22:35.000Z" },
+    { "n": "YRF", "i": "UCbTLwN10NoCU4WDzLf1JMOA", "k": "trailers", "r": "India", "c": 1, "v": 274930, "d": "2026-11-20T12:30:05.000Z" },
+    { "n": "Netflix India", "i": "UCZSNzBgFub_WWil6TOTYwAg", "k": "ott", "r": "India", "c": 3, "v": 2921087, "d": "2026-11-25T08:30:00.000Z" }
   ]
 } as const;

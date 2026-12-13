@@ -85,7 +85,9 @@
   --space-6: calc(64px * var(--site-space));
   --motion-fast: calc(160ms * var(--site-motion));
   --motion-slow: calc(420ms * var(--site-motion));
-  --ticker-time: calc(48s * var(--site-motion));
+  --ticker-time: calc(72s * var(--site-motion));
+  --strike-lead: calc(200ms * var(--site-motion));
+  --strike-step: calc(110ms * var(--site-motion));
   --head-line: calc(1.32 * var(--site-type));
 }
 
@@ -250,11 +252,20 @@
       animation: none !important;
     }
 
+    .mk-lamp,
+    .mk-halo,
+    .mk-glow,
+    .sting,
+    .sting-inner {
+      animation: none !important;
+    }
+
     .bar-fill {
       transition-duration: 0ms !important;
     }
 
-    .plate-hover {
+    .plate-hover,
+    .play-disc {
       transition-duration: 0ms !important;
     }
   }
@@ -289,6 +300,71 @@
 
   .rule-accent {
     box-shadow: inset calc(3px * var(--site-space)) 0 0 0 var(--site-accent);
+  }
+
+  /* Chart position in the row gutter. It is an index, not a headline, so it
+     stays quiet and only the top three borrow the accent. */
+  .rank {
+    font-family: var(--display-font);
+    font-size: calc(0.78rem * var(--site-type));
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-muted);
+  }
+
+  .rank[data-top] {
+    color: var(--site-accent-text);
+  }
+
+  /* The artwork plays. A phone has no width left for a labelled control beside
+     a two-line title, so the disc on the thumbnail is the control, and the
+     labelled pill returns from the small breakpoint up. */
+  .play-frame {
+    border-radius: calc(var(--radius) - 4px);
+  }
+
+  .play-frame[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--site-accent);
+  }
+
+  .play-disc {
+    position: absolute;
+    right: calc(5px * var(--site-space));
+    bottom: calc(5px * var(--site-space));
+    display: grid;
+    place-items: center;
+    width: calc(24px * var(--site-space));
+    height: calc(24px * var(--site-space));
+    border-radius: 999px;
+    background-color: rgba(20, 20, 22, 0.74);
+    color: #fff6e9;
+    transition:
+      background-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  .play-frame:hover .play-disc,
+  .play-frame:focus-visible .play-disc,
+  .play-frame[aria-pressed="true"] .play-disc {
+    background-color: var(--site-accent);
+    color: var(--site-on-accent);
+  }
+
+  .nav-scroll {
+    scroll-snap-type: x proximity;
+  }
+
+  .nav-scroll li {
+    flex: none;
+    scroll-snap-align: center;
+  }
+
+  /* Under the wide layout the strips scroll, so they say so: both ends fade the
+     way the ticker does instead of cutting a label in half. */
+  @media (max-width: 1023.98px) {
+    .edge-fade {
+      mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    }
   }
 
   .pill {
@@ -352,6 +428,114 @@
 
   .bar-fill {
     transition: width var(--motion-slow) ease;
+  }
+
+  /* The house mark's lighting beat, ported from the logo sting: the three valley
+     lamps strike in sequence with a flash, and the mark settles back to exactly
+     the shipped geometry. Opacity only — a transform on a group inside the plate
+     clip throws the bulbs out of the clipped region, which is why the MP4 cut
+     animates the same properties. */
+  .mark-strike .mk-lamp {
+    animation: takeok-lamp calc(240ms * var(--site-motion)) ease-out both;
+    animation-delay: calc(var(--strike-lead) + var(--i, 0) * var(--strike-step));
+  }
+
+  .mark-strike .mk-halo {
+    animation: takeok-flash calc(620ms * var(--site-motion)) ease-out both;
+    animation-delay: calc(var(--strike-lead) + var(--i, 0) * var(--strike-step));
+  }
+
+  .mark-breathe .mk-glow {
+    animation: takeok-breathe calc(2600ms * var(--site-motion)) ease-in-out infinite alternate;
+    animation-delay: calc(var(--i, 0) * var(--strike-step));
+  }
+
+  @keyframes takeok-lamp {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes takeok-flash {
+    0% {
+      opacity: 0;
+    }
+    35% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes takeok-breathe {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.3;
+    }
+  }
+
+  /* First-visit brand sting. It fades itself out on the same clock the component
+     holds it on, so the cut to the marquee needs no second timer. */
+  .sting {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    background: #17111a;
+    animation: takeok-sting-out calc(420ms * var(--site-motion)) ease-in calc(2180ms * var(--site-motion)) forwards;
+  }
+
+  .sting-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    animation: takeok-sting-in calc(360ms * var(--site-motion)) ease-out both;
+  }
+
+  .sting-strip {
+    width: min(320px, 62vw);
+    height: 4px;
+    border-radius: 999px;
+    background-image: linear-gradient(
+      90deg,
+      var(--cur-pink) 0 20%,
+      var(--cur-amber) 20% 40%,
+      var(--cur-green) 40% 60%,
+      var(--cur-blue) 60% 80%,
+      var(--cur-flame) 80% 100%
+    );
+  }
+
+  .sting-skip {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    color: #fff6e9;
+    border-color: rgba(255, 246, 233, 0.35);
+  }
+
+  @keyframes takeok-sting-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes takeok-sting-out {
+    to {
+      opacity: 0;
+    }
   }
 
   .filmstrip {
@@ -638,6 +822,25 @@
     letter-spacing: -0.02em;
     text-transform: uppercase;
     color: var(--site-bg);
+  }
+
+  /* A news lead is a sentence, not a marquee line, so the board's headline keeps the board's cream and the
+     house's editorial face but wraps as prose instead of setting 90 characters of caps at hero size. */
+  .board-head {
+    font-family: var(--editorial-font);
+    font-size: calc(clamp(1.45rem, 2.7vw, 2.15rem) * var(--site-type));
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    color: var(--site-bg);
+  }
+
+  .board-meta {
+    font-family: var(--display-font);
+    font-size: calc(0.72rem * var(--site-type));
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--site-bg) 76%, var(--ink-field));
   }
 
   /* A marquee board bills the show, so the nine seeded disciplines occupy the ink field rather than
