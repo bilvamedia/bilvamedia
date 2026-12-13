@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EmptyState, FilterChips, ScoreDial, SearchField, SkeletonRows, StoryRow } from "@/components/bits";
+import { EmptyState, FilterChips, ScoreDial, SearchField, SkeletonRows, StatTile, StoryRow, industryEdge } from "@/components/bits";
 import { PageHeader } from "@/components/shell";
 import { loadWire } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
@@ -34,18 +33,17 @@ export default function Reviews() {
       />
 
       <div className="grid gap-[var(--space-2)] sm:grid-cols-3">
-        <div className="plate px-[var(--space-3)] py-[var(--space-2)]">
-          <p className="kicker">reviews in the window</p>
-          <p className="font-display text-3xl text-[color:var(--site-accent)]">{(data?.items ?? []).filter((item) => item.isReview).length}</p>
-        </div>
-        <div className="plate px-[var(--space-3)] py-[var(--space-2)]">
-          <p className="kicker">numbers the publishers filed</p>
-          <p className="font-display text-3xl text-[color:var(--site-accent)]">{scored.length}</p>
-        </div>
-        <div className="plate px-[var(--space-3)] py-[var(--space-2)]">
-          <p className="kicker">average of filed numbers</p>
-          <p className="font-display text-3xl text-[color:var(--site-accent)]">{average ? `${average.toFixed(1)}/5` : "—"}</p>
-        </div>
+        <StatTile
+          label="reviews in the window"
+          value={String((data?.items ?? []).filter((item) => item.isReview).length)}
+          hint="flagged as reviews by the wire"
+        />
+        <StatTile label="numbers the publishers filed" value={String(scored.length)} hint="scores printed with the verdict" />
+        <StatTile
+          label="average of filed numbers"
+          value={average ? `${average.toFixed(1)}/5` : "—"}
+          hint="mean of the publishers' own scores"
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
@@ -53,25 +51,28 @@ export default function Reviews() {
         <SearchField value={query} onChange={setQuery} placeholder="Search films" />
       </div>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList variant="line" className="border-b border-hairline">
-          <TabsTrigger value="verdicts">Verdicts</TabsTrigger>
-          <TabsTrigger value="trade">Box office &amp; trade</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <FilterChips
+        options={[
+          { id: "verdicts", label: "Verdicts" },
+          { id: "trade", label: "Box office & trade" },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
       {loading && !data ? (
         <SkeletonRows rows={5} height={120} />
       ) : rows.length ? (
         <div className="grid gap-[var(--space-3)] lg:grid-cols-2">
           {rows.map((item) => (
-            <article key={item.id} className="plate plate-hover flex flex-col gap-[var(--space-2)] p-[var(--space-3)]">
+            <article key={item.id} className="plate plate-hover illo-grain relative flex flex-col gap-[var(--space-2)] overflow-hidden p-[var(--space-3)]">
+              <span className="frame-edge" style={{ background: industryEdge(item.industry) }} aria-hidden />
               <div className="flex items-start justify-between gap-[var(--space-2)]">
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground">
                     {item.source} · {timeAgo(item.publishedAt)} · <span className="uppercase">{industryLabel(item.industry)}</span>
                   </p>
-                  <h2 className="truncate text-xl font-semibold">{item.film || item.title}</h2>
+                  <h2 className="truncate font-display text-xl font-semibold">{item.film || item.title}</h2>
                 </div>
                 {tab === "verdicts" ? <ScoreDial score={item.score ?? 0} /> : null}
               </div>
@@ -102,7 +103,7 @@ export default function Reviews() {
         />
       )}
 
-      <div className="plate p-[var(--space-3)]">
+      <div className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
         <p className="kicker mb-2">how the number is read</p>
         <p className="text-sm text-muted-foreground">
           Scores are parsed straight out of the publisher's headline or summary — "3/5", "2.75/5", "rating 2", "grade: B+" — and

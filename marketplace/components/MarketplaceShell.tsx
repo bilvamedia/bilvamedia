@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@/lib/router";
-import { CurtainBand } from "@/marketplace/components/Illustrations";
+import { CurtainBand } from "@/components/illustrations";
 import { useAuth } from "@/marketplace/lib/auth";
 
 const NAV = [

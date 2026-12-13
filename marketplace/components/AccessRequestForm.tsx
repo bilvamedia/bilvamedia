@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ApiError, marketplacePublicApi } from "@/marketplace/lib/api";
 import { Link } from "@/lib/router";
 import { Kicker } from "@/components/bits";
-import { CurtainArc, StepMark } from "@/marketplace/components/Illustrations";
+import { CurtainArc, StepMark } from "@/components/illustrations";
 
 // Marketplace failures reach the client as "code: human sentence"; only the sentence is shown.
 function describeError(error: unknown, fallback: string): string {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { navigate, useRoute } from "@/lib/router";
 import { Kicker } from "@/components/bits";
-import { InkEmpty } from "@/marketplace/components/Illustrations";
+import { InkEmpty } from "@/components/illustrations";
 import { AgreementForm } from "@/marketplace/components/AgreementForm";
 import { MessageThread } from "@/marketplace/components/MessageThread";
 import { RequestTimeline, resolveParticipantName, type ParticipantNames } from "@/marketplace/components/RequestTimeline";

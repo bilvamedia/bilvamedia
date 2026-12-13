@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { EmptyState, FilterChips, SearchField, SkeletonRows, StatTile, VideoCard, VideoRow } from "@/components/bits";
+import { EmptyState, FilterChips, SearchField, SkeletonRows, StatTile, VideoCard, VideoPlayer, VideoRow } from "@/components/bits";
 import { PageHeader } from "@/components/shell";
 import { loadYouTube } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
@@ -16,6 +16,7 @@ export default function Songs() {
   const [mode, setMode] = useState("rising");
   const [channel, setChannel] = useState("all");
   const [query, setQuery] = useState("");
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const { data, loading, refresh } = useResource("yt:songs", () => loadYouTube("songs"));
 
   const songs = data?.videos ?? [];
@@ -78,6 +79,7 @@ export default function Songs() {
         <SkeletonRows rows={5} height={120} />
       ) : ranked.length ? (
         <>
+          {selectedVideo ? <VideoPlayer video={selectedVideo} onClose={() => setSelectedVideo(null)} /> : null}
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
             {top.map((video, index) => (
               <div key={video.id} className="flex flex-col gap-2">
@@ -85,7 +87,7 @@ export default function Songs() {
                   <span>{MODES.find((option) => option.id === mode)?.label}</span>
                   <span className="text-[color:var(--site-accent-text)]">#{index + 1}</span>
                 </p>
-                <VideoCard video={video} />
+                <VideoCard video={video} onSelect={setSelectedVideo} selected={selectedVideo?.id === video.id} />
                 <p className="text-xs text-muted-foreground">
                   {views(video.views)} views · {views(perDay(video.publishedAt, video.views))}/day · {timeAgo(video.publishedAt)} · {video.channelName}
                 </p>
@@ -93,11 +95,18 @@ export default function Songs() {
             ))}
           </div>
 
-          <section className="plate p-[var(--space-3)]">
+          <section className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
             <p className="kicker mb-2">the rest of the board</p>
             <ol className="flex flex-col">
               {rest.map((video, index) => (
-                <VideoRow key={video.id} video={video} rank={index + 4} maxViews={maxViews} />
+                <VideoRow
+                  key={video.id}
+                  video={video}
+                  rank={index + 4}
+                  maxViews={maxViews}
+                  onSelect={setSelectedVideo}
+                  selected={selectedVideo?.id === video.id}
+                />
               ))}
             </ol>
           </section>

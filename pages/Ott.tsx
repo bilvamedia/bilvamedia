@@ -61,7 +61,7 @@ export default function Ott() {
       ) : grouped.length ? (
         <div className="grid gap-[var(--space-3)] lg:grid-cols-2">
           {grouped.map(([name, list]) => (
-            <section key={name} className="plate">
+            <section key={name} className="plate illo-grain relative overflow-hidden">
               <header className="flex items-center justify-between gap-2 border-b border-hairline px-[var(--space-3)] py-[var(--space-2)]">
                 <h2 className="font-display text-lg tracking-[0.06em] uppercase">{name}</h2>
                 <span className="pill">{list.length} stories</span>
@@ -80,7 +80,7 @@ export default function Ott() {
         <EmptyState title="No platform movement in this filter" hint="Drop back to all platforms — the scanner only keeps the last three weeks of wire copy." />
       )}
 
-      <div className="plate p-[var(--space-3)]">
+      <div className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
         <p className="kicker mb-[var(--space-2)]">platform tally this pass</p>
         <ul className="flex flex-wrap gap-[var(--space-2)]">
           {platforms.map(([name, count]) => (

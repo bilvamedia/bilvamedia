@@ -16,9 +16,9 @@ export default function Collections({ id }: { id: string }) {
         />
         <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
           {COLLECTIONS.map((row) => (
-            <Link key={row.id} to={`/collections?id=${row.id}`} className="plate plate-hover flex flex-col gap-2 p-[var(--space-3)]">
+            <Link key={row.id} to={`/collections?id=${row.id}`} className="plate plate-hover illo-grain relative overflow-hidden flex flex-col gap-2 p-[var(--space-3)]">
               <Kicker>{row.kicker}</Kicker>
-              <h2 className="text-xl leading-snug font-semibold">{row.title}</h2>
+              <h2 className="font-display text-xl leading-snug font-semibold">{row.title}</h2>
               <p className="text-sm text-muted-foreground">{row.blurb}</p>
               <p className="mt-auto text-xs text-[color:var(--site-accent-text)]">
                 {row.items.length} picks · {row.window}
@@ -37,7 +37,7 @@ export default function Collections({ id }: { id: string }) {
         all collections
       </Link>
 
-      <ol className="plate divide-y divide-[color:var(--hairline)] p-[var(--space-3)]">
+      <ol className="plate illo-grain relative overflow-hidden divide-y divide-[color:var(--hairline)] p-[var(--space-3)]">
         {collection.items.map((item, index) => (
           <li key={`${item.title}-${item.year}`} className="flex gap-[var(--space-3)] py-[var(--space-2)] first:pt-0 last:pb-0">
             <span className="font-display w-8 shrink-0 text-2xl leading-none text-[color:var(--site-accent)]">{index + 1}</span>
@@ -53,7 +53,7 @@ export default function Collections({ id }: { id: string }) {
       </ol>
 
       {collection.channels?.length ? (
-        <section className="plate p-[var(--space-3)]">
+        <section className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
           <Kicker>where to keep watching</Kicker>
           <ul className="mt-[var(--space-2)] flex flex-col gap-[var(--space-2)]">
             {collection.channels.map((channel) => (

@@ -3,7 +3,7 @@ import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { modeLabels } from "@/marketplace/lib/format";
 import { WorkPanel } from "@/marketplace/components/WorkPanel";
-import { PageHead } from "@/marketplace/components/Illustrations";
+import { PageHead } from "@/components/illustrations";
 import type { CollaborationMode, TalentProfile } from "@/marketplace/types";
 
 type Input = {

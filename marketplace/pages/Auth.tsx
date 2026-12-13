@@ -3,7 +3,7 @@ import { navigate, useRoute } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { Kicker } from "@/components/bits";
-import { StageDoor, StepMark, type StepKind } from "@/marketplace/components/Illustrations";
+import { StageDoor, StepMark, type StepKind } from "@/components/illustrations";
 import type { SessionUser } from "@/marketplace/types";
 
 // The three things between an email address and a live page, stated in the order they actually happen:

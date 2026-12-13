@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
-import { PageHead } from "@/marketplace/components/Illustrations";
+import { PageHead } from "@/components/illustrations";
 import type { PrivacyExport, SessionUser } from "@/marketplace/types";
 
 const inputClass = "field-input";

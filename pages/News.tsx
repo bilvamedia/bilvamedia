@@ -24,7 +24,7 @@ export default function News({ industry: initial }: { industry: string }) {
       <PageHeader
         kicker="news desk"
         title="Global entertainment wire"
-        blurb="Twelve public feeds from the Telugu, Bollywood, Hollywood, Korean and anime desks, deduped and newest-first. Election and party-politics copy is filtered out — this board is entertainment only. Every headline opens the publisher's own page."
+        blurb="Twelve public feeds from the Telugu, Bollywood, Hollywood, Korean and anime desks, deduped and newest-first. Politics, actress-gallery and photo-bait, sexualised, crime, distress and divisive copy are filtered out. Artwork is limited to cinema posters, trailers and teasers. Every headline opens the publisher's own page."
         meta={data?.meta}
         onRefresh={refresh}
       />
@@ -50,7 +50,7 @@ export default function News({ industry: initial }: { industry: string }) {
           {layout === "grid"
             ? items.slice(0, 24).map((item) => <StoryCard key={item.id} item={item} />)
             : (
-                <div className="plate divide-y divide-[color:var(--hairline)] p-[var(--space-3)]">
+                <div className="plate illo-grain relative overflow-hidden divide-y divide-[color:var(--hairline)] p-[var(--space-3)]">
                   {items.slice(0, 40).map((item) => (
                     <div key={item.id} className="py-[var(--space-2)] first:pt-0 last:pb-0">
                       <StoryRow item={item} />
@@ -63,7 +63,7 @@ export default function News({ industry: initial }: { industry: string }) {
         <EmptyState title={`Nothing matches “${query}”`} hint="Clear the filter or switch desk — the wires only hold the last three weeks." />
       )}
 
-      <div className="plate p-[var(--space-3)]">
+      <div className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
         <p className="kicker mb-[var(--space-2)]">feed status</p>
         {data?.sources ? <SourceGrid sources={data.sources} /> : <p className="text-sm text-muted-foreground">Reading the wires…</p>}
       </div>

@@ -1,9 +1,33 @@
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, RefreshCw, Search, X } from "lucide-react";
+import { ArrowUpRight, Play, RefreshCw, Search, X } from "lucide-react";
+import { InkEmpty, CurtainBand } from "@/components/illustrations";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { clockTime, dayMonth, industryLabel, perDay, timeAgo, verdict, views } from "@/lib/format";
 import type { Meta, Source, Story, Video } from "@/lib/types";
+
+/* The curtain colours carry information on this wing exactly as they do on the exchange: the edge down the
+   left of a piece of artwork names where it came from, so a Telugu headline, a trailer and an OTT listing
+   differ before you read their labels. The mapping is by source, never by mood, so the same industry is
+   the same colour on every page. */
+const INDUSTRY_EDGE: Record<string, string> = {
+  telugu: "var(--cur-amber)",
+  bollywood: "var(--cur-pink)",
+  hollywood: "var(--cur-blue)",
+  korean: "var(--cur-green)",
+  anime: "var(--cur-flame)",
+};
+
+const KIND_EDGE: Record<Video["kind"], string> = {
+  songs: "var(--cur-pink)",
+  shorts: "var(--cur-green)",
+  reviews: "var(--cur-amber)",
+  trailers: "var(--cur-blue)",
+  ott: "var(--cur-flame)",
+};
+
+export const industryEdge = (industry?: string) => INDUSTRY_EDGE[(industry ?? "").toLowerCase()] ?? "var(--cur-flame)";
+export const kindEdge = (kind: Video["kind"]) => KIND_EDGE[kind] ?? "var(--cur-flame)";
 
 export function Kicker({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <p className={`kicker ${className}`}>{children}</p>;
@@ -23,14 +47,15 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`plate ${className}`}>
-      <header className="flex items-end justify-between gap-3 border-b border-hairline px-[var(--space-3)] py-[var(--space-2)]">
-        <div>
+    <section className={`plate illo-grain relative overflow-hidden ${className}`}>
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-[var(--space-3)] py-[var(--space-2)]">
+        <div className="min-w-0">
           {kicker ? <Kicker>{kicker}</Kicker> : null}
-          <h2 className="text-xl font-semibold">{title}</h2>
+          <h2 className="font-display text-lg font-semibold sm:text-xl">{title}</h2>
         </div>
-        {action}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </header>
+      <CurtainBand className="opacity-90" />
       <div className="p-[var(--space-3)]">{children}</div>
     </section>
   );
@@ -74,7 +99,7 @@ export function FilterChips({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="scrollbar-none -mx-[var(--space-1)] flex gap-[var(--space-1)] overflow-x-auto px-[var(--space-1)] pb-1">
+    <div className="scrollbar-none edge-fade -mx-[var(--space-1)] flex gap-[var(--space-1)] overflow-x-auto px-[var(--space-1)] pb-1">
       {options.map((option) => {
         const active = option.id === value;
         return (
@@ -131,23 +156,89 @@ export function SearchField({
   );
 }
 
-function Thumb({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+/* Artwork sits in the same frame the exchange uses for a sample: an ink field, the curtain colour of its
+   source down the left edge, and — when a wire sends no picture, or the picture has moved — the publisher's
+   initial printed in the corner instead of a grey box. */
+function Thumb({
+  src,
+  alt,
+  className = "",
+  edge = "var(--cur-flame)",
+  initial = "T",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  edge?: string;
+  initial?: string;
+}) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className={`filmstrip flex items-center justify-center bg-plate ${className}`} aria-hidden>
-        <span className="font-display text-2xl tracking-[0.1em] text-muted-foreground">T</span>
+      <div className={`frame filmstrip ${className}`} aria-hidden>
+        <span className="frame-edge" style={{ background: edge }} />
+        <span className="poster-mono">{(initial.trim().charAt(0) || "T").toUpperCase()}</span>
       </div>
     );
   }
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className={`object-cover ${className}`}
-    />
+    <span className={`relative block overflow-hidden ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className={`object-cover ${className}`}
+      />
+      <span className="frame-edge" style={{ background: edge }} aria-hidden />
+    </span>
+  );
+}
+
+/* The artwork is the play control, at every width: a phone has no room for a
+   labelled button beside a two-line title, and the headline already carries the
+   link out to the publisher. */
+function VideoArt({
+  video,
+  onSelect,
+  selected = false,
+  thumbClass,
+  chip,
+}: {
+  video: Video;
+  onSelect?: (video: Video) => void;
+  selected?: boolean;
+  thumbClass: string;
+  chip?: ReactNode;
+}) {
+  const art = (
+    <>
+      <Thumb src={video.thumbnail} alt="" className={thumbClass} edge={kindEdge(video.kind)} initial={video.channelName} />
+      {onSelect ? (
+        <span className="play-disc" aria-hidden>
+          <Play size={11} fill="currentColor" />
+        </span>
+      ) : null}
+      {chip}
+    </>
+  );
+  if (!onSelect) {
+    return (
+      <a href={video.url} target="_blank" rel="noopener noreferrer" className="relative shrink-0">
+        {art}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(video)}
+      aria-label={`Play ${video.title} inline`}
+      aria-pressed={selected}
+      className="play-frame relative shrink-0"
+    >
+      {art}
+    </button>
   );
 }
 
@@ -176,7 +267,7 @@ export function StoryMeta({ item }: { item: Story }) {
 export function StoryRow({ item, promoted = false }: { item: Story; promoted?: boolean }) {
   return (
     <article className="rule-accent flex gap-[var(--space-3)] border-b border-hairline pb-[var(--space-3)]">
-      <Thumb src={item.image} alt="" className="size-20 shrink-0 rounded-md sm:size-24" />
+      <Thumb src={item.image} alt="" className="size-20 shrink-0 rounded-md sm:size-24" edge={industryEdge(item.industry)} initial={item.source} />
       <div className="min-w-0 flex-1">
         <StoryMeta item={item} />
         <h3 className={`mt-1 ${promoted ? "text-2xl" : "text-lg"} font-semibold`}>
@@ -193,7 +284,7 @@ export function StoryRow({ item, promoted = false }: { item: Story; promoted?: b
 export function StoryCard({ item }: { item: Story }) {
   return (
     <article className="plate plate-hover flex flex-col overflow-hidden">
-      <Thumb src={item.image} alt="" className="aspect-video w-full" />
+      <Thumb src={item.image} alt="" className="aspect-video w-full" edge={industryEdge(item.industry)} initial={item.source} />
       <div className="flex flex-1 flex-col gap-2 p-[var(--space-3)]">
         <StoryMeta item={item} />
         <h3 className="text-lg font-semibold">
@@ -251,60 +342,130 @@ export function Bar({ value, max, tone = "accent" }: { value: number; max: numbe
 
 export function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="plate px-[var(--space-3)] py-[var(--space-2)]">
-      <Kicker>{label}</Kicker>
-      <p className="font-display text-3xl leading-tight text-[color:var(--site-accent)]">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+    <div className="illo-ink illo-grain px-[var(--space-3)] py-[var(--space-2)]">
+      <p className="illo-eyebrow">{label}</p>
+      <p className="font-display text-2xl leading-tight sm:text-3xl" style={{ color: "var(--sun)" }}>{value}</p>
+      {hint ? <p className="illo-ink-body mt-1 text-xs">{hint}</p> : null}
     </div>
   );
 }
 
-export function VideoRow({ video, rank, maxViews }: { video: Video; rank: number; maxViews: number }) {
+export function VideoEmbed({ video }: { video: Video }) {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(video.videoId)) return null;
+  return (
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${video.videoId}?rel=0`}
+      title={video.title}
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerPolicy="strict-origin-when-cross-origin"
+      allowFullScreen
+      className="aspect-video w-full rounded-lg border border-hairline bg-black"
+    />
+  );
+}
+
+export function VideoPlayer({ video, onClose }: { video: Video; onClose: () => void }) {
+  return (
+    <section className="plate p-[var(--space-3)]" aria-label="Inline video player">
+      <header className="mb-[var(--space-2)] flex items-start justify-between gap-[var(--space-3)]">
+        <div className="min-w-0">
+          <Kicker>now playing · {video.channelName}</Kicker>
+          <h2 className="text-lg font-semibold">{video.title}</h2>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <a href={video.url} target="_blank" rel="noopener noreferrer" className="pill inline-flex items-center gap-1">
+            YouTube <ArrowUpRight size={12} />
+          </a>
+          <button type="button" onClick={onClose} aria-label="Close inline player" className="pill inline-flex items-center gap-1">
+            <X size={12} /> Close
+          </button>
+        </div>
+      </header>
+      <VideoEmbed video={video} />
+    </section>
+  );
+}
+
+export function VideoRow({
+  video,
+  rank,
+  maxViews,
+  onSelect,
+  selected = false,
+}: {
+  video: Video;
+  rank: number;
+  maxViews: number;
+  onSelect?: (video: Video) => void;
+  selected?: boolean;
+}) {
   const speed = perDay(video.publishedAt, video.views);
   return (
-    <li className="flex items-center gap-[var(--space-3)] border-b border-hairline py-[var(--space-2)] last:border-0">
-      <span className="font-display w-6 shrink-0 text-right text-lg text-muted-foreground">{rank}</span>
-      <a href={video.url} target="_blank" rel="noopener noreferrer" className="shrink-0">
-        <Thumb src={video.thumbnail} alt="" className="aspect-video w-24 rounded-md sm:w-28" />
-      </a>
+    <li className="flex items-start gap-[var(--space-2)] border-b border-hairline py-[var(--space-3)] last:border-0 sm:gap-[var(--space-3)]">
+      <span className="rank w-5 shrink-0 text-right" data-top={rank <= 3 ? "" : undefined} aria-hidden>
+        {rank}
+      </span>
+      <VideoArt video={video} onSelect={onSelect} selected={selected} thumbClass="aspect-video w-[104px] rounded-lg sm:w-28" />
       <div className="min-w-0 flex-1">
-        <a
-          href={video.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="clamp-two block text-sm font-semibold hover:text-[color:var(--site-accent-text)]"
-        >
-          {video.title}
-        </a>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+        {/* A clamped title cannot be a flex item: Chrome sizes -webkit-box by its
+            longest line, so the row grows past the phone instead of wrapping.
+            The track is pinned to zero minimum, which is what makes the two-line
+            clamp real. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="clamp-two text-base leading-snug font-semibold hover:text-[color:var(--site-accent-text)]"
+          >
+            {video.title}
+          </a>
+          {onSelect ? (
+            <button
+              type="button"
+              onClick={() => onSelect(video)}
+              aria-label={`Play ${video.title} inline`}
+              aria-pressed={selected}
+              className="pill hidden shrink-0 items-center gap-1 sm:inline-flex"
+              style={selected ? { background: "var(--site-accent)", color: "var(--site-on-accent)", borderColor: "var(--site-accent)" } : undefined}
+            >
+              <Play size={11} fill="currentColor" />
+              {selected ? "Playing" : "Play inline"}
+            </button>
+          ) : null}
+        </div>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <span>{video.channelName}</span>
           <span aria-hidden>·</span>
           <span>{timeAgo(video.publishedAt)}</span>
           <span aria-hidden>·</span>
           <span className="text-[color:var(--site-accent-text)]">{views(speed)}/day</span>
         </p>
-        <div className="mt-1 flex items-center gap-2">
+        <div className="mt-2 flex items-center gap-2">
           <Bar value={video.views} max={maxViews} />
-          <span className="font-display w-14 shrink-0 text-right text-sm">{views(video.views)}</span>
+          <span className="font-display w-12 shrink-0 text-right text-sm tabular-nums sm:w-14">{views(video.views)}</span>
         </div>
       </div>
     </li>
   );
 }
 
-export function VideoCard({ video }: { video: Video }) {
+export function VideoCard({ video, onSelect, selected = false }: { video: Video; onSelect?: (video: Video) => void; selected?: boolean }) {
   const speed = perDay(video.publishedAt, video.views);
   return (
     <article className="plate plate-hover flex flex-col overflow-hidden">
-      <a href={video.url} target="_blank" rel="noopener noreferrer" className="relative">
-        <Thumb src={video.thumbnail} alt="" className="aspect-video w-full" />
-        <span
-          className="pill absolute bottom-2 left-2"
-          style={{ background: "rgba(0,0,0,.65)", color: "#fff6e9", borderColor: "transparent" }}
-        >
-          {views(video.views)} views
-        </span>
-      </a>
+      <VideoArt
+        video={video}
+        onSelect={onSelect}
+        selected={selected}
+        thumbClass="aspect-video w-full"
+        chip={
+          <span className="pill absolute bottom-2 left-2" style={{ background: "rgba(0,0,0,.65)", color: "#fff6e9", borderColor: "transparent" }}>
+            {views(video.views)} views
+          </span>
+        }
+      />
       <div className="flex flex-1 flex-col gap-1 p-[var(--space-3)]">
         <h3 className="clamp-two text-base font-semibold">
           <a href={video.url} target="_blank" rel="noopener noreferrer" className="hover:text-[color:var(--site-accent-text)]">
@@ -314,6 +475,18 @@ export function VideoCard({ video }: { video: Video }) {
         <p className="mt-auto text-xs text-muted-foreground">
           {video.channelName} · {timeAgo(video.publishedAt)} · {views(speed)} views/day
         </p>
+        {onSelect ? (
+          <button
+            type="button"
+            onClick={() => onSelect(video)}
+            aria-label={`Play ${video.title} inline`}
+            aria-pressed={selected}
+            className="pill mt-2 inline-flex items-center justify-center gap-1"
+            style={selected ? { background: "var(--site-accent)", color: "var(--site-on-accent)", borderColor: "var(--site-accent)" } : undefined}
+          >
+            <Play size={11} fill="currentColor" /> {selected ? "Playing" : "Play inline"}
+          </button>
+        ) : null}
       </div>
     </article>
   );
@@ -330,12 +503,7 @@ export function SkeletonRows({ rows = 4, height = 96 }: { rows?: number; height?
 }
 
 export function EmptyState({ title, hint }: { title: string; hint: string }) {
-  return (
-    <p className="plate px-[var(--space-3)] py-[var(--space-4)] text-center text-sm text-muted-foreground">
-      <span className="block font-display text-lg text-foreground/90">{title}</span>
-      {hint}
-    </p>
-  );
+  return <InkEmpty title={title} body={hint} className="w-full" />;
 }
 
 export function SourceGrid({ sources }: { sources: Source[] }) {

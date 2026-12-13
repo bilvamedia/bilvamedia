@@ -8,7 +8,7 @@ import { modeLabels } from "@/marketplace/lib/format";
 import { billingBlock } from "@/marketplace/lib/showcase";
 import { BillingBlock, KeyArt, WorkRail } from "@/marketplace/components/Showcase";
 import { ReportDialog } from "@/marketplace/components/ReportDialog";
-import { InkEmpty } from "@/marketplace/components/Illustrations";
+import { InkEmpty } from "@/components/illustrations";
 import type { PortfolioItem, PublicReview, TalentProfile } from "@/marketplace/types";
 
 type Taxonomy = { roles: Array<{ id: string; label: string }>; skills: Array<{ id: string; label: string; roleId: string }> };

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { EmptyState, FilterChips, SearchField, SkeletonRows, StatTile, VideoCard, VideoRow } from "@/components/bits";
+import { EmptyState, FilterChips, SearchField, SkeletonRows, StatTile, VideoCard, VideoPlayer, VideoRow } from "@/components/bits";
+import type { Video } from "@/lib/types";
 import { PageHeader } from "@/components/shell";
 import { loadYouTube } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
@@ -8,6 +9,7 @@ import { ageHours, perDay, views } from "@/lib/format";
 export default function Shorts() {
   const [region, setRegion] = useState("all");
   const [query, setQuery] = useState("");
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const { data, loading, refresh } = useResource("yt:shorts", () => loadYouTube("shorts"));
 
   const videos = data?.videos ?? [];
@@ -55,16 +57,24 @@ export default function Shorts() {
         <SkeletonRows rows={5} height={140} />
       ) : ranked.length ? (
         <>
+          {selectedVideo ? <VideoPlayer video={selectedVideo} onClose={() => setSelectedVideo(null)} /> : null}
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-4">
             {ranked.slice(0, 4).map((video) => (
-              <VideoCard key={video.id} video={video} />
+              <VideoCard key={video.id} video={video} onSelect={setSelectedVideo} selected={selectedVideo?.id === video.id} />
             ))}
           </div>
-          <section className="plate p-[var(--space-3)]">
+          <section className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
             <p className="kicker mb-2">full shelf</p>
             <ol className="flex flex-col">
               {ranked.slice(4, 26).map((video, index) => (
-                <VideoRow key={video.id} video={video} rank={index + 5} maxViews={maxViews} />
+                <VideoRow
+                  key={video.id}
+                  video={video}
+                  rank={index + 5}
+                  maxViews={maxViews}
+                  onSelect={setSelectedVideo}
+                  selected={selectedVideo?.id === video.id}
+                />
               ))}
             </ol>
           </section>

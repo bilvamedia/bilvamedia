@@ -7,7 +7,7 @@ import { BriefCard } from "@/marketplace/components/BriefCard";
 import { usePreviewMap } from "@/marketplace/components/Showcase";
 import { previewPathsFor } from "@/marketplace/lib/showcase";
 import { modeLabels } from "@/marketplace/lib/format";
-import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
+import { InkEmpty, PageHead } from "@/components/illustrations";
 
 type Taxonomy = { roles: Array<{ id: string; label: string }>; skills: Array<{ id: string; label: string; roleId: string }> };
 

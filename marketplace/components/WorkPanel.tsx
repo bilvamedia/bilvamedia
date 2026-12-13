@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { UploadField, type UploadedFile } from "@/marketplace/components/UploadField";
-import { InkEmpty } from "@/marketplace/components/Illustrations";
+import { InkEmpty } from "@/components/illustrations";
 import type { PortfolioItem } from "@/marketplace/types";
 
 const statusLabels: Record<PortfolioItem["moderationStatus"], string> = {

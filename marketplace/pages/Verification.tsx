@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@/lib/router";
 import { ApiError, marketplaceApi } from "@/marketplace/lib/api";
 import { UploadField, type UploadedFile } from "@/marketplace/components/UploadField";
-import { PageHead } from "@/marketplace/components/Illustrations";
+import { PageHead } from "@/components/illustrations";
 import type { VerificationCase } from "@/marketplace/types";
 
 // Marketplace failures reach the client as "code: human sentence"; only the sentence is shown.

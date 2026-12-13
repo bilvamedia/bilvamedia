@@ -1,4 +1,6 @@
-import { Panel, StoryCard, StoryRow, VideoCard, VideoRow, ScoreDial, StatTile, Kicker, EmptyState, SkeletonRows } from "@/components/bits";
+import { Panel, StoryCard, StoryRow, VideoCard, VideoPlayer, VideoRow, ScoreDial, StatTile, Kicker, EmptyState, SkeletonRows, industryEdge } from "@/components/bits";
+import { useState } from "react";
+import { CurtainBand, FilmStrip, SunDisc } from "@/components/illustrations";
 import { PageHeader } from "@/components/shell";
 import { COLLECTIONS } from "@/data/collections";
 import { loadNews, loadWire, loadYouTube } from "@/lib/api";
@@ -21,6 +23,7 @@ function SeeMore({ to, label }: { to: string; label: string }) {
 }
 
 export default function Home({ refreshSignal }: Props) {
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const news = useResource(`news:all:${refreshSignal}`, () => loadNews("all"));
   const ott = useResource(`ott:${refreshSignal}`, () => loadWire("ott"));
   const reviews = useResource(`reviews:${refreshSignal}`, () => loadWire("reviews"));
@@ -47,10 +50,12 @@ export default function Home({ refreshSignal }: Props) {
       <PageHeader
         kicker={`the marquee · ${new Date().toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" })}`}
         title="Everything moving in film, on one board"
-        blurb="Twelve news wires, thirteen YouTube channels and the Takeok desk, read once and laid out like a reopening night: what's lead, what's selling, and what's climbing."
+        blurb="Twelve news wires, official music, review, trailer and OTT channels and the Takeok desk, read once and laid out like a reopening night: what's lead, what's selling, and what's climbing."
         meta={news.data?.meta}
         onRefresh={news.refresh}
-      />
+      >
+        <EdgeLegend />
+      </PageHeader>
 
       <section className="grid gap-[var(--space-3)] lg:grid-cols-[1.55fr_1fr]">
         <div className="flex flex-col gap-[var(--space-3)]">
@@ -61,7 +66,7 @@ export default function Home({ refreshSignal }: Props) {
           ) : (
             <EmptyState title="Waiting on the wires" hint="The first pass usually lands in a few seconds." />
           )}
-          <div className="plate divide-y divide-[color:var(--hairline)] p-[var(--space-3)]">
+          <div className="plate illo-grain relative overflow-hidden divide-y divide-[color:var(--hairline)] p-[var(--space-3)]">
             <div className="pb-[var(--space-2)]">
               <Kicker>also on the board</Kicker>
             </div>
@@ -113,11 +118,19 @@ export default function Home({ refreshSignal }: Props) {
         </div>
       </section>
 
+      {selectedVideo ? <VideoPlayer video={selectedVideo} onClose={() => setSelectedVideo(null)} /> : null}
       <section className="grid gap-[var(--space-3)] lg:grid-cols-2">
         <Panel title="Viral songs, right now" kicker="ranked by views per day" action={<SeeMore to="/songs" label="full board" />}>
           <ol className="flex flex-col">
             {rising.map((video, index) => (
-              <VideoRow key={video.id} video={video} rank={index + 1} maxViews={maxSongViews} />
+              <VideoRow
+                key={video.id}
+                video={video}
+                rank={index + 1}
+                maxViews={maxSongViews}
+                onSelect={setSelectedVideo}
+                selected={selectedVideo?.id === video.id}
+              />
             ))}
           </ol>
         </Panel>
@@ -125,7 +138,8 @@ export default function Home({ refreshSignal }: Props) {
         <Panel title="On the platforms" kicker="OTT movement" action={<SeeMore to="/ott" label="all releases" />}>
           <ul className="flex flex-col gap-[var(--space-2)]">
             {platformRows.map((item) => (
-              <li key={item.id} className="rule-accent bg-plate/60 rounded-[var(--radius)] p-[var(--space-2)]">
+              <li key={item.id} className="relative overflow-hidden rounded-[var(--radius)] bg-plate/60 p-[var(--space-2)]">
+                <span className="frame-edge" style={{ background: industryEdge(item.industry) }} aria-hidden />
                 <p className="text-xs tracking-[0.08em] text-[color:var(--site-accent-text)] uppercase">
                   {(item.platform ?? "Unlisted").toString()} · {item.source}
                 </p>
@@ -148,7 +162,15 @@ export default function Home({ refreshSignal }: Props) {
                   <span className="font-display shrink-0 text-[color:var(--site-accent-text)]">{views(channel.views)}</span>
                 </div>
                 <p className="mt-0.5 mb-1 text-xs text-muted-foreground">
-                  {channel.kind === "songs" ? "music" : channel.kind === "shorts" ? "shorts" : "review desk"} · {channel.videoCount} recent uploads
+                  {channel.kind === "songs"
+                    ? "music"
+                    : channel.kind === "shorts"
+                      ? "shorts"
+                      : channel.kind === "trailers"
+                        ? "trailer desk"
+                        : channel.kind === "ott"
+                          ? "OTT desk"
+                          : "review desk"} · {channel.videoCount} recent uploads
                   {channel.latestAt ? ` · last ${timeAgo(channel.latestAt)}` : ""}
                 </p>
                 <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: "var(--hairline)" }}>
@@ -168,7 +190,7 @@ export default function Home({ refreshSignal }: Props) {
               .sort(byViews)
               .slice(0, 4)
               .map((video) => (
-                <VideoCard key={video.id} video={video} />
+                <VideoCard key={video.id} video={video} onSelect={setSelectedVideo} selected={selectedVideo?.id === video.id} />
               ))}
           </div>
         </Panel>
@@ -177,7 +199,7 @@ export default function Home({ refreshSignal }: Props) {
       <Panel title="From the desk" kicker="curated collections" action={<SeeMore to="/collections" label="all collections" />}>
         <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
           {COLLECTIONS.slice(0, 3).map((collection) => (
-            <Link key={collection.id} to={`/collections?id=${collection.id}`} className="plate plate-hover flex flex-col gap-2 p-[var(--space-3)]">
+            <Link key={collection.id} to={`/collections?id=${collection.id}`} className="plate plate-hover illo-grain relative overflow-hidden flex flex-col gap-2 p-[var(--space-3)]">
               <Kicker>{collection.kicker}</Kicker>
               <h3 className="text-lg leading-snug font-semibold">{collection.title}</h3>
               <p className="text-sm text-muted-foreground">{collection.blurb}</p>
@@ -200,46 +222,75 @@ export default function Home({ refreshSignal }: Props) {
 
 function StoryLead({ item }: { item: NonNullable<NewsResult["items"][number]> }) {
   return (
-    <article className="plate relative overflow-hidden">
+    <article className="illo-board illo-ink illo-grain flex flex-col justify-between">
+      <CurtainBand className="shrink-0" />
       {item.image ? (
         <img
           src={item.image}
           alt=""
-          className="absolute inset-0 size-full object-cover opacity-30"
+          loading="lazy"
+          decoding="async"
+          className="poster-img opacity-60"
           onError={(event) => {
             event.currentTarget.style.display = "none";
           }}
         />
       ) : null}
-      <div
-        className="filmstrip absolute inset-x-0 top-0 h-1.5 opacity-70"
-        style={{ backgroundImage: "repeating-linear-gradient(90deg, var(--site-accent) 0 14px, transparent 14px 26px)" }}
-        aria-hidden
-      />
-      <div
-        className="relative p-[var(--space-4)] sm:p-[var(--space-5)]"
-        style={{ background: "linear-gradient(100deg, var(--plate) 26%, color-mix(in srgb, var(--plate) 62%, transparent) 58%, transparent)" }}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="pill" style={{ background: "var(--hotline)", color: "var(--site-on-accent)", borderColor: "var(--hotline)" }}>
-            lead
-          </span>
-          <span className="pill">{industryLabel(item.industry)}</span>
-          <span className="pill">{item.region}</span>
+      {item.image ? <span className="poster-scrim" aria-hidden /> : null}
+      <span className="illo-bulbs illo-bulbs-x illo-bulb-a" aria-hidden />
+      <span className="illo-bulbs illo-bulbs-x illo-bulb-b" aria-hidden />
+      <span className="illo-bulbs illo-bulbs-y illo-bulb-a" aria-hidden />
+      <span className="illo-bulbs illo-bulbs-y illo-bulb-b" aria-hidden />
+      <SunDisc className="illo-board-sun" />
+      <div className="relative flex flex-1 flex-col justify-between gap-[var(--space-3)] px-[var(--space-3)] pt-[var(--space-4)] sm:px-[var(--space-4)]">
+        <div className="flex flex-col gap-[var(--space-2)]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="pill" style={{ background: "var(--cur-amber)", color: "var(--ink-field)", borderColor: "transparent" }}>
+              lead
+            </span>
+            <span className="pill">{industryLabel(item.industry)}</span>
+            <span className="pill">{item.region}</span>
+          </div>
+          <h2 className="max-w-2xl">
+            <a href={item.url} target="_blank" rel="noopener noreferrer" className="board-head hover:text-[color:var(--sun)]">
+              {item.title}
+            </a>
+          </h2>
+          {item.summary ? <p className="illo-ink-body clamp-three max-w-2xl">{item.summary}</p> : null}
         </div>
-        <h2 className="mt-[var(--space-3)] max-w-2xl text-2xl leading-[1.12] font-bold sm:text-4xl">
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-[color:var(--site-accent-text)]">
-            {item.title}
-          </a>
-        </h2>
-        {item.summary ? <p className="clamp-three mt-[var(--space-2)] max-w-2xl text-sm text-muted-foreground sm:text-base">{item.summary}</p> : null}
-        <p className="mt-[var(--space-3)] text-sm text-muted-foreground">
-          {item.source} · {timeAgo(item.publishedAt)} ·{" "}
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-[color:var(--site-accent-text)] hover:underline">
-            open the story
-          </a>
-        </p>
+        <div className="flex flex-col gap-2">
+          <FilmStrip className="illo-board-strip" />
+          <p className="board-meta">
+            {item.source} · {timeAgo(item.publishedAt)} ·{" "}
+            <a href={item.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-[color:var(--sun)] decoration-2 hover:text-[color:var(--site-bg)]" style={{ color: "var(--sun)" }}>
+              open the story
+            </a>
+          </p>
+        </div>
       </div>
     </article>
+  );
+}
+
+/* One legend teaches the colour code the whole board uses: the edge on a thumbnail is the desk it came
+   from, the same key on every row and every panel. */
+function EdgeLegend() {
+  const keys = [
+    ["telugu", "Telugu"],
+    ["bollywood", "Bollywood"],
+    ["hollywood", "Hollywood"],
+    ["korean", "Korean"],
+    ["", "Everything else"],
+  ] as const;
+  return (
+    <p className="flex flex-wrap items-center gap-x-[var(--space-3)] gap-y-1 text-xs text-muted-foreground">
+      <span className="font-display uppercase tracking-[0.1em]">Edge colour = the desk</span>
+      {keys.map(([industry, label]) => (
+        <span key={label} className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-3 w-1 rounded-full" style={{ background: industryEdge(industry) }} aria-hidden />
+          {label}
+        </span>
+      ))}
+    </p>
   );
 }

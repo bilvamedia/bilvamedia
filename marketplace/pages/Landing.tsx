@@ -2,7 +2,8 @@ import { Link } from "@/lib/router";
 import { Kicker } from "@/components/bits";
 import { AccessRequestForm } from "@/marketplace/components/AccessRequestForm";
 import { SampleOneSheet } from "@/marketplace/components/Showcase";
-import { CurtainArc, MarqueeBoard, StarBurst, StepMark } from "@/marketplace/components/Illustrations";
+import { CurtainArc, StarBurst, StepMark } from "@/components/illustrations";
+import { MarqueeBoard } from "@/marketplace/components/Illustrations";
 
 // The nine roles the exchange is seeded with (supabase/seed.sql), so the strip names real disciplines
 // rather than invented categories.

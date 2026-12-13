@@ -5,7 +5,7 @@ import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import type { Brief, CollaborationMode } from "@/marketplace/types";
 import { BriefCard } from "@/marketplace/components/BriefCard";
-import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
+import { InkEmpty, PageHead } from "@/components/illustrations";
 
 const FIELD = "field-input";
 const LABEL = "field-row min-w-0";

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { StatusPill } from "@/marketplace/components/StatusPill";
-import { InkEmpty, PageHead } from "@/marketplace/components/Illustrations";
+import { InkEmpty, PageHead } from "@/components/illustrations";
 import type { ReportSubjectType, RequestStatus } from "@/marketplace/types";
 
 const inputClass = "field-input";

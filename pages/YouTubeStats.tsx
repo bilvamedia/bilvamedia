@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
-import { EmptyState, FilterChips, SearchField, SkeletonRows, StatTile, VideoRow } from "@/components/bits";
+import { EmptyState, FilterChips, SearchField, SkeletonRows, StatTile, VideoPlayer, VideoRow } from "@/components/bits";
 import { PageHeader } from "@/components/shell";
 import { loadYouTube } from "@/lib/api";
 import { useResource } from "@/lib/hooks";
 import { perDay, timeAgo, views } from "@/lib/format";
-import type { Channel } from "@/lib/types";
+import type { Channel, Video } from "@/lib/types";
 
 const KINDS = [
   { id: "all", label: "Every channel" },
   { id: "songs", label: "Music labels" },
   { id: "shorts", label: "Short films" },
   { id: "reviews", label: "Review desks" },
+  { id: "trailers", label: "Trailers" },
+  { id: "ott", label: "OTT" },
 ];
 
 function median(values: number[]): number {
@@ -22,6 +24,7 @@ function median(values: number[]): number {
 export default function YouTubeStats() {
   const [kind, setKind] = useState("all");
   const [query, setQuery] = useState("");
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const { data, loading, refresh } = useResource("yt:all", () => loadYouTube("all"));
 
   const channels = data?.channels ?? [];
@@ -66,13 +69,13 @@ export default function YouTubeStats() {
       <PageHeader
         kicker="youtube stats"
         title="The numbers behind the noise"
-        blurb="Views here are the counts each channel publishes on its own public feed, read at the moment of the pass. It is a snapshot board, not Analytics: no subscriber totals, no watch time, no revenue."
+        blurb="Views here are the counts each channel publishes on its own public feed, read at the moment of the pass. It is a snapshot board, not Analytics: no subscriber totals, no watch time, no revenue. Choose Play inline to load one privacy-enhanced player at a time."
         meta={data?.meta}
         onRefresh={refresh}
       />
 
       <div className="grid gap-[var(--space-2)] sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile label="channels read" value={`${channels.length}`} hint="music, shorts and review desks" />
+        <StatTile label="channels read" value={`${channels.length}`} hint="music, shorts, reviews, trailers and OTT" />
         <StatTile label="uploads in the set" value={String(videos.length)} hint="roughly 15 per channel" />
         <StatTile label="summed views" value={views(channels.reduce((sum, channel) => sum + channel.views, 0))} hint="across the last uploads" />
         <StatTile label="loudest channel" value={biggest ? views(biggest.views) : "—"} hint={biggest?.name ?? "waiting"} />
@@ -86,7 +89,7 @@ export default function YouTubeStats() {
       {loading && !data ? (
         <SkeletonRows rows={6} height={72} />
       ) : shown.length ? (
-        <section className="plate overflow-x-auto">
+        <section className="plate illo-grain relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-hairline text-xs text-muted-foreground uppercase">
               <tr>
@@ -116,7 +119,7 @@ export default function YouTubeStats() {
                       <span className="block text-xs font-normal text-muted-foreground">{channel.region}</span>
                     </th>
                     <td className="px-2 py-[var(--space-2)] text-muted-foreground">
-                      {channel.kind === "songs" ? "music" : channel.kind === "shorts" ? "shorts" : "reviews"}
+                      {channel.kind === "songs" ? "music" : channel.kind === "shorts" ? "shorts" : channel.kind === "reviews" ? "reviews" : channel.kind === "trailers" ? "trailers" : "OTT"}
                     </td>
                     <td className="px-2 py-[var(--space-2)] text-right">{channel.videoCount}</td>
                     <td className="px-2 py-[var(--space-2)] text-right font-display text-[color:var(--site-accent-text)]">{views(channel.views)}</td>
@@ -135,16 +138,28 @@ export default function YouTubeStats() {
         <EmptyState title="No channel matches" hint="Clear the search or switch back to every channel." />
       )}
 
-      <section className="plate p-[var(--space-3)]">
+      <section className="plate illo-grain relative overflow-hidden p-[var(--space-3)]">
         <p className="kicker mb-2">fastest movers in this set</p>
+        {selectedVideo ? (
+          <div className="mb-[var(--space-3)]">
+            <VideoPlayer video={selectedVideo} onClose={() => setSelectedVideo(null)} />
+          </div>
+        ) : null}
         <ol className="flex flex-col">
           {movers.map((video, index) => (
-            <VideoRow key={video.id} video={video} rank={index + 1} maxViews={maxMover} />
+            <VideoRow
+              key={video.id}
+              video={video}
+              rank={index + 1}
+              maxViews={maxMover}
+              onSelect={setSelectedVideo}
+              selected={selectedVideo?.id === video.id}
+            />
           ))}
         </ol>
       </section>
 
-      <div className="plate p-[var(--space-3)] text-sm text-muted-foreground">
+      <div className="plate illo-grain relative overflow-hidden p-[var(--space-3)] text-sm text-muted-foreground">
         <p className="kicker mb-2">what this board can and cannot tell you</p>
         <ul className="grid gap-1 lg:grid-cols-2">
           <li>Views are the number stamped on the video at fetch time, so the same upload reads higher on every pass.</li>
