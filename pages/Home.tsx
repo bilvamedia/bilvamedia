@@ -103,6 +103,9 @@ export default function Home({ refreshSignal }: Props) {
                         {item.source} · {timeAgo(item.publishedAt)}
                       </p>
                       <p className="text-base font-semibold">{item.film || item.title}</p>
+                      {item.summary ? (
+                        <p className="clamp-two mt-1 text-sm text-muted-foreground">{item.summary}</p>
+                      ) : null}
                       <div className="mt-2">
                         <ScoreDial score={item.score ?? 0} />
                       </div>
