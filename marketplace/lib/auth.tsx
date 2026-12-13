@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { hrefFor } from "@/lib/router";
 import { marketplaceConfig } from "../config";
 import { getSupabase } from "./supabase";
 import { ApiError, marketplaceApi } from "./api";
@@ -55,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // wrapper has to convert it: otherwise the caller's success branch runs and the sign-in page
     // promises "Check your email" for a code the provider never sent.
     sendOtp: async (email) => {
-      const { error } = await getSupabase().auth.signInWithOtp({ email, options: { emailRedirectTo: `${marketplaceConfig.siteUrl}/talent/auth` } });
+      // The magic-link target is an absolute url, so it has to be built the same way the router
+      // prints hrefs or it lands on a doubled /talent path on the portal's own host.
+      const { error } = await getSupabase().auth.signInWithOtp({ email, options: { emailRedirectTo: `${marketplaceConfig.siteUrl}${hrefFor("/talent/auth")}` } });
       if (error) throw new ApiError(400, "otp_send_failed", error.message || "The code could not be sent. Try again in a minute.");
     },
     verifyOtp: async (email, token) => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { hrefFor } from "@/lib/router";
 import { marketplaceApi } from "@/marketplace/lib/api";
 import { useAuth } from "@/marketplace/lib/auth";
 import { PageHead } from "@/components/illustrations";
@@ -49,7 +50,7 @@ export function PrivacyCenter() {
       await marketplaceApi(action, { method: "POST", idempotencyKey: crypto.randomUUID(), body: action === "privacy.deletionRequest" ? { confirmation } : {} });
       if (action === "privacy.deletionRequest") {
         await signOut();
-        window.location.assign("/talent/auth?reason=deletion-requested");
+        window.location.assign(hrefFor("/talent/auth?reason=deletion-requested"));
         return;
       }
       note(action === "privacy.exportRequest" ? "Export requested. It will appear below when ready." : "Deletion cancelled. Your account stays open.");
